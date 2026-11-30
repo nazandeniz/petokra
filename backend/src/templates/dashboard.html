@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PetOkra | Panelim</title>
+    <meta name="theme-color" content="#faf8f2">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <style>
         .post-form input[type="file"],
@@ -137,8 +138,9 @@
 <body>
     <header class="navbar">
         <a class="brand" href="/">🐾 PetOkra</a>
-        <nav class="nav-links">
-            <a href="/kesfet/">🌍 Keşfet</a>
+        <nav class="nav-links" aria-label="Ana gezinme">
+            <a href="{% url 'discover' %}">🌍 Keşfet</a>
+            <a href="{% url 'reels' %}">🎬 Reels</a>
         </nav>
         {% include "partials/language_selector.html" %}
 
@@ -148,7 +150,7 @@
         </form>
     </header>
 
-    <main class="pets-section">
+    <main class="pets-section dashboard-page">
         {% if messages %}
             <div class="message-list" role="status" aria-live="polite">
                 {% for message in messages %}
@@ -156,17 +158,21 @@
                 {% endfor %}
             </div>
         {% endif %}
-        <p class="eyebrow">PETOKRA</p>
+        <div class="dashboard-intro">
+            <div>
+                <p class="eyebrow">PETOKRA TOPLULUĞU</p>
+                <h1>Merhaba, {{ request.user.username }}! 👋</h1>
+                <p>Patili dostlarını yönet, anılarını paylaş ve topluluğu keşfet.</p>
+            </div>
+            <div class="dashboard-quicklinks">
+                <a class="secondary-button" href="{% url 'discover' %}">🌍 Keşfet</a>
+                <a class="secondary-button" href="{% url 'reels' %}">🎬 Reels</a>
+                <a class="secondary-button" href="{% url 'user_profile' request.user.username %}">👤 Profilim</a>
+            </div>
+        </div>
 
-        <h2>
-            {% blocktrans with username=request.user.username %}
-                Hello, {{ username }}!
-            {% endblocktrans %}
-        </h2>
-
-        <p>Evcil hayvanlarını yönet, fotoğraflarını paylaş ve diğer gönderileri keşfet.</p>
-
-        <section class="login-card">
+        <div class="dashboard-forms">
+        <section class="login-card dashboard-form-card">
             <h2>🐶 Yeni evcil hayvan ekle</h2>
             <p>Patili dostunun bilgilerini gir.</p>
 
@@ -180,7 +186,7 @@
             </form>
         </section>
 
-        <section class="login-card post-form">
+        <section class="login-card post-form dashboard-form-card">
             <h2>📸 Fotoğraf veya video paylaş</h2>
             <p>Patili dostunun anlarını PetOkra topluluğuyla paylaş.</p>
 
@@ -193,8 +199,9 @@
                 </button>
             </form>
         </section>
+        </div>
 
-        <section>
+        <section class="dashboard-section">
             <div class="section-heading">
                 <h2>🐾 Evcil Hayvanlarım</h2>
                 <a class="primary-button" href="/">Ana sayfa</a>
@@ -205,7 +212,9 @@
                     {% for pet in pets %}
                         <article class="pet-card" id="pet-{{ pet.pk }}">
                             <div class="pet-avatar">
-                                {% if pet.species == "cat" %}
+                                {% if pet.photo_url %}
+                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy">
+                                {% elif pet.species == "cat" %}
                                     🐱
                                 {% elif pet.species == "dog" %}
                                     🐶
@@ -222,19 +231,10 @@
                             <span class="visibility-pill {% if pet.is_public %}is-public{% else %}is-private{% endif %}">
                                 {% if pet.is_public %}🌍 Herkese açık{% else %}🔒 Gizli profil{% endif %}
                             </span>
-                            {% if pet.city %}<p>{{ pet.city }}</p>{% endif %}
-
-                            {% if pet.breed %}
-                                <p>{{ pet.breed }}</p>
-                            {% endif %}
-
-                            {% if pet.birth_date %}
-                                <p>Doğum tarihi: {{ pet.birth_date|date:"d.m.Y" }}</p>
-                            {% endif %}
-
-                            {% if pet.notes %}
-                                <p>{{ pet.notes }}</p>
-                            {% endif %}
+                            {% if pet.city %}<p class="pet-detail">📍 {{ pet.city }}</p>{% endif %}
+                            {% if pet.breed %}<p class="pet-detail">{{ pet.breed }}</p>{% endif %}
+                            {% if pet.birth_date %}<p class="pet-detail">Doğum tarihi: {{ pet.birth_date|date:"d.m.Y" }}</p>{% endif %}
+                            {% if pet.notes %}<p class="pet-notes">{{ pet.notes }}</p>{% endif %}
 
                             <div class="pet-card-actions">
                                 <a class="primary-button" href="{% url 'edit_pet' pet.pk %}">
@@ -257,7 +257,7 @@
             {% endif %}
         </section>
 
-        <section>
+        <section class="dashboard-section">
             <div class="section-heading">
                 <h2>🌿 PetOkra Akışı</h2>
             </div>
@@ -323,10 +323,6 @@
                 <p class="post-caption">{{ post.caption }}</p>
             {% endif %}
 
-
-                            {% if post.caption %}
-                                <p class="post-caption">{{ post.caption }}</p>
-                            {% endif %}
 
                             <p class="post-date">
                                 {{ post.created_at|date:"d.m.Y H:i" }}
@@ -401,7 +397,10 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <p>Henüz paylaşım yok. İlk fotoğrafı sen paylaş! 🐾</p>
+                <div class="dashboard-empty">
+                    <strong>Akışın henüz sessiz 🐾</strong>
+                    İlk fotoğraf veya videonu paylaşarak topluluğu başlat.
+                </div>
             {% endif %}
         </section>
     </main>

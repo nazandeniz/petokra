@@ -368,7 +368,7 @@ class Report(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=Q(target_user__isnull=True) | Q(target_post__isnull=True),
-                name="report_single_target",
+                name="report_at_most_one_target",
             ),
             models.CheckConstraint(
                 condition=Q(target_user__isnull=True) | ~Q(reporter=F("target_user")),

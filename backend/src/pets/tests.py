@@ -221,7 +221,7 @@ class DashboardPresentationTests(TestCase):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "A social home for pets")
+        self.assertContains(response, "A SOCIAL HOME FOR PETS")
         self.assertContains(response, "Create their profile")
         self.assertContains(response, "Share little moments")
         self.assertContains(response, "Find new friends")

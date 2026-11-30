@@ -363,3 +363,38 @@ class PetPhotosAndPostAssociationTests(TestCase):
         self.assertEqual(response.status_code, 201, response.data)
         created_pet = Pet.objects.get(name="New cat", owner=self.owner)
         self.assertTrue(created_pet.photo)
+
+
+    def test_discovery_api_returns_uploaded_pet_photo_without_private_fields(self):
+        self.own_pet.notes = "Private note"
+        self.own_pet.save(update_fields=["notes"])
+        self.own_pet.photo.save("tarcin.png", make_test_image(), save=True)
+
+        response = self.client.get(
+            reverse("pet-discover"),
+            HTTP_ACCEPT="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        item = next(row for row in response.json() if row["id"] == self.own_pet.pk)
+        self.assertTrue(item["photo"].endswith(self.own_pet.photo.name))
+        self.assertNotIn("notes", item)
+        self.assertNotIn("birth_date", item)
+
+    def test_api_can_create_a_post_for_the_authenticated_users_pet(self):
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.owner)
+
+        response = api_client.post(
+            reverse("post-list-create"),
+            {
+                "pet": str(self.own_pet.pk),
+                "caption": "Tarçın enjoying the sunshine",
+                "image": make_test_image("api-tarcin.png"),
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 201, response.data)
+        post = Post.objects.get(author=self.owner)
+        self.assertEqual(post.pet, self.own_pet)

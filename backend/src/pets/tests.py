@@ -542,6 +542,10 @@ class InAppNotificationTests(TestCase):
         notification = Notification.objects.get(recipient=self.owner)
         self.assertEqual(notification.notification_type, Notification.TYPE_COMMENT)
         self.assertEqual(notification.comment.text, "What a lovely pet!")
+        self.assertEqual(
+            response.url,
+            f"{reverse('post_detail', args=[self.post.pk])}#comment-{notification.comment_id}",
+        )
 
     def test_follow_creates_notification_for_followed_user(self):
         self.client.force_login(self.actor)

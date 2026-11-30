@@ -431,6 +431,13 @@
             </div>
 
             <!-- SES -->
+            {% if post.author_id != request.user.id %}
+                <div class="reel-action report-action">
+                    <a href="{% url 'report_post' post.pk %}" aria-label="{% trans 'Report post' %}">⚑</a>
+                    <span>{% trans "Report" %}</span>
+                </div>
+            {% endif %}
+
             <div class="reel-action">
 
                 <button type="button"

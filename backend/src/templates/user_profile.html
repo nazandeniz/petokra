@@ -13,6 +13,13 @@
 {% include "partials/site_header.html" %}
 
 <main class="profile-container">
+    {% if messages %}
+        <div class="report-messages" role="status">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
     <section class="profile-header">
 
         <div class="profile-avatar">
@@ -71,6 +78,9 @@
                 <a class="primary-button" href="{% url 'login' %}">
                     {% trans "Log in to follow" %}
                 </a>
+            {% endif %}
+            {% if request.user.is_authenticated and request.user != profile_user %}
+                <a class="report-content-link" href="{% url 'report_user' profile_user.username %}">⚑ {% trans "Report user" %}</a>
             {% endif %}
 
         </div>

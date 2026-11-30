@@ -849,3 +849,128 @@ msgstr "Hayvan fotoğrafı"
 
 msgid "Notification type"
 msgstr "Bildirim türü"
+
+
+# User and post reporting.
+msgid "Spam or misleading content"
+msgstr "Spam veya yanıltıcı içerik"
+
+msgid "Harassment or bullying"
+msgstr "Taciz veya zorbalık"
+
+msgid "Inappropriate content"
+msgstr "Uygunsuz içerik"
+
+msgid "Fake or impersonation account"
+msgstr "Sahte hesap veya kimliğe bürünme"
+
+msgid "Animal safety or welfare concern"
+msgstr "Hayvan güvenliği veya refahıyla ilgili endişe"
+
+msgid "Pending review"
+msgstr "İnceleme bekliyor"
+
+msgid "Under review"
+msgstr "İnceleniyor"
+
+msgid "Action taken"
+msgstr "İşlem yapıldı"
+
+msgid "No action needed"
+msgstr "İşlem gerekmiyor"
+
+msgid "Reporter"
+msgstr "Şikâyet eden"
+
+msgid "Reported user"
+msgstr "Şikâyet edilen kullanıcı"
+
+msgid "Reported post"
+msgstr "Şikâyet edilen gönderi"
+
+msgid "Reason"
+msgstr "Neden"
+
+msgid "Additional details"
+msgstr "Ek açıklama"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Submitted at"
+msgstr "Gönderilme tarihi"
+
+msgid "Reviewed at"
+msgstr "İncelenme tarihi"
+
+msgid "Reviewed by"
+msgstr "İnceleyen"
+
+msgid "Deleted target"
+msgstr "Silinmiş içerik"
+
+msgid "Why are you reporting this?"
+msgstr "Bu içeriği neden şikâyet ediyorsun?"
+
+msgid "Additional details (optional)"
+msgstr "Ek açıklama (isteğe bağlı)"
+
+msgid "Share any details that may help our review team."
+msgstr "İnceleme ekibimize yardımcı olabilecek ayrıntıları paylaş."
+
+msgid "You cannot report your own account."
+msgstr "Kendi hesabını şikâyet edemezsin."
+
+msgid "You cannot report your own post."
+msgstr "Kendi gönderini şikâyet edemezsin."
+
+msgid "Post #%(post_id)s"
+msgstr "Gönderi #%(post_id)s"
+
+msgid "You already have an active report for this item."
+msgstr "Bu içerik için zaten açık bir şikâyetin bulunuyor."
+
+msgid "Thank you. Your report has been sent to our moderation team."
+msgstr "Teşekkürler. Şikâyetin moderasyon ekibimize iletildi."
+
+msgid "COMMUNITY SAFETY"
+msgstr "TOPLULUK GÜVENLİĞİ"
+
+msgid "Report content"
+msgstr "İçeriği şikâyet et"
+
+msgid "You are reporting"
+msgstr "Şikâyet ettiğin içerik"
+
+msgid "Tell us what happened. Our moderation team will review your report."
+msgstr "Ne olduğunu bize anlat. Moderasyon ekibimiz şikâyetini inceleyecek."
+
+msgid "Your report is confidential. The reported person will not be told who submitted it."
+msgstr "Şikâyetin gizlidir. Şikâyet edilen kişiye kimin gönderdiği açıklanmaz."
+
+msgid "Submit report"
+msgstr "Şikâyeti gönder"
+
+msgid "Report user"
+msgstr "Kullanıcıyı şikâyet et"
+
+msgid "Report post"
+msgstr "Gönderiyi şikâyet et"
+
+msgid "Report"
+msgstr "Şikâyet et"
+
+msgid "Reported content"
+msgstr "Şikâyet edilen içerik"
+
+msgid "Deleted content"
+msgstr "Silinmiş içerik"
+
+msgid "Mark selected reports as under review"
+msgstr "Seçili şikâyetleri incelemeye al"
+
+msgid "Mark selected reports as action taken"
+msgstr "Seçili şikâyetleri işlem yapıldı olarak işaretle"
+
+msgid "Dismiss selected reports"
+msgstr "Seçili şikâyetleri reddet"

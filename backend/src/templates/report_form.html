@@ -1,0 +1,61 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf8f2">
+    <title>{% trans "Report content" %} | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {% include "partials/site_header.html" %}
+
+    <main class="edit-page report-page">
+        <section class="login-card report-card">
+            <p class="eyebrow">{% trans "COMMUNITY SAFETY" %}</p>
+            <h1>{% trans "Report content" %}</h1>
+            <p class="report-target">
+                {% trans "You are reporting" %}: <strong>{{ target_label }}</strong>
+            </p>
+            <p class="muted">
+                {% trans "Tell us what happened. Our moderation team will review your report." %}
+            </p>
+
+            {% if messages %}
+                <div class="report-messages" role="status">
+                    {% for message in messages %}
+                        <p class="message {{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="report-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                <fieldset class="report-reasons">
+                    <legend>{{ form.reason.label }}</legend>
+                    {{ form.reason.errors }}
+                    {{ form.reason }}
+                </fieldset>
+
+                <div class="report-description">
+                    {{ form.description.label_tag }}
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+
+                <p class="report-privacy-note">
+                    🔒 {% trans "Your report is confidential. The reported person will not be told who submitted it." %}
+                </p>
+
+                <div class="report-form-actions">
+                    <button class="primary-button" type="submit">{% trans "Submit report" %}</button>
+                    <a class="login-link" href="{{ cancel_url }}">{% trans "Cancel" %}</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,7 +1,8 @@
 
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 
-from .models import Notification, Pet
+from .models import Notification, Pet, Report
 
 
 @admin.register(Pet)
@@ -27,3 +28,72 @@ class NotificationAdmin(admin.ModelAdmin):
     search_fields = ("recipient__username", "actor__username")
     list_select_related = ("recipient", "actor", "post")
     readonly_fields = ("created_at",)
+
+
+@admin.register(Report)
+class ReportAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "target_summary",
+        "reason",
+        "status",
+        "created_at",
+        "reviewed_by",
+    )
+    list_filter = ("status", "reason", "created_at")
+    search_fields = (
+        "reporter__username",
+        "target_user__username",
+        "target_post__caption",
+        "description",
+    )
+    list_select_related = ("reporter", "target_user", "target_post", "reviewed_by")
+    readonly_fields = (
+        "reporter",
+        "target_user",
+        "target_post",
+        "reason",
+        "description",
+        "created_at",
+        "reviewed_at",
+        "reviewed_by",
+    )
+    actions = ("mark_reviewing", "resolve_reports", "dismiss_reports")
+
+    @admin.display(description=_("Reported content"))
+    def target_summary(self, obj):
+        if obj.target_user_id:
+            return f"@{obj.target_user.username}"
+        if obj.target_post_id:
+            return _("Post #%(post_id)s") % {"post_id": obj.target_post_id}
+        return _("Deleted content")
+
+    @admin.action(description=_("Mark selected reports as under review"))
+    def mark_reviewing(self, request, queryset):
+        from django.utils import timezone
+
+        queryset.update(
+            status=Report.STATUS_REVIEWING,
+            reviewed_by=request.user,
+            reviewed_at=timezone.now(),
+        )
+
+    @admin.action(description=_("Mark selected reports as action taken"))
+    def resolve_reports(self, request, queryset):
+        from django.utils import timezone
+
+        queryset.update(
+            status=Report.STATUS_RESOLVED,
+            reviewed_by=request.user,
+            reviewed_at=timezone.now(),
+        )
+
+    @admin.action(description=_("Dismiss selected reports"))
+    def dismiss_reports(self, request, queryset):
+        from django.utils import timezone
+
+        queryset.update(
+            status=Report.STATUS_DISMISSED,
+            reviewed_by=request.user,
+            reviewed_at=timezone.now(),
+        )

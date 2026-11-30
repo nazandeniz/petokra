@@ -215,6 +215,8 @@
                 <button class="post-icon-action post-delete-action" type="submit"
                         aria-label="{% trans 'Delete post' %}" title="{% trans 'Delete' %}">🗑️</button>
             </form>
+        {% else %}
+            <a class="report-content-link" href="{% url 'report_post' post.pk %}">⚑ {% trans "Report post" %}</a>
         {% endif %}
     </div>
 

@@ -65,6 +65,11 @@ jobs:
         working-directory: backend/src
         run: python manage.py compilemessages
 
+      - name: Build and validate backend entrypoint
+        run: |
+          docker build -t petokra-backend-ci ./backend
+          docker run --rm --entrypoint /bin/sh petokra-backend-ci -c 'test -x /usr/local/bin/petokra-entrypoint && head -n 1 /usr/local/bin/petokra-entrypoint | grep -qx "#!/bin/sh" && /bin/sh -n /usr/local/bin/petokra-entrypoint'
+
       - name: Run Django system checks
         working-directory: backend/src
         run: python manage.py check

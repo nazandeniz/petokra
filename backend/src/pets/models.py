@@ -273,3 +273,125 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.actor} -> {self.recipient}: {self.notification_type}"
+
+
+class Report(models.Model):
+    REASON_SPAM = "spam"
+    REASON_HARASSMENT = "harassment"
+    REASON_INAPPROPRIATE = "inappropriate"
+    REASON_FAKE_ACCOUNT = "fake_account"
+    REASON_ANIMAL_WELFARE = "animal_welfare"
+    REASON_OTHER = "other"
+
+    REASON_CHOICES = [
+        (REASON_SPAM, _("Spam or misleading content")),
+        (REASON_HARASSMENT, _("Harassment or bullying")),
+        (REASON_INAPPROPRIATE, _("Inappropriate content")),
+        (REASON_FAKE_ACCOUNT, _("Fake or impersonation account")),
+        (REASON_ANIMAL_WELFARE, _("Animal safety or welfare concern")),
+        (REASON_OTHER, _("Other")),
+    ]
+
+    STATUS_PENDING = "pending"
+    STATUS_REVIEWING = "reviewing"
+    STATUS_RESOLVED = "resolved"
+    STATUS_DISMISSED = "dismissed"
+
+    STATUS_CHOICES = [
+        (STATUS_PENDING, _("Pending review")),
+        (STATUS_REVIEWING, _("Under review")),
+        (STATUS_RESOLVED, _("Action taken")),
+        (STATUS_DISMISSED, _("No action needed")),
+    ]
+
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="petokra_reports_submitted",
+        verbose_name=_("Reporter"),
+    )
+    target_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="petokra_reports_received",
+        verbose_name=_("Reported user"),
+    )
+    target_post = models.ForeignKey(
+        Post,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="user_reports",
+        verbose_name=_("Reported post"),
+    )
+    reason = models.CharField(
+        _("Reason"),
+        max_length=24,
+        choices=REASON_CHOICES,
+    )
+    description = models.TextField(
+        _("Additional details"),
+        max_length=1000,
+        blank=True,
+    )
+    status = models.CharField(
+        _("Status"),
+        max_length=16,
+        choices=STATUS_CHOICES,
+        default=STATUS_PENDING,
+    )
+    created_at = models.DateTimeField(_("Submitted at"), auto_now_add=True)
+    reviewed_at = models.DateTimeField(_("Reviewed at"), null=True, blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="petokra_reports_reviewed",
+        verbose_name=_("Reviewed by"),
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["status", "-created_at"],
+                name="pets_report_status_created_idx",
+            ),
+            models.Index(
+                fields=["reporter", "-created_at"],
+                name="pets_report_reporter_created_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(target_user__isnull=True) | Q(target_post__isnull=True),
+                name="report_single_target",
+            ),
+            models.CheckConstraint(
+                condition=Q(target_user__isnull=True) | ~Q(reporter=F("target_user")),
+                name="report_no_self_user",
+            ),
+            models.UniqueConstraint(
+                fields=["reporter", "target_user"],
+                condition=Q(
+                    target_user__isnull=False,
+                    status__in=[STATUS_PENDING, STATUS_REVIEWING],
+                ),
+                name="unique_active_user_report",
+            ),
+            models.UniqueConstraint(
+                fields=["reporter", "target_post"],
+                condition=Q(
+                    target_post__isnull=False,
+                    status__in=[STATUS_PENDING, STATUS_REVIEWING],
+                ),
+                name="unique_active_post_report",
+            ),
+        ]
+
+    def __str__(self):
+        target = self.target_user or self.target_post or _("Deleted target")
+        return f"{self.reporter} -> {target}: {self.get_reason_display()}"

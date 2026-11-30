@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 
 from rest_framework import generics, serializers
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -9,7 +10,7 @@ from .models import Pet, Post
 class PetSerializer(serializers.ModelSerializer):
     def validate_photo(self, photo):
         if photo and photo.size > 8 * 1024 * 1024:
-            raise serializers.ValidationError("Pet photos must be 8 MB or smaller.")
+            raise serializers.ValidationError(_("Pet photos must be 8 MB or smaller."))
         return photo
 
     class Meta:
@@ -116,7 +117,7 @@ class PostSerializer(serializers.ModelSerializer):
     def validate_pet(self, pet):
         request = self.context.get("request")
         if pet and (request is None or pet.owner_id != request.user.pk):
-            raise serializers.ValidationError("You can only tag one of your own pets.")
+            raise serializers.ValidationError(_("You can only tag one of your own pets."))
         return pet
 
     class Meta:

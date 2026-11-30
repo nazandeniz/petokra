@@ -56,6 +56,10 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r backend/requirements/base.txt
 
+      - name: Compile translations
+        working-directory: backend/src
+        run: python manage.py compilemessages --check
+
       - name: Run Django system checks
         working-directory: backend/src
         run: python manage.py check

@@ -124,6 +124,9 @@
                         </a>
                     {% endif %}
 
+                    {% if post.pet %}
+                        <p class="post-pet-tag">🐾 {{ post.pet.name }}</p>
+                    {% endif %}
                     {% if post.caption %}
                         <p>{{ post.caption|truncatechars:100 }}</p>
                     {% endif %}

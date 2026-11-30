@@ -55,6 +55,8 @@ class ReportAdmin(admin.ModelAdmin):
         "reason",
         "description",
         "created_at",
+        "reviewed_at",
+        "reviewed_by",
     )
     actions = ("mark_reviewing", "resolve_reports", "dismiss_reports")
 

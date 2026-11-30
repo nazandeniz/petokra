@@ -75,9 +75,11 @@
         meta.textContent = [pet.breed, pet.city].filter(Boolean).join(" · ") || labels.owner;
         const bio = document.createElement("p");
         bio.textContent = pet.bio || labels.noBio;
-        const owner = document.createElement("span");
+        const owner = document.createElement("a");
         owner.className = "owner-label";
+        owner.href = "/kullanici/" + encodeURIComponent(pet.owner_username) + "/";
         owner.textContent = "@" + pet.owner_username;
+        owner.setAttribute("aria-label", "View @" + pet.owner_username + "'s profile");
         card.append(avatar, title, meta, bio, owner);
         return card;
     }

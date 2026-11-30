@@ -12,6 +12,13 @@
     {% include "partials/site_header.html" %}
 
     <main class="post-detail-page">
+        {% if messages %}
+            <div class="report-messages" role="status">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
         <a class="post-detail-back" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'discover' %}{% endif %}">
             ← {% trans "Back to PetOkra" %}
         </a>

@@ -221,3 +221,72 @@ msgstr "Kullanıcı adı veya şifre hatalı."
 
 msgid "Don't have an account yet?"
 msgstr "Henüz hesabın yok mu?"
+
+
+#: src/templates/partials/site_header.html
+msgid "PetOkra home"
+msgstr "PetOkra ana sayfa"
+
+msgid "Main navigation"
+msgstr "Ana gezinme"
+
+msgid "Home"
+msgstr "Ana sayfa"
+
+msgid "My space"
+msgstr "Panelim"
+
+msgid "Discover"
+msgstr "Keşfet"
+
+msgid "Reels"
+msgstr "Reels"
+
+msgid "Profile"
+msgstr "Profil"
+
+#: src/templates/home.html
+msgid "Your pet's world"
+msgstr "Evcil dostunun dünyası"
+
+msgid "Discover pets"
+msgstr "Dostları keşfet"
+
+msgid "A SOCIAL HOME FOR PETS"
+msgstr "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA"
+
+msgid "A little more together, every day."
+msgstr "Her gün biraz daha birlikte."
+
+msgid "Give your pet a profile, share your favorite moments and meet nearby members of the PetOkra community."
+msgstr "Evcil dostuna bir profil oluştur, en sevdiğin anları paylaş ve PetOkra topluluğundaki yakınındaki hayvanseverlerle tanış."
+
+msgid "Create their profile"
+msgstr "Profillerini oluştur"
+
+msgid "Keep a personal profile for every pet and decide what the community can see."
+msgstr "Her evcil dostun için kişisel bir profil oluştur ve topluluğun neleri görebileceğine sen karar ver."
+
+msgid "Share little moments"
+msgstr "Küçük anları paylaş"
+
+msgid "Post photos and videos, leave comments and keep up with the people you follow."
+msgstr "Fotoğraf ve videolar paylaş, yorum yap ve takip ettiğin kişilerin paylaşımlarını kaçırma."
+
+msgid "Find new friends"
+msgstr "Yeni dostlar edin"
+
+msgid "Discover public pet profiles and connect with other pet parents."
+msgstr "Herkese açık evcil hayvan profillerini keşfet ve diğer hayvan sahipleriyle tanış."
+
+msgid "A COMMUNITY FOR EVERY PAW"
+msgstr "HER PATİ İÇİN BİR TOPLULUK"
+
+msgid "Find their next best friend."
+msgstr "Onlara yeni bir en iyi dost bul."
+
+msgid "Explore public pet profiles and meet the people behind them."
+msgstr "Herkese açık hayvan profillerini keşfet ve onların sahipleriyle tanış."
+
+msgid "Explore the community"
+msgstr "Topluluğu keşfet"

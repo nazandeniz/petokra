@@ -53,6 +53,7 @@ urlpatterns = [
     ),
 
     # Bildirimler
+    path("bildirimler/sayac/", views.unread_notification_count, name="notification_unread_count"),
     path("bildirimler/", views.notifications_view, name="notifications"),
     path(
         "bildirimler/okundu/",

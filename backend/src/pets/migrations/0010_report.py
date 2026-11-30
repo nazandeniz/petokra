@@ -125,9 +125,11 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="report",
             constraint=models.CheckConstraint(
-                condition=models.Q(("target_post__isnull", True), ("target_user__isnull", True))
-                | models.Q(("target_post__isnull", True), ("target_user__isnull", False))
-                | models.Q(("target_post__isnull", False), ("target_user__isnull", True)),
+                condition=models.Q(
+                    ("target_user__isnull", True),
+                    ("target_post__isnull", True),
+                    _connector="OR",
+                ),
                 name="report_single_target",
             ),
         ),

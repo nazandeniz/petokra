@@ -186,3 +186,42 @@ class PetManagementTests(TestCase):
             HTTP_ACCEPT="application/json",
         )
         self.assertEqual(detail_response.status_code, 404)
+
+
+class DashboardPresentationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="dashboarduser",
+            password="Safe-test-password-123",
+        )
+        self.client.force_login(self.user)
+
+    def test_dashboard_shows_pet_first_layout_and_collapsed_compose_panels(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "dashboard-pets-section")
+        self.assertContains(response, 'data-open-target="#add-pet"')
+        self.assertContains(response, 'data-open-target="#create-post"')
+        self.assertContains(response, 'id="add-pet"')
+        self.assertContains(response, 'id="create-post"')
+        self.assertNotContains(response, 'id="add-pet" open')
+        self.assertNotContains(response, 'id="create-post" open')
+
+    def test_invalid_pet_form_stays_open_so_errors_are_visible(self):
+        response = self.client.post(
+            reverse("dashboard"),
+            {"add_pet": "1", "name": ""},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="add-pet" open')
+
+    def test_public_homepage_explains_core_product_features(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "A social home for pets")
+        self.assertContains(response, "Create their profile")
+        self.assertContains(response, "Share little moments")
+        self.assertContains(response, "Find new friends")

@@ -5,13 +5,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PetOkra | {% trans "My Pets" %}</title>
+    <title>PetOkra | Panelim</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .post-form input[type="file"],
+        .post-form textarea {
+            display: block;
+            width: 100%;
+            margin: 10px 0 16px;
+            box-sizing: border-box;
+        }
+
+        .post-feed {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .post-card {
+            overflow: hidden;
+            border: 1px solid #e8e8e8;
+            border-radius: 16px;
+            background: #fff;
+            padding: 16px;
+        }
+
+        .post-photo {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            object-fit: contain;
+            background: #f6f6f6;
+            border-radius: 12px;
+        }
+
+        .post-caption {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .post-date {
+            color: #777;
+            font-size: 0.85rem;
+        }
+                .post-video {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            aspect-ratio: 9 / 16;
+            object-fit: contain;
+            background: #111;
+            border-radius: 12px;
+        }
+
+        .post-photo {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            object-fit: contain;
+            background: #f6f6f6;
+            border-radius: 12px;
+        }
+
+        .post-author {
+    margin: 12px 0;
+}
+
+.post-author a {
+    color: #285b48;
+    font-size: 16px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.post-author a:hover {
+    text-decoration: underline;
+}
+
+.post-author-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 16px;
+}
+
+.post-author-avatar {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #e8f1e8;
+    color: #285b48;
+    font-size: 19px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.post-author-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.post-author-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.post-author-details > a {
+    color: #285b48;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.post-author-details > a:hover {
+    text-decoration: underline;
+}
+
+.post-author-details .post-date {
+    color: #738078;
+    font-size: 12px;
+}
+
+    </style>
 </head>
 <body>
     <header class="navbar">
         <a class="brand" href="/">🐾 PetOkra</a>
-
+        <nav class="nav-links">
+            <a href="/kesfet/">🌍 Keşfet</a>
+        </nav>
         {% include "partials/language_selector.html" %}
 
         <form method="post" action="/cikis/">
@@ -21,7 +149,14 @@
     </header>
 
     <main class="pets-section">
-        <p class="eyebrow">{% trans "YOUR PERSONAL DASHBOARD" %}</p>
+        {% if messages %}
+            <div class="message-list" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <p class="eyebrow">PETOKRA</p>
 
         <h2>
             {% blocktrans with username=request.user.username %}
@@ -29,68 +164,246 @@
             {% endblocktrans %}
         </h2>
 
-        <p>{% trans "Your pets' profiles are here." %}</p>
+        <p>Evcil hayvanlarını yönet, fotoğraflarını paylaş ve diğer gönderileri keşfet.</p>
 
         <section class="login-card">
-            <h2>{% trans "Add a new pet" %} 🐾</h2>
-            <p>{% trans "Enter your pet's details below." %}</p>
+            <h2>🐶 Yeni evcil hayvan ekle</h2>
+            <p>Patili dostunun bilgilerini gir.</p>
 
             <form method="post">
                 {% csrf_token %}
                 {{ form.as_p }}
 
-                <button class="primary-button" type="submit">
-                    {% trans "Save pet" %}
+                <button class="primary-button" type="submit" name="add_pet">
+                    Evcil hayvanı kaydet
                 </button>
             </form>
         </section>
 
-        <div class="section-heading">
-            <h2>{% trans "My Pets" %}</h2>
+        <section class="login-card post-form">
+            <h2>📸 Fotoğraf veya video paylaş</h2>
+            <p>Patili dostunun anlarını PetOkra topluluğuyla paylaş.</p>
 
-            <a class="primary-button" href="/">
-                {% trans "Back to home" %}
-            </a>
-        </div>
+            <form method="post" enctype="multipart/form-data" class="post-form">
+                {% csrf_token %}
+                {{ post_form.as_p }}
 
-        {% if pets %}
-            <div class="pet-grid">
-                {% for pet in pets %}
-                    <article class="pet-card">
-                        <div class="pet-avatar">
-                            {% if pet.species == "cat" %}
-                                🐱
-                            {% elif pet.species == "dog" %}
-                                🐶
-                            {% elif pet.species == "bird" %}
-                                🐦
-                            {% else %}
-                                🐾
-                            {% endif %}
-                        </div>
+                <button class="primary-button" type="submit" name="add_post">
+                    Paylaş
+                </button>
+            </form>
+        </section>
 
-                        <h3>{{ pet.name }}</h3>
-                        <p>{{ pet.get_species_display }}</p>
-
-                        {% if pet.breed %}
-                            <p>{{ pet.breed }}</p>
-                        {% endif %}
-
-                        {% if pet.birth_date %}
-                            <p>
-                                {% trans "Birth date" %}: {{ pet.birth_date|date:"M j, Y" }}
-                            </p>
-                        {% endif %}
-
-                        {% if pet.notes %}
-                            <p>{{ pet.notes }}</p>
-                        {% endif %}
-                    </article>
-                {% endfor %}
+        <section>
+            <div class="section-heading">
+                <h2>🐾 Evcil Hayvanlarım</h2>
+                <a class="primary-button" href="/">Ana sayfa</a>
             </div>
+
+            {% if pets %}
+                <div class="pet-grid">
+                    {% for pet in pets %}
+                        <article class="pet-card" id="pet-{{ pet.pk }}">
+                            <div class="pet-avatar">
+                                {% if pet.species == "cat" %}
+                                    🐱
+                                {% elif pet.species == "dog" %}
+                                    🐶
+                                {% elif pet.species == "bird" %}
+                                    🐦
+                                {% else %}
+                                    🐾
+                                {% endif %}
+                            </div>
+
+                            <h3>{{ pet.name }}</h3>
+                            <p>{{ pet.get_species_display }}</p>
+                            {% if pet.bio %}<p>{{ pet.bio }}</p>{% endif %}
+                            <span class="visibility-pill {% if pet.is_public %}is-public{% else %}is-private{% endif %}">
+                                {% if pet.is_public %}🌍 Herkese açık{% else %}🔒 Gizli profil{% endif %}
+                            </span>
+                            {% if pet.city %}<p>{{ pet.city }}</p>{% endif %}
+
+                            {% if pet.breed %}
+                                <p>{{ pet.breed }}</p>
+                            {% endif %}
+
+                            {% if pet.birth_date %}
+                                <p>Doğum tarihi: {{ pet.birth_date|date:"d.m.Y" }}</p>
+                            {% endif %}
+
+                            {% if pet.notes %}
+                                <p>{{ pet.notes }}</p>
+                            {% endif %}
+
+                            <div class="pet-card-actions">
+                                <a class="primary-button" href="{% url 'edit_pet' pet.pk %}">
+                                    ✏️ Peti düzenle
+                                </a>
+                                <form method="post"
+                                      action="{% url 'delete_pet' pet.pk %}"
+                                      onsubmit="return confirm('Bu pet profilini ve ilişkili bilgilerini silmek istediğine emin misin?');">
+                                    {% csrf_token %}
+                                    <button class="danger-button" type="submit">
+                                        🗑️ Peti sil
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>Henüz bir evcil hayvan profili eklemedin.</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <div class="section-heading">
+                <h2>🌿 PetOkra Akışı</h2>
+            </div>
+            <a class="primary-button" href="{% url 'reels' %}">
+             🎬 Reels'i keşfet
+            </a>
+
+            {% if posts %}
+                <div class="post-feed">
+                    {% for post in posts %}
+                        <article class="post-card" id="post-{{ post.pk }}">
+                          
+                            {% if post.image %}
+                                <img
+                                    class="post-photo"
+                                    src="{{ post.image.url }}"
+                                    alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
+                                    loading="lazy"
+                                >
+                            {% elif post.video %}
+                                <video
+                                    class="post-video"
+                                    controls
+                                    playsinline
+                                    preload="metadata"
+                                >
+                                    <source src="{{ post.video.url }}" type="video/mp4">
+                                    Tarayıcınız video oynatmayı desteklemiyor.
+                                </video>
+                            {% endif %}
+
+
+                          
+<div class="post-author-header">
+
+    <a class="post-author-avatar"
+       href="{% url 'user_profile' post.author.username %}">
+
+        {% if post.author.profile.avatar %}
+            <img
+                src="{{ post.author.profile.avatar.url }}"
+                alt="{{ post.author.username }}"
+            >
         {% else %}
-            <p>{% trans "You haven't added a pet profile yet." %}</p>
+            <span>{{ post.author.username|first|upper }}</span>
         {% endif %}
+
+    </a>
+
+                <div class="post-author-details">
+                    <a href="{% url 'user_profile' post.author.username %}">
+                        @{{ post.author.username }}
+                    </a>
+
+                    <span class="post-date">
+                        {{ post.created_at|date:"d.m.Y H:i" }}
+                    </span>
+                </div>
+
+            </div>
+
+            {% if post.caption %}
+                <p class="post-caption">{{ post.caption }}</p>
+            {% endif %}
+
+
+                            {% if post.caption %}
+                                <p class="post-caption">{{ post.caption }}</p>
+                            {% endif %}
+
+                            <p class="post-date">
+                                {{ post.created_at|date:"d.m.Y H:i" }}
+                            </p>
+
+                            <div class="post-actions">
+                                <form method="post" action="{% url 'toggle_like' post.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit">
+                                        {% if post.pk in liked_post_ids %}
+                                            ❤️ Beğenmekten vazgeç
+                                        {% else %}
+                                            🤍 Beğen
+                                        {% endif %}
+                                        ({{ post.likes.count }})
+                                    </button>
+                                </form>
+
+                                {% if post.author_id == request.user.id %}
+                                    <a href="{% url 'edit_post' post.pk %}">✏️ Düzenle</a>
+
+                                    <form method="post"
+                                          action="{% url 'delete_post' post.pk %}"
+                                          onsubmit="return confirm('Bu gönderiyi silmek istediğine emin misin?');">
+                                        {% csrf_token %}
+                                        <button type="submit">🗑️ Sil</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+
+                            <div class="post-comments">
+                                <h4>Yorumlar ({{ post.comments.count }})</h4>
+
+                               
+{% for comment in post.comments.all %}
+    <div class="comment-item">
+        <p>
+            <strong>@{{ comment.author.username }}</strong>
+            {{ comment.text }}
+        </p>
+
+        {% if comment.author_id == request.user.id %}
+            <div class="comment-actions">
+                <a href="{% url 'edit_comment' comment.pk %}">
+                    ✏️ Düzenle
+                </a>
+
+                <form method="post"
+                      action="{% url 'delete_comment' comment.pk %}"
+                      onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
+                    {% csrf_token %}
+                    <button type="submit">🗑️ Sil</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+{% empty %}
+
+                                    <p>Henüz yorum yok.</p>
+                                {% endfor %}
+
+                                <form method="post" action="{% url 'add_comment' post.pk %}">
+                                    {% csrf_token %}
+                                    <textarea name="text" rows="2"
+                                              maxlength="1000"
+                                              placeholder="Yorumunu yaz..."
+                                              required></textarea>
+                                    <button type="submit">Yorum yap</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>Henüz paylaşım yok. İlk fotoğrafı sen paylaş! 🐾</p>
+            {% endif %}
+        </section>
     </main>
 </body>
 </html>

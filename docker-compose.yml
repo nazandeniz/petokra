@@ -1,47 +1,58 @@
+# Local development stack. Use a production ASGI/WSGI server and managed secrets for deployment.
 services:
-
   backend:
     build:
       context: ./backend
-
     container_name: petokra_backend
-
     working_dir: /app
-
     volumes:
       - ./backend:/app
-
+      - petokra_media:/app/src/media
     ports:
-      - "8000:8000"
-
+      - "${PETOKRA_PORT:-8000}:8000"
+    environment:
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-True}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}"
+      DJANGO_TIME_ZONE: "${DJANGO_TIME_ZONE:-UTC}"
+      POSTGRES_DB: "${POSTGRES_DB:-petokra}"
+      POSTGRES_USER: "${POSTGRES_USER:-petokra}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-petokra}"
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
     depends_on:
-      - db
-
+      db:
+        condition: service_healthy
     command: python src/manage.py runserver 0.0.0.0:8000
+    restart: unless-stopped
 
   db:
     image: postgres:17
-
     container_name: petokra_postgres
-
     environment:
-      POSTGRES_DB: petokra
-      POSTGRES_USER: petokra
-      POSTGRES_PASSWORD: petokra
-
+      POSTGRES_DB: "${POSTGRES_DB:-petokra}"
+      POSTGRES_USER: "${POSTGRES_USER:-petokra}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-petokra}"
     ports:
-      - "5432:5432"
-
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
 
+  # Redis is provisioned for planned caching/background work. Django does not use it yet.
   redis:
     image: redis:8-alpine
-
     container_name: petokra_redis
-
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
+    restart: unless-stopped
 
 volumes:
   postgres_data:
+  petokra_media:

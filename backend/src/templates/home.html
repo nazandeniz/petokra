@@ -12,10 +12,15 @@
 
 <header class="navbar">
     <a class="brand" href="/">🐾 PetOkra</a>
-
-
-
-{% include "partials/language_selector.html" %}
+    <nav class="nav-links" aria-label="{% trans 'Main navigation' %}">
+        <a href="{% url 'discover' %}">{% trans "Discover" %}</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">{% trans "My pets" %}</a>
+        {% else %}
+            <a href="{% url 'login' %}">{% trans "Log in" %}</a>
+        {% endif %}
+    </nav>
+    {% include "partials/language_selector.html" %}
 
 
 </header>

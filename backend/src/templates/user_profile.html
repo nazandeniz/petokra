@@ -1,0 +1,136 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@{{ profile_user.username }} | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="brand" href="/">PetOkra</a>
+
+    <nav>
+        {% if request.user.is_authenticated %}
+            <a class="login-link" href="{% url 'dashboard' %}">Panelim</a>
+        {% else %}
+            <a class="login-link" href="{% url 'login' %}">Giriş yap</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="profile-container">
+
+    <section class="profile-header">
+
+        <div class="profile-avatar">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}">
+            {% else %}
+                <span>{{ profile_user.username|first|upper }}</span>
+            {% endif %}
+        </div>
+
+        <div class="profile-information">
+
+            <h1>@{{ profile_user.username }}</h1>
+
+            <div class="profile-stats">
+                <div>
+                    <strong>{{ posts.count }}</strong>
+                    <span>Gönderi</span>
+                </div>
+
+                <a href="{% url 'user_followers' profile_user.username %}">
+                    <strong>{{ follower_count }}</strong>
+                    <span>Takipçi</span>
+                </a>
+
+                <a href="{% url 'user_following' profile_user.username %}">
+                    <strong>{{ following_count }}</strong>
+                    <span>Takip</span>
+                </a>
+            </div>
+
+            {% if profile.bio %}
+                <p class="profile-bio">{{ profile.bio }}</p>
+            {% else %}
+                <p class="muted">Henüz bir biyografi eklenmemiş.</p>
+            {% endif %}
+
+            {% if request.user == profile_user %}
+                <a class="primary-button"
+                   href="{% url 'edit_profile' %}">
+                    Profili düzenle
+                </a>
+            {% elif request.user.is_authenticated %}
+                <form method="post"
+                      action="{% url 'toggle_follow' profile_user.username %}">
+                    {% csrf_token %}
+                    <button class="primary-button" type="submit">
+                        {% if is_following %}
+                            Takibi bırak
+                        {% else %}
+                            Takip et
+                        {% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <a class="primary-button" href="{% url 'login' %}">
+                    Takip etmek için giriş yap
+                </a>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <section class="profile-pets">
+        <h2>Patili dostları</h2>
+
+        <div class="profile-pet-list">
+            {% for pet in pets %}
+                <div class="profile-pet">
+                    <strong>{{ pet.name }}</strong>
+                    <span>{{ pet.get_species_display }}</span>
+                </div>
+            {% empty %}
+                <p class="muted">Henüz evcil hayvan eklenmemiş.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="profile-posts">
+        <h2>Gönderiler</h2>
+
+        <div class="profile-post-grid">
+            {% for post in posts %}
+                <article class="profile-post">
+                    {% if post.image %}
+                        <a href="{% url 'dashboard' %}#post-{{ post.pk }}">
+                            <img src="{{ post.image.url }}" alt="Gönderi">
+                        </a>
+                    {% elif post.video %}
+                        <a href="{% url 'reels' %}">
+                            <video src="{{ post.video.url }}"
+                                   muted
+                                   preload="metadata"></video>
+                        </a>
+                    {% endif %}
+
+                    {% if post.caption %}
+                        <p>{{ post.caption|truncatechars:100 }}</p>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p class="muted">Henüz gönderi paylaşılmamış.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -2,15 +2,24 @@
 from django import forms
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
-from django.shortcuts import render, redirect
+from django.core.files.images import get_image_dimensions
+from django.core.exceptions import ValidationError
+from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
+from django.db.models import Q
+from pets.models import Pet, Post, Like, Comment, Follow
+from accounts.models import UserProfile
 
-from pets.models import Pet
 
 User = get_user_model()
 
+
+# --------------------------------------------------
+# KULLANICI KAYIT FORMU
+# --------------------------------------------------
 
 class RegisterForm(forms.ModelForm):
     password1 = forms.CharField(
@@ -34,6 +43,7 @@ class RegisterForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+
         password1 = cleaned.get("password1")
         password2 = cleaned.get("password2")
 
@@ -55,6 +65,10 @@ class RegisterForm(forms.ModelForm):
         return user
 
 
+# --------------------------------------------------
+# EVCİL HAYVAN FORMU
+# --------------------------------------------------
+
 class PetForm(forms.ModelForm):
     class Meta:
         model = Pet
@@ -64,6 +78,9 @@ class PetForm(forms.ModelForm):
             "breed",
             "birth_date",
             "photo_url",
+            "bio",
+            "city",
+            "is_public",
             "notes",
         )
 
@@ -73,18 +90,174 @@ class PetForm(forms.ModelForm):
             "breed": _("Breed"),
             "birth_date": _("Birth date"),
             "photo_url": _("Photo URL"),
-            "notes": _("Notes"),
+            "bio": _("Public bio"),
+            "city": _("City"),
+            "is_public": _("Show this profile in Discover"),
+            "notes": _("Private notes"),
+        }
+
+        help_texts = {
+            "is_public": _("Only basic profile details are shown publicly. Private notes and birth date stay private."),
+            "notes": _("Only you can see these notes."),
+            "bio": _("A short introduction, up to 280 characters."),
         }
 
         widgets = {
-            "birth_date": forms.DateInput(
-                attrs={"type": "date"}
-            ),
-            "notes": forms.Textarea(
-                attrs={"rows": 3}
+            "birth_date": forms.DateInput(attrs={"type": "date"}),
+            "bio": forms.TextInput(attrs={
+                "maxlength": 280,
+                "placeholder": _("A little about your pet..."),
+            }),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+
+# --------------------------------------------------
+# FOTOĞRAF VE VİDEO PAYLAŞIM FORMU
+# TEK DOSYA SEÇME ALANI
+# --------------------------------------------------
+
+class PostForm(forms.ModelForm):
+
+    media_file = forms.FileField(
+        label="Fotoğraf veya video",
+        required=False,
+        widget=forms.ClearableFileInput(
+            attrs={
+                "accept": (
+                    "image/*,video/mp4,video/webm,"
+                    ".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm"
+                ),
+            }
+        ),
+    )
+
+    class Meta:
+        model = Post
+        fields = ["caption"]
+
+        labels = {
+            "caption": "Açıklama",
+        }
+
+        widgets = {
+            "caption": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": (
+                        "Patili dostun hakkında bir şeyler yaz..."
+                    ),
+                }
             ),
         }
 
+    def clean_media_file(self):
+        media = self.cleaned_data.get("media_file")
+
+        # Yeni gönderide dosya zorunlu.
+        # Düzenlemede mevcut dosya korunabilir.
+        if not media:
+            if not self.instance.pk:
+                raise ValidationError(
+                    "Lütfen bir fotoğraf veya video seç."
+                )
+
+            if not self.instance.image and not self.instance.video:
+                raise ValidationError(
+                    "Lütfen bir fotoğraf veya video seç."
+                )
+
+            return media
+
+        # Maksimum dosya boyutu: 50 MB
+        if media.size > 50 * 1024 * 1024:
+            raise ValidationError(
+                "Dosya boyutu en fazla 50 MB olabilir."
+            )
+
+        extension = media.name.lower().rsplit(".", 1)[-1]
+
+        # Video kontrolü
+        if extension in ("mp4", "webm"):
+            return media
+
+        # Fotoğraf kontrolü
+        if extension in ("jpg", "jpeg", "png", "gif", "webp"):
+            try:
+                dimensions = get_image_dimensions(media)
+                media.seek(0)
+            except Exception:
+                dimensions = None
+
+            if dimensions:
+                return media
+
+        raise ValidationError(
+            "Desteklenmeyen veya geçersiz dosya. "
+            "JPG, PNG, GIF, WEBP, MP4 veya WEBM kullan."
+        )
+
+    def save(self, commit=True):
+        post = super().save(commit=False)
+
+        media = self.cleaned_data.get("media_file")
+
+        if media:
+            extension = media.name.lower().rsplit(".", 1)[-1]
+
+            if extension in ("mp4", "webm"):
+                post.image = None
+                post.video = media
+
+            else:
+                post.video = None
+                post.image = media
+
+        if commit:
+            post.save()
+            self.save_m2m()
+
+        return post
+
+
+# --------------------------------------------------
+# YORUM FORMU
+# --------------------------------------------------
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["text"]
+
+        widgets = {
+            "text": forms.Textarea(
+                attrs={
+                    "rows": 2,
+                    "placeholder": "Bir yorum yaz...",
+                }
+            ),
+        }
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ("avatar", "bio")
+        labels = {
+            "avatar": "Profil fotoğrafı",
+            "bio": "Hakkımda",
+        }
+        widgets = {
+            "bio": forms.Textarea(attrs={
+                "rows": 4,
+                "maxlength": 300,
+                "placeholder": "Kendinden ve patili dostlarından bahset...",
+            }),
+        }
+
+# --------------------------------------------------
+# ANA SAYFA
+# --------------------------------------------------
 
 def home(request):
     pets = (
@@ -99,6 +272,10 @@ def home(request):
         {"pets": pets},
     )
 
+
+# --------------------------------------------------
+# KAYIT
+# --------------------------------------------------
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -117,6 +294,10 @@ def register_view(request):
         {"form": form},
     )
 
+
+# --------------------------------------------------
+# GİRİŞ
+# --------------------------------------------------
 
 def login_view(request):
     if request.user.is_authenticated:
@@ -138,20 +319,66 @@ def login_view(request):
     )
 
 
+# --------------------------------------------------
+# KULLANICI PANELİ
+# --------------------------------------------------
+
 @login_required
 def dashboard(request):
+
+    form = PetForm()
+    post_form = PostForm()
+
     if request.method == "POST":
-        form = PetForm(request.POST)
 
-        if form.is_valid():
-            pet = form.save(commit=False)
-            pet.owner = request.user
-            pet.save()
-            return redirect("dashboard")
-    else:
-        form = PetForm()
+        # Yeni gönderi
+        if "add_post" in request.POST:
+            post_form = PostForm(
+                request.POST,
+                request.FILES,
+            )
 
-    pets = Pet.objects.filter(owner=request.user)
+            if post_form.is_valid():
+                post = post_form.save(commit=False)
+                post.author = request.user
+                post.save()
+
+                return redirect("dashboard")
+
+        # Yeni evcil hayvan
+        else:
+            form = PetForm(request.POST)
+
+            if form.is_valid():
+                pet = form.save(commit=False)
+                pet.owner = request.user
+                pet.save()
+
+                return redirect("dashboard")
+
+    pets = Pet.objects.filter(
+        owner=request.user
+    )
+
+    following_ids = Follow.objects.filter(
+    follower=request.user
+).values_list("following_id", flat=True)
+
+    posts = (
+        Post.objects
+        .filter(
+            Q(author=request.user) |
+            Q(author_id__in=following_ids)
+        )
+        .select_related("author")
+        .order_by("-created_at")
+    )
+
+    liked_post_ids = set(
+        Like.objects
+        .filter(user=request.user)
+        .values_list("post_id", flat=True)
+    )
 
     return render(
         request,
@@ -159,12 +386,431 @@ def dashboard(request):
         {
             "pets": pets,
             "form": form,
+            "post_form": post_form,
+            "posts": posts,
+            "liked_post_ids": liked_post_ids,
         },
     )
 
+
+# --------------------------------------------------
+# PET DÜZENLEME VE SİLME
+# --------------------------------------------------
+
+@login_required
+def edit_pet(request, pk):
+    pet = get_object_or_404(Pet, pk=pk, owner=request.user)
+
+    if request.method == "POST":
+        form = PetForm(request.POST, instance=pet)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Pet profile updated successfully."))
+            return redirect("dashboard")
+    else:
+        form = PetForm(instance=pet)
+
+    return render(
+        request,
+        "edit_pet.html",
+        {"form": form, "pet": pet},
+    )
+
+
+@login_required
+@require_POST
+def delete_pet(request, pk):
+    pet = get_object_or_404(Pet, pk=pk, owner=request.user)
+    pet_name = pet.name
+    pet.delete()
+    messages.success(
+        request,
+        _("%(pet_name)s's profile was deleted.") % {"pet_name": pet_name},
+    )
+    return redirect("dashboard")
+
+
+# --------------------------------------------------
+# ÇIKIŞ
+# --------------------------------------------------
 
 @login_required
 @require_POST
 def logout_view(request):
     logout(request)
     return redirect("home")
+
+
+# --------------------------------------------------
+# BEĞENİ
+# --------------------------------------------------
+
+@login_required
+@require_POST
+def toggle_like(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+
+    like = Like.objects.filter(
+        post=post,
+        user=request.user,
+    ).first()
+
+    if like:
+        like.delete()
+    else:
+        Like.objects.create(post=post, user=request.user)
+
+    next_url = request.POST.get("next", "")
+
+    if next_url.startswith("/") and not next_url.startswith("//"):
+        return redirect(next_url)
+
+    return redirect(f"/panelim/#post-{post.pk}")
+# --------------------------------------------------
+# YORUM EKLEME
+# --------------------------------------------------
+
+@login_required
+@require_POST
+def add_comment(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    comment_form = CommentForm(request.POST)
+
+    if comment_form.is_valid():
+        comment = comment_form.save(commit=False)
+        comment.post = post
+        comment.author = request.user
+        comment.save()
+
+    next_url = request.POST.get("next", "")
+
+    if next_url.startswith("/") and not next_url.startswith("//"):
+        return redirect(next_url)
+
+    return redirect(f"/panelim/#post-{post.pk}")
+# --------------------------------------------------
+# YORUM DÜZENLEME
+# --------------------------------------------------
+
+@login_required
+def edit_comment(request, comment_pk):
+    comment = get_object_or_404(
+        Comment,
+        pk=comment_pk,
+        author=request.user,
+    )
+
+    return_to_reels = (
+        request.POST.get("next") == "reels"
+        if request.method == "POST"
+        else request.GET.get("next") == "reels"
+    )
+
+    if request.method == "POST":
+        form = CommentForm(request.POST, instance=comment)
+
+        if form.is_valid():
+            form.save()
+
+            if return_to_reels:
+                return redirect(f"/reels/#reel-{comment.post_id}")
+
+            return redirect(f"/panelim/#post-{comment.post_id}")
+    else:
+        form = CommentForm(instance=comment)
+
+    return render(
+        request,
+        "edit_comment.html",
+        {
+            "form": form,
+            "comment": comment,
+            "return_to_reels": return_to_reels,
+        },
+    )
+
+
+@login_required
+@require_POST
+def delete_comment(request, comment_pk):
+    comment = get_object_or_404(
+        Comment,
+        pk=comment_pk,
+        author=request.user,
+    )
+
+    post_id = comment.post_id
+    return_to_reels = request.POST.get("next") == "reels"
+
+    comment.delete()
+
+    if return_to_reels:
+        return redirect(f"/reels/#reel-{post_id}")
+
+    return redirect(f"/panelim/#post-{post_id}")
+
+
+# --------------------------------------------------
+# GÖNDERİ DÜZENLEME
+# --------------------------------------------------
+
+@login_required
+def edit_post(request, pk):
+    post = get_object_or_404(
+        Post,
+        pk=pk,
+        author=request.user,
+    )
+
+    if request.method == "POST":
+        post_form = PostForm(
+            request.POST,
+            request.FILES,
+            instance=post,
+        )
+
+        if post_form.is_valid():
+            post_form.save()
+            return redirect("dashboard")
+
+    else:
+        post_form = PostForm(instance=post)
+
+    return render(
+        request,
+        "edit_post.html",
+        {
+            "post_form": post_form,
+            "post": post,
+        },
+    )
+
+
+# --------------------------------------------------
+# GÖNDERİ SİLME
+# --------------------------------------------------
+
+@login_required
+@require_POST
+def delete_post(request, pk):
+    post = get_object_or_404(
+        Post,
+        pk=pk,
+        author=request.user,
+    )
+
+    post.delete()
+
+    return redirect("dashboard")
+@login_required
+def reels_view(request):
+    reels = (
+        Post.objects
+        .filter(video__isnull=False)
+        .exclude(video="")
+        .select_related("author")
+        .prefetch_related("likes", "comments__author")
+        .order_by("-created_at")
+    )
+
+    liked_post_ids = set(
+        Like.objects
+        .filter(user=request.user, post__in=reels)
+        .values_list("post_id", flat=True)
+    )
+
+    return render(
+        request,
+        "reels.html",
+        {
+            "reels": reels,
+            "liked_post_ids": liked_post_ids,
+        },
+    )
+
+
+# --------------------------------------------------
+# KULLANICI PROFİLİ
+# --------------------------------------------------
+
+def user_profile(request, username):
+    profile_user = get_object_or_404(
+        User,
+        username=username,
+    )
+
+    profile, _ = UserProfile.objects.get_or_create(
+        user=profile_user,
+    )
+
+    posts = (
+        Post.objects
+        .filter(author=profile_user)
+        .select_related("author")
+        .order_by("-created_at")
+    )
+
+    # Private pet profiles are visible only to their owner.
+    pets = Pet.objects.filter(owner=profile_user)
+    if not (request.user.is_authenticated and request.user.pk == profile_user.pk):
+        pets = pets.filter(is_public=True)
+
+    follower_count = Follow.objects.filter(
+        following=profile_user
+    ).count()
+
+    following_count = Follow.objects.filter(
+        follower=profile_user
+    ).count()
+
+    is_following = False
+
+    if request.user.is_authenticated:
+        is_following = Follow.objects.filter(
+            follower=request.user,
+            following=profile_user,
+        ).exists()
+
+    return render(
+        request,
+        "user_profile.html",
+        {
+            "profile_user": profile_user,
+            "profile": profile,
+            "posts": posts,
+            "pets": pets,
+            "follower_count": follower_count,
+            "following_count": following_count,
+            "is_following": is_following,
+        },
+    )
+
+
+# --------------------------------------------------
+# PROFİL DÜZENLEME
+# --------------------------------------------------
+
+@login_required
+def edit_profile(request):
+    profile, _ = UserProfile.objects.get_or_create(
+        user=request.user,
+    )
+
+    if request.method == "POST":
+        form = ProfileForm(
+            request.POST,
+            request.FILES,
+            instance=profile,
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect(
+                "user_profile",
+                username=request.user.username,
+            )
+    else:
+        form = ProfileForm(instance=profile)
+
+    return render(
+        request,
+        "edit_profile.html",
+        {
+            "form": form,
+            "profile": profile,
+        },
+    )
+# --------------------------------------------------
+# TAKİP ET / TAKİBİ BIRAK
+# --------------------------------------------------
+
+@login_required
+@require_POST
+def toggle_follow(request, username):
+    target_user = get_object_or_404(
+        User,
+        username=username,
+    )
+
+    # Kullanıcı kendisini takip edemez.
+    if target_user == request.user:
+        return redirect(
+            "user_profile",
+            username=target_user.username,
+        )
+
+    follow = Follow.objects.filter(
+        follower=request.user,
+        following=target_user,
+    )
+
+    if follow.exists():
+        follow.delete()
+    else:
+        Follow.objects.get_or_create(
+            follower=request.user,
+            following=target_user,
+        )
+
+    return redirect(
+        "user_profile",
+        username=target_user.username,
+    )
+
+
+# --------------------------------------------------
+# TAKİPÇİLER
+# --------------------------------------------------
+
+def user_followers(request, username):
+    profile_user = get_object_or_404(
+        User,
+        username=username,
+    )
+
+    relationships = (
+        Follow.objects
+        .filter(following=profile_user)
+        .select_related("follower")
+    )
+
+    people = [relationship.follower for relationship in relationships]
+
+    return render(
+        request,
+        "user_connections.html",
+        {
+            "profile_user": profile_user,
+            "people": people,
+            "page_title": "Takipçiler",
+        },
+    )
+
+
+# --------------------------------------------------
+# TAKİP EDİLENLER
+# --------------------------------------------------
+
+def user_following(request, username):
+    profile_user = get_object_or_404(
+        User,
+        username=username,
+    )
+
+    relationships = (
+        Follow.objects
+        .filter(follower=profile_user)
+        .select_related("following")
+    )
+
+    people = [relationship.following for relationship in relationships]
+
+    return render(
+        request,
+        "user_connections.html",
+        {
+            "profile_user": profile_user,
+            "people": people,
+            "page_title": "Takip edilenler",
+        },
+    )

@@ -317,3 +317,361 @@ footer {
         padding: 22px;
     }
 }
+
+
+/* PetOkra - responsive polish */
+* {
+    box-sizing: border-box;
+}
+
+img {
+    max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button,
+.btn,
+a.btn {
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        background-color 0.18s ease;
+}
+
+button:hover,
+.btn:hover,
+a.btn:hover {
+    transform: translateY(-1px);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(40, 91, 72, 0.35);
+    outline-offset: 3px;
+}
+
+.pet-card,
+.login-card {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    .navbar {
+        width: 100%;
+    }
+
+    .navbar a,
+    .navbar button {
+        min-height: 40px;
+    }
+
+    .pets-section {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+
+    .pet-card,
+    .login-card {
+        border-radius: 18px;
+    }
+
+    input,
+    textarea,
+    select {
+        max-width: 100%;
+    }
+
+    img {
+        height: auto;
+    }
+
+    footer {
+        padding: 24px 5%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* PETOKRA USER PROFILE */
+
+.profile-container {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 50px 24px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    padding: 30px 0 45px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--green);
+    font-size: 56px;
+    font-weight: 800;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-information {
+    flex: 1;
+}
+
+.profile-information h1 {
+    font-size: 30px;
+    letter-spacing: -1px;
+    margin: 0 0 22px;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 35px;
+    margin-bottom: 20px;
+}
+
+.profile-stats div,
+.profile-stats a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink);
+}
+
+.profile-stats strong {
+    font-size: 20px;
+}
+
+.profile-stats span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.profile-bio {
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.profile-pets,
+.profile-posts {
+    padding-top: 35px;
+}
+
+.profile-pet-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.profile-pet {
+    padding: 14px 18px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.profile-pet span {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.profile-post-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.profile-post {
+    min-width: 0;
+    overflow: hidden;
+    background: var(--white);
+    border-radius: 12px;
+}
+
+.profile-post img,
+.profile-post video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.profile-post p {
+    padding: 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.edit-avatar-preview {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+    .profile-header {
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+        font-size: 34px;
+    }
+
+    .profile-information h1 {
+        font-size: 23px;
+    }
+
+    .profile-stats {
+        gap: 15px;
+    }
+
+    .profile-post-grid {
+        gap: 5px;
+    }
+}
+
+/* FOLLOWERS AND FOLLOWING */
+
+.connection-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.connection-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.connection-item a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.connection-item a:hover {
+    text-decoration: underline;
+}
+
+.connection-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--green);
+    font-weight: 800;
+}
+
+
+/* PetOkra Discover */
+.nav-links { display:flex; align-items:center; gap:22px; }
+.nav-links a { color:var(--green); font-weight:700; text-decoration:none; }
+.nav-links a[aria-current="page"] { text-decoration:underline; text-underline-offset:6px; }
+.discover-page { max-width:1280px; margin:0 auto; }
+.discover-title { max-width:850px; font-size:clamp(42px,6vw,68px); }
+.discover-title span { color:var(--green); }
+.discover-toolbar { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin:34px 0 20px; }
+.discover-toolbar input,.discover-toolbar select { width:100%; min-height:50px; border:1px solid var(--border); border-radius:12px; padding:12px 15px; background:var(--white); color:var(--ink); font:inherit; }
+.discover-card { transition:transform .2s ease, box-shadow .2s ease; }
+.discover-card:hover { transform:translateY(-4px); box-shadow:0 14px 36px rgba(36,53,47,.09); }
+.discover-avatar { width:100%; height:180px; display:grid; place-items:center; overflow:hidden; border-radius:15px; background:var(--mint); font-size:64px; }
+.discover-avatar img,.pet-avatar img { width:100%; height:100%; object-fit:cover; }
+.discover-card h3 { margin-top:18px; }
+.owner-label { display:inline-block; margin-top:10px; color:var(--green); font-size:13px; font-weight:700; }
+.visibility-pill { display:inline-block; margin-top:10px; padding:7px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+.visibility-pill.is-public { background:#e7f4e9; color:#286441; }
+.visibility-pill.is-private { background:#f1f0ec; color:#666d67; }
+@media(max-width:700px) {
+    .discover-toolbar { grid-template-columns:1fr; }
+    .nav-links { order:3; width:100%; }
+    .discover-avatar { height:150px; }
+}
+
+
+/* Pet management */
+.pet-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+.pet-card-actions form { margin: 0; }
+.pet-card-actions .primary-button,
+.danger-button {
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.danger-button {
+    background: #fff0ed;
+    color: #9b3028;
+}
+.danger-button:hover { background: #ffe1dc; }
+.message-list { margin: 0 0 22px; }
+.message {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #e8f4eb;
+    color: #245d3c;
+}
+.message.error { background: #fff0ed; color: #9b3028; }
+
+.edit-pet-page { max-width: 760px; margin: 0 auto; }
+.edit-pet-page .login-card { max-width: none; }

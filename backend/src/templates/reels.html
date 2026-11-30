@@ -1,0 +1,722 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PetOkra | Reels</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            background: #101713;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            overflow: hidden;
+        }
+
+        .reels-header {
+            position: fixed;
+            z-index: 20;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: linear-gradient(#0009, transparent);
+        }
+
+        .reels-brand {
+            color: white;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .reels-header a:last-child {
+            color: white;
+            text-decoration: none;
+        }
+
+        .reels-container {
+            height: 100vh;
+            height: 100svh;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+        }
+
+        .reels-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .reel {
+            position: relative;
+            isolation: isolate;
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            background: #101713;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .reel video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #101713;
+            cursor: pointer;
+        }
+
+        .reel-shade {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(
+                transparent 45%,
+                #0002 65%,
+                #000b 100%
+            );
+        }
+
+        .reel-info {
+            position: absolute;
+            left: max(22px, calc((100% - 520px) / 2));
+            right: 90px;
+            bottom: 38px;
+            z-index: 3;
+            max-width: 430px;
+        }
+
+        .reel-user {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .reel-caption {
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .reel-actions {
+            position: absolute;
+            z-index: 4;
+            right: max(18px, calc((100% - 520px) / 2));
+            bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .reel-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .reel-action button,
+        .reel-action a {
+            width: 48px;
+            height: 48px;
+            border: 0;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ffffff25;
+            color: white;
+            font-size: 23px;
+            cursor: pointer;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            transition: transform .18s ease, background .18s ease;
+        }
+
+        .reel-action button:active {
+            transform: scale(.88);
+        }
+
+        .reel-action span {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .reel-comments {
+            position: absolute;
+            z-index: 5;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            width: min(440px, calc(100% - 24px));
+            max-height: min(55vh, 430px);
+            display: none;
+            padding: 16px;
+            border-radius: 16px;
+            background: #18251eef;
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0,0,0,.35);
+        }
+
+        .reel-comments.open {
+            display: block;
+        }
+
+        .reel-comments-list {
+            max-height: 230px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .reel-comment-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .reel-comment-item p {
+            margin: 4px 0 8px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .reel-comment-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 12px;
+        }
+
+        .reel-comment-actions a {
+            color: #9bd9b3;
+            text-decoration: none;
+        }
+
+        .reel-comment-actions form {
+            margin: 0;
+        }
+
+        .reel-comment-actions button {
+            padding: 0;
+            background: transparent;
+            color: #ffb0a8;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .reel-comments form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .reel-comments input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #ffffff40;
+            border-radius: 9px;
+            background: #ffffff12;
+            color: white;
+        }
+
+        .reel-comments input:focus {
+            outline: 2px solid #72b58e;
+        }
+
+        .reel-comments button {
+            padding: 9px 12px;
+            border: 0;
+            border-radius: 9px;
+            background: #72b58e;
+            color: #102018;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .empty-reels {
+            height: 100vh;
+            display: grid;
+            place-content: center;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .empty-reels a {
+            color: #9bd9b3;
+        }
+
+        .reel-action button:focus-visible,
+        .reel-comments button:focus-visible,
+        .reels-header a:focus-visible {
+            outline: 3px solid #9bd9b3;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 600px) {
+            .reels-header {
+                height: 56px;
+                padding: 0 14px;
+            }
+
+            .reel-info {
+                left: 14px;
+                right: 76px;
+                bottom: max(28px, env(safe-area-inset-bottom));
+            }
+
+            .reel-actions {
+                right: 12px;
+                bottom: max(90px, calc(env(safe-area-inset-bottom) + 75px));
+            }
+
+            .reel-action button,
+            .reel-action a {
+                width: 43px;
+                height: 43px;
+            }
+
+            .reel-comments {
+                bottom: max(10px, env(safe-area-inset-bottom));
+                width: calc(100% - 20px);
+                max-height: 60svh;
+            }
+
+            .reel-comments-list {
+                max-height: 30svh;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reel-action button {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="reels-header">
+    <a class="reels-brand" href="/panelim/">🌿 PetOkra</a>
+    <a href="/panelim/">← Panelime dön</a>
+</header>
+
+{% if reels %}
+
+<main class="reels-container" id="reelsContainer">
+
+    {% for post in reels %}
+
+    <article class="reel" id="reel-{{ post.pk }}">
+
+        <video
+            class="reel-video"
+            src="{{ post.video.url }}"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+        ></video>
+
+        <div class="reel-shade"></div>
+
+        <div class="reel-info">
+
+            <div class="reel-user">
+                @{{ post.author.username }}
+            </div>
+
+            {% if post.caption %}
+                <div class="reel-caption">{{ post.caption }}</div>
+            {% endif %}
+
+        </div>
+
+        <div class="reel-actions">
+
+            <!-- BEĞENİ -->
+            <div class="reel-action">
+
+                <form method="post"
+                      action="{% url 'toggle_like' post.pk %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="next"
+                           value="/reels/#reel-{{ post.pk }}">
+
+                    <button type="submit"
+                            aria-label="Beğen">
+
+                        {% if post.pk in liked_post_ids %}
+                            ❤️
+                        {% else %}
+                            🤍
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+                <span>{{ post.likes.count }}</span>
+
+            </div>
+
+            <!-- YORUMLAR -->
+            <div class="reel-action">
+
+                <button type="button"
+                        class="comment-toggle"
+                        aria-label="Yorumları aç"
+                        aria-expanded="false">
+                    💬
+                </button>
+
+                <span>{{ post.comments.count }}</span>
+
+            </div>
+
+            <!-- SES -->
+            <div class="reel-action">
+
+                <button type="button"
+                        class="sound-toggle"
+                        aria-label="Sesi aç veya kapat">
+                    🔇
+                </button>
+
+                <span>Ses</span>
+
+            </div>
+
+        </div>
+
+        <!-- YORUM PANELİ -->
+        <section class="reel-comments">
+
+            <div class="reel-comments-list">
+
+                {% for comment in post.comments.all %}
+
+                    <div class="reel-comment-item">
+
+                        <p>
+                            <strong>@{{ comment.author.username }}</strong>
+                            {{ comment.text }}
+                        </p>
+
+                        {% if comment.author_id == request.user.id %}
+
+                            <div class="reel-comment-actions">
+
+                                <a href="{% url 'edit_comment' comment.pk %}?next=reels">
+                                    ✏️ Düzenle
+                                </a>
+
+                                <form
+                                    method="post"
+                                    action="{% url 'delete_comment' comment.pk %}"
+                                    onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="next"
+                                           value="reels">
+
+                                    <button type="submit">
+                                        🗑️ Sil
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% empty %}
+
+                    <p>Henüz yorum yapılmamış.</p>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- YORUM EKLEME -->
+            <form method="post"
+                  action="{% url 'add_comment' post.pk %}">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="next"
+                       value="/reels/#reel-{{ post.pk }}">
+
+                <input
+                    type="text"
+                    name="text"
+                    maxlength="1000"
+                    placeholder="Yorumunu yaz..."
+                    required
+                >
+
+                <button type="submit">Gönder</button>
+
+            </form>
+
+        </section>
+
+    </article>
+
+    {% endfor %}
+
+</main>
+
+{% else %}
+
+<div class="empty-reels">
+
+    <h1>🐾 Henüz Reels yok</h1>
+
+    <p>PetOkra topluluğunun ilk kısa videosunu paylaş!</p>
+
+    <a href="/panelim/">
+        Video paylaşmak için paneline dön
+    </a>
+
+</div>
+
+{% endif %}
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const container = document.getElementById("reelsContainer");
+
+    const reels = [...document.querySelectorAll(".reel")];
+
+    const videos = [...document.querySelectorAll(".reel-video")];
+
+    if (!container || !videos.length) return;
+
+    let activeIndex = 0;
+
+
+    // AKTİF VİDEO
+
+    function playActiveVideo(index) {
+
+        activeIndex = index;
+
+        videos.forEach((video, i) => {
+
+            if (i === index) {
+
+                video.play().catch(() => {});
+
+            } else {
+
+                video.pause();
+
+            }
+
+        });
+
+    }
+
+
+    // GÖRÜNÜR VİDEOYU OTOMATİK OYNAT
+
+    const observer = new IntersectionObserver((entries) => {
+
+        entries.forEach(entry => {
+
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+
+                const index = videos.indexOf(entry.target);
+
+                if (index !== -1) {
+                    playActiveVideo(index);
+                }
+
+            } else {
+
+                entry.target.pause();
+
+            }
+
+        });
+
+    }, {
+
+        root: container,
+        threshold: [0, 0.65, 1]
+
+    });
+
+    videos.forEach(video => observer.observe(video));
+
+
+    // VİDEOYA DOKUNARAK DURAKLAT / OYNAT
+
+    videos.forEach(video => {
+
+        video.addEventListener("click", () => {
+
+            if (video.paused) {
+
+                video.play().catch(() => {});
+
+            } else {
+
+                video.pause();
+
+            }
+
+        });
+
+    });
+
+
+    // YORUM PANELİNİ AÇ / KAPAT
+
+    document.querySelectorAll(".comment-toggle").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const reel = button.closest(".reel");
+
+            const panel = reel.querySelector(".reel-comments");
+
+            panel.classList.toggle("open");
+
+            button.setAttribute(
+                "aria-expanded",
+                panel.classList.contains("open") ? "true" : "false"
+            );
+
+        });
+
+    });
+
+
+    // VİDEO SESİNİ AÇ / KAPAT
+
+    document.querySelectorAll(".sound-toggle").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const reel = button.closest(".reel");
+
+            const video = reel.querySelector("video");
+
+            video.muted = !video.muted;
+
+            button.textContent = video.muted ? "🔇" : "🔊";
+
+        });
+
+    });
+
+
+    // KLAVYEDEN VİDEO DEĞİŞTİRME VE OYNATMA
+
+    document.addEventListener("keydown", event => {
+
+        const tag = event.target.tagName;
+
+        if (
+            ["INPUT", "TEXTAREA", "BUTTON"].includes(tag) ||
+            event.target.isContentEditable
+        ) return;
+
+
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+
+            event.preventDefault();
+
+            const direction = event.key === "ArrowDown" ? 1 : -1;
+
+            const nextIndex = Math.max(
+                0,
+                Math.min(videos.length - 1, activeIndex + direction)
+            );
+
+            reels[nextIndex].scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        }
+
+
+        if (event.code === "Space") {
+
+            event.preventDefault();
+
+            const video = videos[activeIndex];
+
+            if (video.paused) {
+
+                video.play().catch(() => {});
+
+            } else {
+
+                video.pause();
+
+            }
+
+        }
+
+    });
+
+
+    // SEKMEDEN ÇIKILDIĞINDA VİDEOLARI DURDUR
+
+    document.addEventListener("visibilitychange", () => {
+
+        if (document.hidden) {
+
+            videos.forEach(video => video.pause());
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

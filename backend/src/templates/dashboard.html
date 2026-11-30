@@ -37,46 +37,22 @@
             <div>
                 <p class="eyebrow">PETOKRA TOPLULUĞU</p>
                 <h1>Merhaba, {{ request.user.username }}! 👋</h1>
-                <p>Patili dostlarını yönet, anılarını paylaş ve topluluğu keşfet.</p>
+                <p>Patili dostlarının dünyasına hoş geldin. Bugün neler paylaşacaksınız?</p>
+                <div class="dashboard-stats" aria-label="Hesap özeti">
+                    <div><strong>{{ pets|length }}</strong><span>Pet profili</span></div>
+                    <div><strong>{{ posts|length }}</strong><span>Akış gönderisi</span></div>
+                </div>
             </div>
             <div class="dashboard-quicklinks">
+                <button class="primary-button" type="button" data-open-target="#add-pet">＋ Pet ekle</button>
+                <button class="secondary-button" type="button" data-open-target="#create-post">✎ Gönderi paylaş</button>
                 <a class="secondary-button" href="{% url 'discover' %}">🌍 Keşfet</a>
                 <a class="secondary-button" href="{% url 'reels' %}">🎬 Reels</a>
                 <a class="secondary-button" href="{% url 'user_profile' request.user.username %}">👤 Profilim</a>
             </div>
         </div>
 
-        <div class="dashboard-forms">
-        <section class="login-card dashboard-form-card">
-            <h2>🐶 Yeni evcil hayvan ekle</h2>
-            <p>Patili dostunun bilgilerini gir.</p>
-
-            <form method="post">
-                {% csrf_token %}
-                {{ form.as_p }}
-
-                <button class="primary-button" type="submit" name="add_pet">
-                    Evcil hayvanı kaydet
-                </button>
-            </form>
-        </section>
-
-        <section class="login-card post-form dashboard-form-card">
-            <h2>📸 Fotoğraf veya video paylaş</h2>
-            <p>Patili dostunun anlarını PetOkra topluluğuyla paylaş.</p>
-
-            <form method="post" enctype="multipart/form-data" class="post-form">
-                {% csrf_token %}
-                {{ post_form.as_p }}
-
-                <button class="primary-button" type="submit" name="add_post">
-                    Paylaş
-                </button>
-            </form>
-        </section>
-        </div>
-
-        <section class="dashboard-section">
+        <section class="dashboard-section dashboard-pets-section">
             <div class="section-heading">
                 <div>
                     <p class="eyebrow">PATİLİ AİLEN</p>
@@ -131,8 +107,43 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <p>Henüz bir evcil hayvan profili eklemedin.</p>
+                <div class="dashboard-empty">
+                    <strong>Patili ailen burada büyüyecek 🐾</strong>
+                    İlk pet profilini oluşturmak için yukarıdaki “Pet ekle” düğmesini kullan.
+                </div>
             {% endif %}
+        </section>
+
+        <section class="dashboard-compose-section" aria-label="Hızlı işlemler">
+            <details class="dashboard-compose-card" id="add-pet" {% if form.errors %}open{% endif %}>
+                <summary>
+                    <span class="compose-icon">🐾</span>
+                    <span class="compose-copy"><strong>Yeni evcil hayvan ekle</strong><small>Patili dostunun profilini oluştur ve görünürlüğünü ayarla.</small></span>
+                    <span class="compose-action">Formu aç <span aria-hidden="true">＋</span></span>
+                </summary>
+                <div class="dashboard-compose-content">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button class="primary-button" type="submit" name="add_pet">Evcil hayvanı kaydet</button>
+                    </form>
+                </div>
+            </details>
+
+            <details class="dashboard-compose-card" id="create-post" {% if post_form.errors %}open{% endif %}>
+                <summary>
+                    <span class="compose-icon">📸</span>
+                    <span class="compose-copy"><strong>Fotoğraf veya video paylaş</strong><small>PetOkra topluluğuyla yeni bir anını paylaş.</small></span>
+                    <span class="compose-action">Formu aç <span aria-hidden="true">＋</span></span>
+                </summary>
+                <div class="dashboard-compose-content">
+                    <form method="post" enctype="multipart/form-data" class="post-form">
+                        {% csrf_token %}
+                        {{ post_form.as_p }}
+                        <button class="primary-button" type="submit" name="add_post">Paylaş</button>
+                    </form>
+                </div>
+            </details>
         </section>
 
         <section class="dashboard-section">
@@ -165,7 +176,7 @@
                                     playsinline
                                     preload="metadata"
                                 >
-                                    <source src="{{ post.video.url }}" type="video/mp4">
+                                    <source src="{{ post.video.url }}">
                                     Tarayıcınız video oynatmayı desteklemiyor.
                                 </video>
                             {% endif %}
@@ -204,10 +215,6 @@
                 <p class="post-caption">{{ post.caption }}</p>
             {% endif %}
 
-
-                            <p class="post-date">
-                                {{ post.created_at|date:"d.m.Y H:i" }}
-                            </p>
 
                             <div class="post-actions">
                                 <form method="post" action="{% url 'toggle_like' post.pk %}">
@@ -285,5 +292,19 @@
             {% endif %}
         </section>
     </main>
+<script>
+(() => {
+    document.querySelectorAll("[data-open-target]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const panel = document.querySelector(button.dataset.openTarget);
+            if (!panel) return;
+            panel.open = true;
+            panel.scrollIntoView({ behavior: "smooth", block: "center" });
+            const firstField = panel.querySelector("input:not([type='hidden']), select, textarea");
+            if (firstField) firstField.focus({ preventScroll: true });
+        });
+    });
+})();
+</script>
 </body>
 </html>

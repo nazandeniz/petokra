@@ -111,7 +111,11 @@
                     {% for pet in pets %}
                         <article class="pet-card">
                             <div class="pet-avatar">
-                                {% if pet.species == "cat" %}
+                                {% if pet.photo %}
+                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy">
+                                {% elif pet.photo_url %}
+                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy">
+                                {% elif pet.species == "cat" %}
                                     🐱
                                 {% elif pet.species == "dog" %}
                                     🐶

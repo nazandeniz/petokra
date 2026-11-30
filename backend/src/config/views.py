@@ -404,7 +404,7 @@ def dashboard(request):
             Q(author=request.user) |
             Q(author_id__in=following_ids)
         )
-        .select_related("author")
+        .select_related("author", "pet")
         .order_by("-created_at")
     )
 
@@ -643,7 +643,7 @@ def reels_view(request):
         Post.objects
         .filter(video__isnull=False)
         .exclude(video="")
-        .select_related("author")
+        .select_related("author", "pet")
         .prefetch_related("likes", "comments__author")
         .order_by("-created_at")
     )
@@ -681,7 +681,7 @@ def user_profile(request, username):
     posts = (
         Post.objects
         .filter(author=profile_user)
-        .select_related("author")
+        .select_related("author", "pet")
         .order_by("-created_at")
     )
 

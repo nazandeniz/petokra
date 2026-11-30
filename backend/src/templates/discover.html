@@ -65,6 +65,10 @@
             img.src = photoUrl;
             img.alt = pet.name;
             img.loading = "lazy";
+            img.dataset.lightbox = "true";
+            img.setAttribute("role", "button");
+            img.tabIndex = 0;
+            img.setAttribute("aria-label", pet.name + " fotoğrafını büyüt");
             img.referrerPolicy = "no-referrer";
             avatar.append(img);
         } else {

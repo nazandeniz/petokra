@@ -12,6 +12,7 @@ PetOkra is a Django-based web MVP for pet owners. It brings pet profiles and a l
 - Public owner profile pages that hide private pet profiles
 - Photo and video posts, optionally associated with one of the owner's pet profiles
 - Likes, comments, reels and user follows
+- In-app notifications for new follows, likes and comments, with unread counts and read status
 - Turkish and English interface strings
 - Django REST Framework endpoints for accounts, pets and posts
 - PostgreSQL-backed development environment with Docker Compose

@@ -84,7 +84,7 @@
                 <div class="profile-pet">
                     <strong>{{ pet.name }}</strong>
                     <span>{{ pet.get_species_display }}{% if pet.city %} · {{ pet.city }}{% endif %}</span>
-                    {% if pet.photo %}<img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="profile-pet-photo" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">{% elif pet.photo_url %}<img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="profile-pet-photo" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">{% endif %}
+                    {% if pet.photo %}<img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="profile-pet-photo" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">{% elif pet.photo_url %}<img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="profile-pet-photo" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">{% endif %}
                     {% if pet.bio %}<p class="muted">{{ pet.bio }}</p>{% endif %}
                 </div>
             {% empty %}
@@ -104,7 +104,7 @@
                             <img src="{{ post.image.url }}" alt="{% trans 'Post' %}">
                         </a>
                     {% elif post.video %}
-                        <a href="{% url 'post_detail' post.pk %}" aria-label="Gönderi ayrıntılarını aç">
+                        <a href="{% url 'post_detail' post.pk %}" aria-label="{% trans 'Open post details' %}">
                             <video src="{{ post.video.url }}"
                                    muted
                                    preload="metadata"></video>

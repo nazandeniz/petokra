@@ -4,6 +4,7 @@ from django.urls import include, path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
+from django.shortcuts import render
 
 from . import views
 from .views import (
@@ -15,7 +16,12 @@ from .views import (
 )
 
 
+def discover(request):
+    return render(request, "discover.html")
+
+
 urlpatterns = [
+    path("kesfet/", discover, name="discover"),
     # Ana sayfa
     path("", home, name="home"),
 

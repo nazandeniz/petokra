@@ -77,6 +77,9 @@ class PetForm(forms.ModelForm):
             "breed",
             "birth_date",
             "photo_url",
+            "bio",
+            "city",
+            "is_public",
             "notes",
         )
 
@@ -86,16 +89,25 @@ class PetForm(forms.ModelForm):
             "breed": _("Breed"),
             "birth_date": _("Birth date"),
             "photo_url": _("Photo URL"),
-            "notes": _("Notes"),
+            "bio": _("Public bio"),
+            "city": _("City"),
+            "is_public": _("Show this profile in Discover"),
+            "notes": _("Private notes"),
+        }
+
+        help_texts = {
+            "is_public": _("Only basic profile details are shown publicly. Private notes and birth date stay private."),
+            "notes": _("Only you can see these notes."),
+            "bio": _("A short introduction, up to 280 characters."),
         }
 
         widgets = {
-            "birth_date": forms.DateInput(
-                attrs={"type": "date"}
-            ),
-            "notes": forms.Textarea(
-                attrs={"rows": 3}
-            ),
+            "birth_date": forms.DateInput(attrs={"type": "date"}),
+            "bio": forms.TextInput(attrs={
+                "maxlength": 280,
+                "placeholder": _("A little about your pet..."),
+            }),
+            "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
 

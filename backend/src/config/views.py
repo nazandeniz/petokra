@@ -614,7 +614,10 @@ def user_profile(request, username):
         .order_by("-created_at")
     )
 
+    # Private pet profiles are visible only to their owner.
     pets = Pet.objects.filter(owner=profile_user)
+    if not (request.user.is_authenticated and request.user.pk == profile_user.pk):
+        pets = pets.filter(is_public=True)
 
     follower_count = Follow.objects.filter(
         following=profile_user

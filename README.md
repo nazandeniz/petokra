@@ -1,20 +1,80 @@
 # 🐾 PetOkra
 
-PetOkra is a location-based mobile application that helps pet owners discover nearby playmates, connect with other pet owners, and arrange safe meetups.
+PetOkra is a Django-based web MVP for pet owners. It brings pet profiles and a lightweight social feed together, with a public discovery page for owners who choose to make a pet profile visible.
 
-## Vision
+> **Project status:** Web MVP in active development. This repository does not currently contain the planned Flutter mobile app or Firebase integration.
 
-PetOkra aims to become the social platform for pets by starting with dog playdates and gradually expanding to all companion animals.
+## Current web MVP
 
-## Tech Stack
+- Account registration, login and logout
+- Owner-managed pet profiles, including public/private visibility
+- Public pet discovery with name, species and city filters
+- Public owner profile pages that hide private pet profiles
+- Photo and video posts
+- Likes, comments, reels and user follows
+- Turkish and English interface strings
+- Django REST Framework endpoints for accounts, pets and posts
+- PostgreSQL-backed development environment with Docker Compose
 
-- Flutter
-- Django REST Framework
-- PostgreSQL
-- Docker
-- Redis
-- Firebase
+Public pet discovery intentionally returns only basic profile data. Private notes and birth dates are excluded from the public API. Pet management and the private pet API are restricted to the authenticated owner.
 
-## Status
+## Run locally with Docker
 
-🚧 MVP Development
+Requirements: Docker Desktop with the Linux container engine enabled.
+
+1. Copy `.env.example` to `.env` in the repository root. The supplied values are for local development only.
+2. Build and start the services:
+
+   ```powershell
+   docker compose up -d --build
+   ```
+
+3. Apply database migrations:
+
+   ```powershell
+   docker compose exec backend python src/manage.py migrate
+   ```
+
+4. Run Django's system checks and tests:
+
+   ```powershell
+   docker compose exec backend python src/manage.py check
+   docker compose exec backend python src/manage.py test
+   ```
+
+5. Open the app at http://localhost:8000/.
+
+Optional: create an administrator account:
+
+```powershell
+docker compose exec backend python src/manage.py createsuperuser
+```
+
+Useful local pages:
+
+- Home: http://localhost:8000/
+- Discover: http://localhost:8000/kesfet/
+- Dashboard: http://localhost:8000/panelim/
+- Public discovery API: http://localhost:8000/api/pets/discover/
+- Django admin: http://localhost:8000/admin/
+
+The default email backend writes outgoing email content to the backend container logs. Configure a real email provider before enabling password-reset flows for public users.
+
+## Development checks
+
+GitHub Actions runs Django checks, migration-drift checks and the automated test suite against PostgreSQL for pushes and pull requests targeting the main development branches.
+
+## Deployment readiness
+
+The Compose file is a **local development configuration** and runs Django's development server. Before a public production launch, configure and verify all of the following:
+
+- A production WSGI/ASGI server and reverse proxy with HTTPS
+- Strong, unique Django and PostgreSQL secrets supplied outside source control
+- Production database backups, migrations and monitoring
+- Persistent object storage/CDN for uploaded media and a deliberate media access policy
+- A real transactional email provider and verified password-reset delivery
+- Production static-file collection/serving and Django deployment checks
+- Rate limiting, abuse reporting/moderation, account recovery and privacy/retention policies
+- End-to-end tests on the actual hosting environment
+
+Redis is provisioned in the local stack for planned background work and caching, but the current Django code does not yet integrate it. Map-based playdates, in-app messaging, vet verification and the Flutter/Firebase mobile application remain future product work; they are not represented as implemented features.

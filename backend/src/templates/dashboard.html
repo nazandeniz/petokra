@@ -176,7 +176,7 @@
                                     playsinline
                                     preload="metadata"
                                 >
-                                    <source src="{{ post.video.url }}" type="video/mp4">
+                                    <source src="{{ post.video.url }}">
                                     Tarayıcınız video oynatmayı desteklemiyor.
                                 </video>
                             {% endif %}
@@ -215,10 +215,6 @@
                 <p class="post-caption">{{ post.caption }}</p>
             {% endif %}
 
-
-                            <p class="post-date">
-                                {{ post.created_at|date:"d.m.Y H:i" }}
-                            </p>
 
                             <div class="post-actions">
                                 <form method="post" action="{% url 'toggle_like' post.pk %}">

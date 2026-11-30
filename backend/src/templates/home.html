@@ -39,18 +39,27 @@
             {% trans "Keep your pets' profiles in one place. Organize their details and give them better care." %}
         </p>
 
+        <div class="hero-actions">
         {% if user.is_authenticated %}
-            <a class="primary-button" href="/panelim/">
+            <a class="primary-button" href="{% url 'dashboard' %}">
                 {% trans "View my pets" %}
             </a>
         {% else %}
-            <a class="primary-button" href="/register/">
+            <a class="primary-button" href="{% url 'register' %}">
                 {% trans "Create your pet family" %}
             </a>
+            <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% endif %}
+        </div>
     </section>
 
     <section class="pets-section" id="pets">
+        <div class="home-community-intro">
+            <p class="eyebrow">{% trans "A COMMUNITY FOR EVERY PAW" %}</p>
+            <h2>{% trans "Find their next best friend." %}</h2>
+            <p class="muted">{% trans "Explore public pet profiles and meet the people behind them." %}</p>
+            <a class="secondary-button" href="{% url 'discover' %}">{% trans "Explore the community" %} →</a>
+        </div>
         <div class="section-heading">
             <div>
                 <p class="eyebrow">

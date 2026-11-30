@@ -6,149 +6,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PetOkra | Panelim</title>
+    <meta name="theme-color" content="#faf8f2">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <style>
-        .post-form input[type="file"],
-        .post-form textarea {
-            display: block;
-            width: 100%;
-            margin: 10px 0 16px;
-            box-sizing: border-box;
-        }
 
-        .post-feed {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-            margin-top: 24px;
-        }
-
-        .post-card {
-            overflow: hidden;
-            border: 1px solid #e8e8e8;
-            border-radius: 16px;
-            background: #fff;
-            padding: 16px;
-        }
-
-        .post-photo {
-            display: block;
-            width: 100%;
-            max-height: 420px;
-            object-fit: contain;
-            background: #f6f6f6;
-            border-radius: 12px;
-        }
-
-        .post-caption {
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .post-date {
-            color: #777;
-            font-size: 0.85rem;
-        }
-                .post-video {
-            display: block;
-            width: 100%;
-            max-height: 420px;
-            aspect-ratio: 9 / 16;
-            object-fit: contain;
-            background: #111;
-            border-radius: 12px;
-        }
-
-        .post-photo {
-            display: block;
-            width: 100%;
-            max-height: 420px;
-            object-fit: contain;
-            background: #f6f6f6;
-            border-radius: 12px;
-        }
-
-        .post-author {
-    margin: 12px 0;
-}
-
-.post-author a {
-    color: #285b48;
-    font-size: 16px;
-    font-weight: 750;
-    text-decoration: none;
-}
-
-.post-author a:hover {
-    text-decoration: underline;
-}
-
-.post-author-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 12px 0 16px;
-}
-
-.post-author-avatar {
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    flex-shrink: 0;
-    overflow: hidden;
-    border-radius: 50%;
-    background: #e8f1e8;
-    color: #285b48;
-    font-size: 19px;
-    font-weight: 800;
-    text-decoration: none;
-}
-
-.post-author-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.post-author-details {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.post-author-details > a {
-    color: #285b48;
-    font-weight: 750;
-    text-decoration: none;
-}
-
-.post-author-details > a:hover {
-    text-decoration: underline;
-}
-
-.post-author-details .post-date {
-    color: #738078;
-    font-size: 12px;
-}
-
-    </style>
 </head>
 <body>
     <header class="navbar">
         <a class="brand" href="/">🐾 PetOkra</a>
-        <nav class="nav-links">
-            <a href="/kesfet/">🌍 Keşfet</a>
+        <nav class="nav-links" aria-label="Ana gezinme">
+            <a href="{% url 'discover' %}">🌍 Keşfet</a>
+            <a href="{% url 'reels' %}">🎬 Reels</a>
         </nav>
         {% include "partials/language_selector.html" %}
 
-        <form method="post" action="/cikis/">
+        <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button type="submit">{% trans "Log out" %}</button>
+            <button type="submit" class="secondary-button">{% trans "Log out" %}</button>
         </form>
     </header>
 
-    <main class="pets-section">
+    <main class="pets-section dashboard-page">
         {% if messages %}
             <div class="message-list" role="status" aria-live="polite">
                 {% for message in messages %}
@@ -156,17 +33,21 @@
                 {% endfor %}
             </div>
         {% endif %}
-        <p class="eyebrow">PETOKRA</p>
+        <div class="dashboard-intro">
+            <div>
+                <p class="eyebrow">PETOKRA TOPLULUĞU</p>
+                <h1>Merhaba, {{ request.user.username }}! 👋</h1>
+                <p>Patili dostlarını yönet, anılarını paylaş ve topluluğu keşfet.</p>
+            </div>
+            <div class="dashboard-quicklinks">
+                <a class="secondary-button" href="{% url 'discover' %}">🌍 Keşfet</a>
+                <a class="secondary-button" href="{% url 'reels' %}">🎬 Reels</a>
+                <a class="secondary-button" href="{% url 'user_profile' request.user.username %}">👤 Profilim</a>
+            </div>
+        </div>
 
-        <h2>
-            {% blocktrans with username=request.user.username %}
-                Hello, {{ username }}!
-            {% endblocktrans %}
-        </h2>
-
-        <p>Evcil hayvanlarını yönet, fotoğraflarını paylaş ve diğer gönderileri keşfet.</p>
-
-        <section class="login-card">
+        <div class="dashboard-forms">
+        <section class="login-card dashboard-form-card">
             <h2>🐶 Yeni evcil hayvan ekle</h2>
             <p>Patili dostunun bilgilerini gir.</p>
 
@@ -180,7 +61,7 @@
             </form>
         </section>
 
-        <section class="login-card post-form">
+        <section class="login-card post-form dashboard-form-card">
             <h2>📸 Fotoğraf veya video paylaş</h2>
             <p>Patili dostunun anlarını PetOkra topluluğuyla paylaş.</p>
 
@@ -193,11 +74,15 @@
                 </button>
             </form>
         </section>
+        </div>
 
-        <section>
+        <section class="dashboard-section">
             <div class="section-heading">
-                <h2>🐾 Evcil Hayvanlarım</h2>
-                <a class="primary-button" href="/">Ana sayfa</a>
+                <div>
+                    <p class="eyebrow">PATİLİ AİLEN</p>
+                    <h2>🐾 Evcil Hayvanlarım</h2>
+                </div>
+                <span class="pet-count">{{ pets|length }} profil</span>
             </div>
 
             {% if pets %}
@@ -205,7 +90,9 @@
                     {% for pet in pets %}
                         <article class="pet-card" id="pet-{{ pet.pk }}">
                             <div class="pet-avatar">
-                                {% if pet.species == "cat" %}
+                                {% if pet.photo_url %}
+                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy">
+                                {% elif pet.species == "cat" %}
                                     🐱
                                 {% elif pet.species == "dog" %}
                                     🐶
@@ -217,24 +104,15 @@
                             </div>
 
                             <h3>{{ pet.name }}</h3>
-                            <p>{{ pet.get_species_display }}</p>
+                            <p class="pet-detail">{{ pet.get_species_display }}</p>
                             {% if pet.bio %}<p>{{ pet.bio }}</p>{% endif %}
                             <span class="visibility-pill {% if pet.is_public %}is-public{% else %}is-private{% endif %}">
                                 {% if pet.is_public %}🌍 Herkese açık{% else %}🔒 Gizli profil{% endif %}
                             </span>
-                            {% if pet.city %}<p>{{ pet.city }}</p>{% endif %}
-
-                            {% if pet.breed %}
-                                <p>{{ pet.breed }}</p>
-                            {% endif %}
-
-                            {% if pet.birth_date %}
-                                <p>Doğum tarihi: {{ pet.birth_date|date:"d.m.Y" }}</p>
-                            {% endif %}
-
-                            {% if pet.notes %}
-                                <p>{{ pet.notes }}</p>
-                            {% endif %}
+                            {% if pet.city %}<p class="pet-detail">📍 {{ pet.city }}</p>{% endif %}
+                            {% if pet.breed %}<p class="pet-detail">{{ pet.breed }}</p>{% endif %}
+                            {% if pet.birth_date %}<p class="pet-detail">Doğum tarihi: {{ pet.birth_date|date:"d.m.Y" }}</p>{% endif %}
+                            {% if pet.notes %}<p class="pet-notes">{{ pet.notes }}</p>{% endif %}
 
                             <div class="pet-card-actions">
                                 <a class="primary-button" href="{% url 'edit_pet' pet.pk %}">
@@ -257,9 +135,12 @@
             {% endif %}
         </section>
 
-        <section>
+        <section class="dashboard-section">
             <div class="section-heading">
-                <h2>🌿 PetOkra Akışı</h2>
+                <div>
+                    <p class="eyebrow">TOPLULUKTAN SON PAYLAŞIMLAR</p>
+                    <h2>🌿 PetOkra Akışı</h2>
+                </div>
             </div>
             <a class="primary-button" href="{% url 'reels' %}">
              🎬 Reels'i keşfet
@@ -323,10 +204,6 @@
                 <p class="post-caption">{{ post.caption }}</p>
             {% endif %}
 
-
-                            {% if post.caption %}
-                                <p class="post-caption">{{ post.caption }}</p>
-                            {% endif %}
 
                             <p class="post-date">
                                 {{ post.created_at|date:"d.m.Y H:i" }}
@@ -401,7 +278,10 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <p>Henüz paylaşım yok. İlk fotoğrafı sen paylaş! 🐾</p>
+                <div class="dashboard-empty">
+                    <strong>Akışın henüz sessiz 🐾</strong>
+                    İlk fotoğraf veya videonu paylaşarak topluluğu başlat.
+                </div>
             {% endif %}
         </section>
     </main>

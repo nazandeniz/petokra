@@ -11,14 +11,25 @@
 <body>
 <header class="navbar">
     <a class="brand" href="/">🐾 PetOkra</a>
-    <nav class="nav-links"><a href="/kesfet/" aria-current="page">{% trans "Discover" %}</a>{% if user.is_authenticated %}<a href="/panelim/">{% trans "My pets" %}</a>{% else %}<a href="/login/">{% trans "Log in" %}</a>{% endif %}</nav>
+    <nav class="nav-links" aria-label="{% trans 'Main navigation' %}">
+        <a href="{% url 'discover' %}" aria-current="page">{% trans "Discover" %}</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">{% trans "My pets" %}</a>
+            <a href="{% url 'reels' %}">Reels</a>
+        {% else %}
+            <a href="{% url 'login' %}">{% trans "Log in" %}</a>
+            <a href="{% url 'register' %}">{% trans "Sign up" %}</a>
+        {% endif %}
+    </nav>
     {% include "partials/language_selector.html" %}
 </header>
 <main class="pets-section discover-page">
+    <section class="discover-hero">
     <p class="eyebrow">{% trans "THE PETOKRA COMMUNITY" %}</p>
     <h1 class="discover-title">{% trans "Meet your new" %} <span>{% trans "best friends." %}</span></h1>
     <p class="intro">{% trans "Discover lovely pets in the community. Every new friendship starts with a paw." %}</p>
 
+    </section>
     <section class="discover-toolbar" aria-label="{% trans 'Pet filters' %}">
         <label class="sr-only" for="pet-search">{% trans "Search pets" %}</label>
         <input id="pet-search" type="search" placeholder="{% trans 'Search by pet name...' %}" autocomplete="off">
@@ -34,7 +45,10 @@
         <input id="city-filter" type="search" placeholder="{% trans 'City...' %}" autocomplete="off">
     </section>
 
-    <p id="discover-status" class="muted" role="status" aria-live="polite">{% trans "Loading the community..." %}</p>
+    <div class="discover-results-heading">
+        <h2>{% trans "Meet the community" %}</h2>
+        <p id="discover-status" class="muted" role="status" aria-live="polite">{% trans "Loading the community..." %}</p>
+    </div>
     <section id="pet-results" class="pet-grid" aria-label="{% trans 'Public pet profiles' %}"></section>
 </main>
 <footer>PetOkra · {% trans "Made with love for every paw." %}</footer>

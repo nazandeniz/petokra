@@ -12,11 +12,11 @@ from django.urls import reverse
 from django.http import JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.http import require_GET, require_POST
-from django.db import transaction
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
-from pets.models import Pet, Post, Like, Comment, Follow, Notification
+from pets.models import Pet, Post, Like, Comment, Follow, Notification, Report
 from accounts.models import UserProfile
 
 
@@ -282,6 +282,28 @@ class CommentForm(forms.ModelForm):
                 attrs={
                     "rows": 2,
                     "placeholder": _("Write a comment..."),
+                }
+            ),
+        }
+
+
+
+
+class ReportForm(forms.ModelForm):
+    class Meta:
+        model = Report
+        fields = ("reason", "description")
+        labels = {
+            "reason": _("Why are you reporting this?"),
+            "description": _("Additional details (optional)"),
+        }
+        widgets = {
+            "reason": forms.RadioSelect(),
+            "description": forms.Textarea(
+                attrs={
+                    "rows": 4,
+                    "maxlength": 1000,
+                    "placeholder": _("Share any details that may help our review team."),
                 }
             ),
         }
@@ -961,6 +983,101 @@ def mark_all_notifications_read(request):
         read_at__isnull=True,
     ).update(read_at=timezone.now())
     return redirect("notifications")
+
+
+
+
+# --------------------------------------------------
+# GÜVENLİK VE ŞİKÂYET SİSTEMİ
+# --------------------------------------------------
+
+def _report_destination(target_user=None, target_post=None):
+    if target_user is not None:
+        return reverse("user_profile", kwargs={"username": target_user.username})
+    return reverse("post_detail", kwargs={"pk": target_post.pk})
+
+
+def _report_target(request, *, target_user=None, target_post=None):
+    if target_user is not None and target_user.pk == request.user.pk:
+        messages.error(request, _("You cannot report your own account."))
+        return redirect(_report_destination(target_user=target_user))
+
+    if target_post is not None and target_post.author_id == request.user.pk:
+        messages.error(request, _("You cannot report your own post."))
+        return redirect(_report_destination(target_post=target_post))
+
+    destination = _report_destination(
+        target_user=target_user,
+        target_post=target_post,
+    )
+    target_label = (
+        f"@{target_user.username}"
+        if target_user is not None
+        else _("Post #%(post_id)s") % {"post_id": target_post.pk}
+    )
+
+    if request.method == "POST":
+        form = ReportForm(request.POST)
+        if form.is_valid():
+            active_reports = Report.objects.filter(
+                reporter=request.user,
+                status__in=(Report.STATUS_PENDING, Report.STATUS_REVIEWING),
+            )
+            if target_user is not None:
+                active_reports = active_reports.filter(target_user=target_user)
+            else:
+                active_reports = active_reports.filter(target_post=target_post)
+
+            if active_reports.exists():
+                messages.info(request, _("You already have an active report for this item."))
+                return redirect(destination)
+
+            report = form.save(commit=False)
+            report.reporter = request.user
+            report.target_user = target_user
+            report.target_post = target_post
+
+            try:
+                with transaction.atomic():
+                    report.save()
+            except IntegrityError:
+                # A concurrent duplicate is stopped by the database constraint.
+                messages.info(request, _("You already have an active report for this item."))
+            else:
+                messages.success(
+                    request,
+                    _("Thank you. Your report has been sent to our moderation team."),
+                )
+            return redirect(destination)
+    else:
+        form = ReportForm()
+
+    return render(
+        request,
+        "report_form.html",
+        {
+            "form": form,
+            "target_label": target_label,
+            "cancel_url": destination,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def report_user(request, username):
+    target_user = get_object_or_404(User, username=username)
+    return _report_target(request, target_user=target_user)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def report_post(request, pk):
+    target_post = get_object_or_404(
+        Post.objects.select_related("author"),
+        pk=pk,
+    )
+    return _report_target(request, target_post=target_post)
 
 
 # --------------------------------------------------

@@ -15,6 +15,9 @@ COPY . .
 
 # Keep the entrypoint outside /app: docker-compose bind-mounts ./backend over
 # /app, which otherwise hides /app/entrypoint.sh at container startup.
-RUN install -m 0755 /app/entrypoint.sh /usr/local/bin/petokra-entrypoint
+# Normalize Windows CRLF line endings before installing the Linux entrypoint.
+RUN sed -i 's/\r$//' /app/entrypoint.sh \
+    && install -m 0755 /app/entrypoint.sh /usr/local/bin/petokra-entrypoint
 
-ENTRYPOINT ["/usr/local/bin/petokra-entrypoint"]
+# Invoke through /bin/sh explicitly; the script stays outside the /app bind mount.
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/petokra-entrypoint"]

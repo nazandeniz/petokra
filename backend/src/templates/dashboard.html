@@ -19,9 +19,9 @@
         </nav>
         {% include "partials/language_selector.html" %}
 
-        <form method="post" action="/cikis/">
+        <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button type="submit">{% trans "Log out" %}</button>
+            <button type="submit" class="secondary-button">{% trans "Log out" %}</button>
         </form>
     </header>
 
@@ -78,8 +78,11 @@
 
         <section class="dashboard-section">
             <div class="section-heading">
-                <h2>🐾 Evcil Hayvanlarım</h2>
-                <a class="primary-button" href="/">Ana sayfa</a>
+                <div>
+                    <p class="eyebrow">PATİLİ AİLEN</p>
+                    <h2>🐾 Evcil Hayvanlarım</h2>
+                </div>
+                <span class="pet-count">{{ pets|length }} profil</span>
             </div>
 
             {% if pets %}
@@ -101,7 +104,7 @@
                             </div>
 
                             <h3>{{ pet.name }}</h3>
-                            <p>{{ pet.get_species_display }}</p>
+                            <p class="pet-detail">{{ pet.get_species_display }}</p>
                             {% if pet.bio %}<p>{{ pet.bio }}</p>{% endif %}
                             <span class="visibility-pill {% if pet.is_public %}is-public{% else %}is-private{% endif %}">
                                 {% if pet.is_public %}🌍 Herkese açık{% else %}🔒 Gizli profil{% endif %}
@@ -134,7 +137,10 @@
 
         <section class="dashboard-section">
             <div class="section-heading">
-                <h2>🌿 PetOkra Akışı</h2>
+                <div>
+                    <p class="eyebrow">TOPLULUKTAN SON PAYLAŞIMLAR</p>
+                    <h2>🌿 PetOkra Akışı</h2>
+                </div>
             </div>
             <a class="primary-button" href="{% url 'reels' %}">
              🎬 Reels'i keşfet

@@ -466,7 +466,7 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
         self.assertIn('id="comments-%s"' % self.post.pk, html)
-        self.assertIn("Tüm yorumları gör (3)", html)
+        self.assertIn("Show all comments (3)", html)
         self.assertEqual(
             html.count('class="comment-item" hidden'),
             3,
@@ -477,7 +477,7 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-lightbox="true"')
-        self.assertContains(response, 'aria-label="Misket fotoğrafını büyüt"')
+        self.assertContains(response, 'aria-label="Enlarge pet photo"')
         self.assertContains(response, 'id="petPhotoLightbox"')
         self.assertContains(response, 'class="post-media-frame"')
         self.assertContains(response, 'class="post-photo"')

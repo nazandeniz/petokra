@@ -448,7 +448,7 @@
         <!-- YORUM PANELİ -->
         <section class="reel-comments">
 
-            <div class="reel-comments-list" id="reel-comments-{{ post.pk }}" data-comments-list">
+            <div class="reel-comments-list" id="reel-comments-{{ post.pk }}" data-comments-list>
 
                 {% for comment in post.comments.all %}
                     <div class="reel-comment-item"{% if forloop.counter > 3 %} hidden{% endif %}>
@@ -650,6 +650,7 @@ document.addEventListener("DOMContentLoaded", () => {
             list.querySelectorAll(".reel-comment-item[hidden]").forEach(item => {
                 item.hidden = expanded;
             });
+            list.classList.toggle("is-expanded", !expanded);
             button.setAttribute("aria-expanded", String(!expanded));
             button.textContent = expanded ? button.dataset.showLabel : button.dataset.hideLabel;
         });

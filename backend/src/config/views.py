@@ -1,6 +1,7 @@
 
 from django import forms
 from django.contrib.auth import get_user_model, login, logout
+from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
@@ -40,6 +41,16 @@ class RegisterForm(forms.ModelForm):
             "username": _("Username"),
             "email": _("Email"),
         }
+
+    def clean_password1(self):
+        password = self.cleaned_data.get("password1")
+        if password:
+            candidate = User(
+                username=self.cleaned_data.get("username", ""),
+                email=self.cleaned_data.get("email", ""),
+            )
+            validate_password(password, user=candidate)
+        return password
 
     def clean(self):
         cleaned = super().clean()
@@ -287,6 +298,23 @@ class ProfileForm(forms.ModelForm):
                 "placeholder": "Kendinden ve patili dostlarından bahset...",
             }),
         }
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get("avatar")
+        if not avatar:
+            return avatar
+        if avatar.size > 5 * 1024 * 1024:
+            raise ValidationError(_("Profile photos must be 5 MB or smaller."))
+        try:
+            dimensions = get_image_dimensions(avatar)
+            avatar.seek(0)
+        except Exception:
+            dimensions = None
+        if not dimensions or not all(dimensions):
+            raise ValidationError(_("Please upload a valid JPG, PNG or WEBP image."))
+        if dimensions[0] * dimensions[1] > 25_000_000:
+            raise ValidationError(_("Profile photos must be 25 megapixels or smaller."))
+        return avatar
 
 # --------------------------------------------------
 # ANA SAYFA

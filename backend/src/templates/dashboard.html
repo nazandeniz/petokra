@@ -52,9 +52,9 @@
                         <article class="pet-card" id="pet-{{ pet.pk }}">
                             <div class="pet-avatar">
                                 {% if pet.photo %}
-                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy">
+                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
                                 {% elif pet.photo_url %}
-                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy">
+                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
                                 {% elif pet.species == "cat" %}
                                     🐱
                                 {% elif pet.species == "dog" %}
@@ -231,8 +231,9 @@
                                 <h4>Yorumlar ({{ post.comments.count }})</h4>
 
                                
+<div class="post-comments-list" id="comments-{{ post.pk }}" data-comments-list>
 {% for comment in post.comments.all %}
-    <div class="comment-item">
+    <div class="comment-item{% if forloop.counter > 3 %} comment-item--collapsed{% endif %}"{% if forloop.counter > 3 %} hidden{% endif %}>
         <p>
             <strong>@{{ comment.author.username }}</strong>
             {{ comment.text }}
@@ -240,12 +241,8 @@
 
         {% if comment.author_id == request.user.id %}
             <div class="comment-actions">
-                <a href="{% url 'edit_comment' comment.pk %}">
-                    ✏️ Düzenle
-                </a>
-
-                <form method="post"
-                      action="{% url 'delete_comment' comment.pk %}"
+                <a href="{% url 'edit_comment' comment.pk %}">✏️ Düzenle</a>
+                <form method="post" action="{% url 'delete_comment' comment.pk %}"
                       onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
                     {% csrf_token %}
                     <button type="submit">🗑️ Sil</button>
@@ -254,9 +251,15 @@
         {% endif %}
     </div>
 {% empty %}
-
-                                    <p>Henüz yorum yok.</p>
-                                {% endfor %}
+    <p>Henüz yorum yok.</p>
+{% endfor %}
+</div>
+{% if post.comments.count > 3 %}
+    <button class="comments-more-button" type="button" data-comments-toggle
+            aria-controls="comments-{{ post.pk }}" aria-expanded="false"
+            data-show-label="Daha fazlasını gör ({{ post.comments.count|add:"-3" }})"
+            data-hide-label="Yorumları gizle">Daha fazlasını gör ({{ post.comments.count|add:"-3" }})</button>
+{% endif %}
 
                                 <form method="post" action="{% url 'add_comment' post.pk %}">
                                     {% csrf_token %}
@@ -290,7 +293,21 @@
             if (firstField) firstField.focus({ preventScroll: true });
         });
     });
+    document.querySelectorAll("[data-comments-toggle]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const list = document.getElementById(button.getAttribute("aria-controls"));
+            if (!list) return;
+            const expanded = button.getAttribute("aria-expanded") === "true";
+            list.querySelectorAll(".comment-item[hidden]").forEach((item) => {
+                item.hidden = expanded;
+            });
+            list.classList.toggle("is-expanded", !expanded);
+            button.setAttribute("aria-expanded", String(!expanded));
+            button.textContent = expanded ? button.dataset.showLabel : button.dataset.hideLabel;
+        });
+    });
 })();
 </script>
+{% include "partials/media_lightbox.html" %}
 </body>
 </html>

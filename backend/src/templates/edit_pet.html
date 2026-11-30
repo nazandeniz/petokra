@@ -17,9 +17,9 @@
             <p class="muted">{{ pet.name }}</p>
 
             {% if pet.photo %}
-                <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="pet-edit-preview">
+                <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="pet-edit-preview" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
             {% elif pet.photo_url %}
-                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="pet-edit-preview">
+                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="pet-edit-preview" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
             {% endif %}
 
             <form method="post" enctype="multipart/form-data">
@@ -40,5 +40,6 @@
     </main>
 
     <footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
+{% include "partials/media_lightbox.html" %}
 </body>
 </html>

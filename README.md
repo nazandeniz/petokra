@@ -47,17 +47,17 @@ Requirements: Docker Desktop with the Linux container engine enabled.
 ### Test the web app on an iPhone or another device on your Wi-Fi
 
 1. Find the computer's current IPv4 address with `ipconfig` (for example, `192.168.1.7`).
-2. In the repository-root `.env` file, append that address to `DJANGO_ALLOWED_HOSTS` and add its HTTP origin to `DJANGO_CSRF_TRUSTED_ORIGINS`. For example:
+2. For local development, keep `DJANGO_ALLOWED_HOSTS=*`. Add the computer's HTTP origin to `DJANGO_CSRF_TRUSTED_ORIGINS` so forms work from the phone:
 
    ```dotenv
-   DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.1.7
+   DJANGO_ALLOWED_HOSTS=*
    DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://192.168.1.7:8000
    ```
 
 3. Recreate the backend so it reads the updated environment: `docker compose up -d --force-recreate backend`.
 4. Open `http://192.168.1.7:8000` in Safari, replacing the sample address with the computer's current IPv4 address.
 
-The phone and computer must be on the same non-guest Wi-Fi network, and the router must allow devices to communicate with one another. Windows Firewall should allow inbound TCP 8000 from the local subnet. Do not use `ALLOWED_HOSTS = ["*"]` as a workaround; keep the host list explicit. If the test server on port 8765 is also unreachable, investigate local-network isolation before changing Django.
+The phone and computer must be on the same non-guest Wi-Fi network, and the router must allow devices to communicate with one another. Windows Firewall should allow inbound TCP 8000 from the local subnet. The wildcard host setting is for local development only: the Django settings deliberately reject it when `DEBUG=False`, so production must use an explicit host list. If the test server on port 8765 is also unreachable, investigate local-network isolation before changing Django.
 
 The PostgreSQL port is bound to the computer's loopback interface only. Redis is available to the Docker network and is not published to the LAN.
 

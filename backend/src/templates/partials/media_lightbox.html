@@ -1,0 +1,51 @@
+{% load i18n %}
+<dialog class="media-lightbox" id="petPhotoLightbox" aria-label="{% trans 'Expanded pet photo' %}">
+    <button class="media-lightbox-close" type="button" aria-label="{% trans 'Close image' %}" data-lightbox-close>×</button>
+    <img class="media-lightbox-image" src="" alt="">
+    <p class="media-lightbox-caption"></p>
+</dialog>
+<script>
+(() => {
+    const dialog = document.getElementById("petPhotoLightbox");
+    if (!dialog || dialog.dataset.ready === "true") return;
+    dialog.dataset.ready = "true";
+
+    const preview = dialog.querySelector(".media-lightbox-image");
+    const caption = dialog.querySelector(".media-lightbox-caption");
+    const closeButton = dialog.querySelector("[data-lightbox-close]");
+
+    function openImage(source) {
+        preview.src = source.currentSrc || source.src;
+        preview.alt = source.alt || "";
+        caption.textContent = source.dataset.lightboxCaption || source.alt || "";
+        if (!dialog.open) dialog.showModal();
+        document.body.classList.add("has-open-lightbox");
+    }
+
+    document.addEventListener("click", (event) => {
+        const image = event.target.closest("img[data-lightbox='true']");
+        if (image) {
+            event.preventDefault();
+            openImage(image);
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const image = event.target.closest?.("img[data-lightbox='true']");
+        if (!image) return;
+        event.preventDefault();
+        openImage(image);
+    });
+
+    closeButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+        document.body.classList.remove("has-open-lightbox");
+        preview.removeAttribute("src");
+        caption.textContent = "";
+    });
+})();
+</script>

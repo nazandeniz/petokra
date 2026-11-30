@@ -2,6 +2,7 @@
 from django import forms
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
@@ -393,6 +394,43 @@ def dashboard(request):
 
 
 # --------------------------------------------------
+# PET DÜZENLEME VE SİLME
+# --------------------------------------------------
+
+@login_required
+def edit_pet(request, pk):
+    pet = get_object_or_404(Pet, pk=pk, owner=request.user)
+
+    if request.method == "POST":
+        form = PetForm(request.POST, instance=pet)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Pet profile updated successfully."))
+            return redirect("dashboard")
+    else:
+        form = PetForm(instance=pet)
+
+    return render(
+        request,
+        "edit_pet.html",
+        {"form": form, "pet": pet},
+    )
+
+
+@login_required
+@require_POST
+def delete_pet(request, pk):
+    pet = get_object_or_404(Pet, pk=pk, owner=request.user)
+    pet_name = pet.name
+    pet.delete()
+    messages.success(
+        request,
+        _("%(pet_name)s's profile was deleted.") % {"pet_name": pet_name},
+    )
+    return redirect("dashboard")
+
+
+# --------------------------------------------------
 # ÇIKIŞ
 # --------------------------------------------------
 
@@ -453,8 +491,6 @@ def add_comment(request, pk):
 # --------------------------------------------------
 # YORUM DÜZENLEME
 # --------------------------------------------------
-
-@login_required
 
 @login_required
 def edit_comment(request, comment_pk):

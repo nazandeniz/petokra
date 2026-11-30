@@ -302,6 +302,7 @@
             list.querySelectorAll(".comment-item[hidden]").forEach((item) => {
                 item.hidden = expanded;
             });
+            list.classList.toggle("is-expanded", !expanded);
             button.setAttribute("aria-expanded", String(!expanded));
             button.textContent = expanded ? button.dataset.showLabel : button.dataset.hideLabel;
         });

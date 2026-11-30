@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% blocktrans with username=profile_user.username %}@{{ username }} | PetOkra profile{% endblocktrans %}</title>
+    <title>@{{ profile_user.username }} | {% trans "Profile" %} | PetOkra</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>

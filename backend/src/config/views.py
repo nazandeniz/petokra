@@ -1,4 +1,3 @@
-
 from django import forms
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
@@ -13,136 +12,82 @@ User = get_user_model()
 
 
 class RegisterForm(forms.ModelForm):
-    password1 = forms.CharField(
-        label=_("Password"),
-        min_length=8,
-        widget=forms.PasswordInput,
-    )
-
-    password2 = forms.CharField(
-        label=_("Confirm password"),
-        widget=forms.PasswordInput,
-    )
+    password1 = forms.CharField(label=_("Password"), min_length=8, widget=forms.PasswordInput)
+    password2 = forms.CharField(label=_("Confirm password"), widget=forms.PasswordInput)
 
     class Meta:
         model = User
         fields = ("username", "email")
-        labels = {
-            "username": _("Username"),
-            "email": _("Email"),
-        }
+        labels = {"username": _("Username"), "email": _("Email")}
 
     def clean(self):
         cleaned = super().clean()
-        password1 = cleaned.get("password1")
-        password2 = cleaned.get("password2")
-
+        password1, password2 = cleaned.get("password1"), cleaned.get("password2")
         if password1 and password2 and password1 != password2:
-            self.add_error(
-                "password2",
-                _("The passwords do not match."),
-            )
-
+            self.add_error("password2", _("The passwords do not match."))
         return cleaned
 
     def save(self, commit=True):
         user = super().save(commit=False)
         user.set_password(self.cleaned_data["password1"])
-
         if commit:
             user.save()
-
         return user
 
 
 class PetForm(forms.ModelForm):
     class Meta:
         model = Pet
-        fields = (
-            "name",
-            "species",
-            "breed",
-            "birth_date",
-            "photo_url",
-            "notes",
-        )
-
+        fields = ("name", "species", "breed", "birth_date", "photo_url", "bio", "city", "is_public", "notes")
         labels = {
-            "name": _("Pet name"),
-            "species": _("Species"),
-            "breed": _("Breed"),
-            "birth_date": _("Birth date"),
-            "photo_url": _("Photo URL"),
-            "notes": _("Notes"),
+            "name": _("Pet name"), "species": _("Species"), "breed": _("Breed"),
+            "birth_date": _("Birth date"), "photo_url": _("Photo URL"),
+            "bio": _("Public bio"), "city": _("City"),
+            "is_public": _("Show this profile in Discover"),
+            "notes": _("Private notes"),
         }
-
+        help_texts = {
+            "is_public": _("Only basic profile details are shown publicly. Private notes and birth date stay private."),
+            "notes": _("Only you can see these notes."),
+            "bio": _("A short introduction, up to 280 characters."),
+        }
         widgets = {
-            "birth_date": forms.DateInput(
-                attrs={"type": "date"}
-            ),
-            "notes": forms.Textarea(
-                attrs={"rows": 3}
-            ),
+            "birth_date": forms.DateInput(attrs={"type": "date"}),
+            "bio": forms.TextInput(attrs={"maxlength": 280, "placeholder": _("A little about your pet...")}),
+            "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
 
 def home(request):
-    pets = (
-        request.user.pets.all()
-        if request.user.is_authenticated
-        else []
-    )
-
-    return render(
-        request,
-        "home.html",
-        {"pets": pets},
-    )
+    pets = request.user.pets.all() if request.user.is_authenticated else []
+    return render(request, "home.html", {"pets": pets})
 
 
 def register_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-
     form = RegisterForm(request.POST or None)
-
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
         return redirect("dashboard")
-
-    return render(
-        request,
-        "register.html",
-        {"form": form},
-    )
+    return render(request, "register.html", {"form": form})
 
 
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-
-    form = AuthenticationForm(
-        request,
-        data=request.POST or None,
-    )
-
+    form = AuthenticationForm(request, data=request.POST or None)
     if request.method == "POST" and form.is_valid():
         login(request, form.get_user())
         return redirect("dashboard")
-
-    return render(
-        request,
-        "login.html",
-        {"form": form},
-    )
+    return render(request, "login.html", {"form": form})
 
 
 @login_required
 def dashboard(request):
     if request.method == "POST":
         form = PetForm(request.POST)
-
         if form.is_valid():
             pet = form.save(commit=False)
             pet.owner = request.user
@@ -150,17 +95,8 @@ def dashboard(request):
             return redirect("dashboard")
     else:
         form = PetForm()
-
     pets = Pet.objects.filter(owner=request.user)
-
-    return render(
-        request,
-        "dashboard.html",
-        {
-            "pets": pets,
-            "form": form,
-        },
-    )
+    return render(request, "dashboard.html", {"pets": pets, "form": form})
 
 
 @login_required

@@ -14,6 +14,7 @@ PetOkra is a Django-based web MVP for pet owners. It brings pet profiles and a l
 - Likes, comments, reels and user follows
 - In-app notifications for new follows, likes and comments, with unread counts and read status
 - Turkish and English interface strings
+- Private user and post reporting with duplicate protection and Django admin moderation
 - Django REST Framework endpoints for accounts, pets and posts
 - PostgreSQL-backed development environment with Docker Compose
 
@@ -22,6 +23,12 @@ Public pet discovery intentionally returns only basic profile data. Private note
 ### Notifications
 
 The web MVP stores in-app notifications for new follows, likes and comments. Users can open a private notification inbox, follow notification links to the related profile or post, mark all notifications as read, and see an unread count that refreshes while the page is open. Browser/mobile push notifications and notification emails are not configured yet; they require a push subscription/service worker or a real email provider.
+
+### Reporting and moderation
+
+Authenticated users can report another account from its profile or report a post from the dashboard feed, post detail page or Reels. Reports include a reason and optional details. A reporter cannot report their own account or posts, and repeated reports for the same target are blocked while an earlier report is pending or under review. The reported user is never shown the reporter's identity or report details.
+
+Staff review reports in Django admin at `/admin/pets/report/`. Moderators can mark reports as under review, record that action was taken, or dismiss them. The initial workflow records and routes reports for review; it does not automatically hide posts or suspend accounts.
 
 ## Run locally with Docker
 

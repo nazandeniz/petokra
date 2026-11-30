@@ -22,6 +22,14 @@
                 <a href="{% url 'reels' %}"{% if request.resolver_match.url_name == 'reels' %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">▻</span> {% trans "Reels" %}
                 </a>
+                <a class="notification-nav-link" href="{% url 'notifications' %}"{% if request.resolver_match.url_name == 'notifications' %} aria-current="page"{% endif %}>
+                    <span aria-hidden="true">♧</span> {% trans "Notifications" %}
+                    {% if unread_notification_count %}
+                        <span class="notification-nav-badge" aria-label="{{ unread_notification_count }} {% trans 'unread' %}">
+                            {% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}
+                        </span>
+                    {% endif %}
+                </a>
                 <a href="{% url 'user_profile' request.user.username %}"{% if request.resolver_match.url_name == 'user_profile' and request.resolver_match.kwargs.username == request.user.username %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">◉</span> {% trans "Profile" %}
                 </a>

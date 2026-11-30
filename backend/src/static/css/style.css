@@ -1330,3 +1330,80 @@ body.has-open-lightbox { overflow: hidden; }
     max-height: 230px;
   }
 }
+
+
+/* Compact social feed: denser desktop grid, responsive down to one mobile column. */
+.dashboard-page .post-feed {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.dashboard-page .post-card {
+  padding: 13px;
+  border-radius: 17px;
+}
+.dashboard-page .post-media-frame {
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+}
+.dashboard-page .post-author-header {
+  gap: 9px;
+  margin: 11px 0;
+}
+.dashboard-page .post-author-avatar,
+.dashboard-page .connection-avatar {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+}
+.dashboard-page .post-caption {
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 4.5em;
+  max-height: 4.5em;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.dashboard-page .post-comments {
+  padding-top: 12px;
+}
+.dashboard-page .post-comments h4 {
+  font-size: 13px;
+}
+.dashboard-page .post-comments-list {
+  min-height: 132px;
+  max-height: 132px;
+}
+.dashboard-page .post-actions {
+  gap: 7px;
+}
+.dashboard-page .post-actions button,
+.dashboard-page .post-actions a {
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-page .post-feed {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .dashboard-page .post-feed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (max-width: 560px) {
+  .dashboard-page .post-feed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .dashboard-page .post-card { padding: 13px; }
+  .dashboard-page .post-media-frame {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+  }
+  .dashboard-page .post-comments-list {
+    min-height: 0;
+    max-height: 230px;
+  }
+}

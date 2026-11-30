@@ -1,12 +1,17 @@
 from django.contrib import admin
+from django.shortcuts import render
 from django.urls import include, path
 
 from .views import home, register_view, login_view, dashboard, logout_view
-from pets.views import PublicPetListView
+
+
+def discover(request):
+    return render(request, "discover.html")
+
 
 urlpatterns = [
     path("", home, name="home"),
-    path("kesfet/", lambda request: __import__("django.shortcuts", fromlist=["render"]).render(request, "discover.html"), name="discover"),
+    path("kesfet/", discover, name="discover"),
     path("register/", register_view, name="register"),
     path("login/", login_view, name="login"),
     path("panelim/", dashboard, name="dashboard"),

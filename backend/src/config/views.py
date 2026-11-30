@@ -8,9 +8,10 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -860,6 +861,16 @@ def toggle_follow(request, username):
 # --------------------------------------------------
 # BİLDİRİMLER
 # --------------------------------------------------
+
+@login_required
+@require_GET
+def unread_notification_count(request):
+    unread_count = Notification.objects.filter(
+        recipient=request.user,
+        read_at__isnull=True,
+    ).count()
+    return JsonResponse({"unread_count": unread_count})
+
 
 @login_required
 def notifications_view(request):

@@ -47,6 +47,13 @@ class Pet(models.Model):
         blank=True,
     )
 
+    photo = models.ImageField(
+        _("Pet photo"),
+        upload_to="pets/%Y/%m/",
+        blank=True,
+        null=True,
+    )
+
     notes = models.TextField(
         _("Notes"),
         blank=True,
@@ -82,6 +89,15 @@ class Post(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="posts",
+    )
+
+    pet = models.ForeignKey(
+        "pets.Pet",
+        on_delete=models.SET_NULL,
+        related_name="posts",
+        blank=True,
+        null=True,
+        verbose_name=_("Pet"),
     )
 
     image = models.ImageField(

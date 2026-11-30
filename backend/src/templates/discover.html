@@ -72,9 +72,10 @@
         card.className = "pet-card discover-card";
         const avatar = document.createElement("div");
         avatar.className = "discover-avatar";
-        if (pet.photo_url) {
+        const photoUrl = pet.photo || pet.photo_url;
+        if (photoUrl) {
             const img = document.createElement("img");
-            img.src = pet.photo_url;
+            img.src = photoUrl;
             img.alt = pet.name;
             img.loading = "lazy";
             img.referrerPolicy = "no-referrer";

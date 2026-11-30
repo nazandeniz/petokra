@@ -357,6 +357,10 @@
                 @{{ post.author.username }}
             </div>
 
+            {% if post.pet %}
+                <div class="reel-pet-tag">🐾 {{ post.pet.name }}</div>
+            {% endif %}
+
             {% if post.caption %}
                 <div class="reel-caption">{{ post.caption }}</div>
             {% endif %}

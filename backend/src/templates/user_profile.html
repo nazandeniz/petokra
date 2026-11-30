@@ -97,7 +97,7 @@
                 <div class="profile-pet">
                     <strong>{{ pet.name }}</strong>
                     <span>{{ pet.get_species_display }}{% if pet.city %} · {{ pet.city }}{% endif %}</span>
-                    {% if pet.photo_url %}<img src="{{ pet.photo_url }}" alt="{{ pet.name }}" style="width:100%; max-width:150px; aspect-ratio:1; object-fit:cover; border-radius:12px; margin-top:10px;">{% endif %}
+                    {% if pet.photo %}<img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="profile-pet-photo">{% elif pet.photo_url %}<img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="profile-pet-photo">{% endif %}
                     {% if pet.bio %}<p class="muted">{{ pet.bio }}</p>{% endif %}
                 </div>
             {% empty %}
@@ -124,6 +124,9 @@
                         </a>
                     {% endif %}
 
+                    {% if post.pet %}
+                        <p class="post-pet-tag">🐾 {{ post.pet.name }}</p>
+                    {% endif %}
                     {% if post.caption %}
                         <p>{{ post.caption|truncatechars:100 }}</p>
                     {% endif %}

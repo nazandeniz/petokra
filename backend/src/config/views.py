@@ -77,6 +77,7 @@ class PetForm(forms.ModelForm):
             "species",
             "breed",
             "birth_date",
+            "photo",
             "photo_url",
             "bio",
             "city",
@@ -89,7 +90,8 @@ class PetForm(forms.ModelForm):
             "species": _("Species"),
             "breed": _("Breed"),
             "birth_date": _("Birth date"),
-            "photo_url": _("Photo URL"),
+            "photo": _("Upload a pet photo"),
+            "photo_url": _("External photo URL (optional)"),
             "bio": _("Public bio"),
             "city": _("City"),
             "is_public": _("Show this profile in Discover"),
@@ -103,6 +105,7 @@ class PetForm(forms.ModelForm):
         }
 
         widgets = {
+            "photo": forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
             "birth_date": forms.DateInput(attrs={"type": "date"}),
             "bio": forms.TextInput(attrs={
                 "maxlength": 280,
@@ -110,6 +113,25 @@ class PetForm(forms.ModelForm):
             }),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
+
+    def clean_photo(self):
+        photo = self.cleaned_data.get("photo")
+        if not photo:
+            return photo
+
+        if photo.size > 8 * 1024 * 1024:
+            raise ValidationError(_("Pet photos must be 8 MB or smaller."))
+
+        try:
+            dimensions = get_image_dimensions(photo)
+            photo.seek(0)
+        except Exception:
+            dimensions = None
+
+        if not dimensions or not all(dimensions):
+            raise ValidationError(_("Please upload a valid JPG, PNG or WEBP image."))
+
+        return photo
 
 
 # --------------------------------------------------
@@ -134,13 +156,15 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ["caption"]
+        fields = ["pet", "caption"]
 
         labels = {
-            "caption": "Açıklama",
+            "pet": _("Which pet is this about?"),
+            "caption": _("Caption"),
         }
 
         widgets = {
+            "pet": forms.Select(),
             "caption": forms.Textarea(
                 attrs={
                     "rows": 3,
@@ -150,6 +174,15 @@ class PostForm(forms.ModelForm):
                 }
             ),
         }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["pet"].required = False
+        self.fields["pet"].empty_label = _("No specific pet")
+        if user is not None and getattr(user, "is_authenticated", False):
+            self.fields["pet"].queryset = Pet.objects.filter(owner=user)
+        else:
+            self.fields["pet"].queryset = Pet.objects.none()
 
     def clean_media_file(self):
         media = self.cleaned_data.get("media_file")
@@ -327,7 +360,7 @@ def login_view(request):
 def dashboard(request):
 
     form = PetForm()
-    post_form = PostForm()
+    post_form = PostForm(user=request.user)
 
     if request.method == "POST":
 
@@ -336,6 +369,7 @@ def dashboard(request):
             post_form = PostForm(
                 request.POST,
                 request.FILES,
+                user=request.user,
             )
 
             if post_form.is_valid():
@@ -347,7 +381,7 @@ def dashboard(request):
 
         # Yeni evcil hayvan
         else:
-            form = PetForm(request.POST)
+            form = PetForm(request.POST, request.FILES)
 
             if form.is_valid():
                 pet = form.save(commit=False)
@@ -370,7 +404,7 @@ def dashboard(request):
             Q(author=request.user) |
             Q(author_id__in=following_ids)
         )
-        .select_related("author")
+        .select_related("author", "pet")
         .order_by("-created_at")
     )
 
@@ -402,7 +436,7 @@ def edit_pet(request, pk):
     pet = get_object_or_404(Pet, pk=pk, owner=request.user)
 
     if request.method == "POST":
-        form = PetForm(request.POST, instance=pet)
+        form = PetForm(request.POST, request.FILES, instance=pet)
         if form.is_valid():
             form.save()
             messages.success(request, _("Pet profile updated successfully."))
@@ -567,6 +601,7 @@ def edit_post(request, pk):
             request.POST,
             request.FILES,
             instance=post,
+            user=request.user,
         )
 
         if post_form.is_valid():
@@ -574,7 +609,7 @@ def edit_post(request, pk):
             return redirect("dashboard")
 
     else:
-        post_form = PostForm(instance=post)
+        post_form = PostForm(instance=post, user=request.user)
 
     return render(
         request,
@@ -608,7 +643,7 @@ def reels_view(request):
         Post.objects
         .filter(video__isnull=False)
         .exclude(video="")
-        .select_related("author")
+        .select_related("author", "pet")
         .prefetch_related("likes", "comments__author")
         .order_by("-created_at")
     )
@@ -646,7 +681,7 @@ def user_profile(request, username):
     posts = (
         Post.objects
         .filter(author=profile_user)
-        .select_related("author")
+        .select_related("author", "pet")
         .order_by("-created_at")
     )
 

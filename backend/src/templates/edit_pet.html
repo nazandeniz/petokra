@@ -23,12 +23,13 @@
             <h1>{% trans "Edit pet profile" %}</h1>
             <p class="muted">{{ pet.name }}</p>
 
-            {% if pet.photo_url %}
-                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}"
-                     style="max-width:180px; max-height:180px; object-fit:cover; border-radius:16px;">
+            {% if pet.photo %}
+                <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="pet-edit-preview">
+            {% elif pet.photo_url %}
+                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="pet-edit-preview">
             {% endif %}
 
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
                 {{ form.as_p }}
                 <button class="primary-button" type="submit">

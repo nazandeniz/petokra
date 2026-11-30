@@ -10,7 +10,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from config.views import PetForm, PostForm
-from .models import Comment, Notification, Pet, Post, Report
+from .models import Comment, Follow, Notification, Pet, Post, Report
 from .admin import ReportAdmin
 
 
@@ -949,6 +949,10 @@ class ReportWorkflowTests(TestCase):
         self.assertIsNotNone(report.reviewed_at)
 
     def test_report_links_are_present_on_profile_feed_post_detail_and_reels(self):
+        Follow.objects.create(
+            follower=self.reporter,
+            following=self.target,
+        )
         profile = self.client.get(
             reverse("user_profile", args=[self.target.username])
         )

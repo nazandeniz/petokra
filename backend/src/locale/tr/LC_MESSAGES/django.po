@@ -326,8 +326,6 @@ msgstr "gönderini beğendi"
 msgid "commented on your post"
 msgstr "gönderine yorum yaptı"
 
-msgid "Notifications" 
-msgstr "Bildirimler"
 
 msgid "unread"
 msgstr "okunmamış"

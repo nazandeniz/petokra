@@ -1,7 +1,7 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,13 +10,7 @@
 </head>
 <body>
 
-<header class="navbar">
-    <a class="brand" href="/">PetOkra</a>
-    <a class="login-link"
-       href="{% url 'user_profile' request.user.username %}">
-        Profilime dön
-    </a>
-</header>
+{% include "partials/site_header.html" %}
 
 <main class="edit-page">
     <section class="login-card">

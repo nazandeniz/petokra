@@ -9,20 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-<header class="navbar">
-    <a class="brand" href="/">🐾 PetOkra</a>
-    <nav class="nav-links" aria-label="{% trans 'Main navigation' %}">
-        <a href="{% url 'discover' %}" aria-current="page">{% trans "Discover" %}</a>
-        {% if user.is_authenticated %}
-            <a href="{% url 'dashboard' %}">{% trans "My pets" %}</a>
-            <a href="{% url 'reels' %}">Reels</a>
-        {% else %}
-            <a href="{% url 'login' %}">{% trans "Log in" %}</a>
-            <a href="{% url 'register' %}">{% trans "Sign up" %}</a>
-        {% endif %}
-    </nav>
-    {% include "partials/language_selector.html" %}
-</header>
+{% include "partials/site_header.html" %}
 <main class="pets-section discover-page">
     <section class="discover-hero">
     <p class="eyebrow">{% trans "THE PETOKRA COMMUNITY" %}</p>

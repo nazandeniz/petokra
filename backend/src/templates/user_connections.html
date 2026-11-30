@@ -8,13 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-<header class="navbar">
-    <a class="brand" href="/">🐾 PetOkra</a>
-    <nav class="nav-links">
-        <a href="{% url 'discover' %}">Keşfet</a>
-        <a href="{% url 'user_profile' profile_user.username %}">Profile dön</a>
-    </nav>
-</header>
+{% include "partials/site_header.html" %}
 <main class="edit-page">
     <section class="login-card">
         <p class="eyebrow">PETOKRA TOPLULUĞU</p>

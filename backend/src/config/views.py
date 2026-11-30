@@ -1,12 +1,14 @@
 
 from django import forms
 from django.contrib.auth import get_user_model, login, logout
+from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 from django.db.models import Q
@@ -40,6 +42,16 @@ class RegisterForm(forms.ModelForm):
             "username": _("Username"),
             "email": _("Email"),
         }
+
+    def clean_password1(self):
+        password = self.cleaned_data.get("password1")
+        if password:
+            candidate = User(
+                username=self.cleaned_data.get("username", ""),
+                email=self.cleaned_data.get("email", ""),
+            )
+            validate_password(password, user=candidate)
+        return password
 
     def clean(self):
         cleaned = super().clean()
@@ -288,6 +300,23 @@ class ProfileForm(forms.ModelForm):
             }),
         }
 
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get("avatar")
+        if not avatar:
+            return avatar
+        if avatar.size > 5 * 1024 * 1024:
+            raise ValidationError(_("Profile photos must be 5 MB or smaller."))
+        try:
+            dimensions = get_image_dimensions(avatar)
+            avatar.seek(0)
+        except Exception:
+            dimensions = None
+        if not dimensions or not all(dimensions):
+            raise ValidationError(_("Please upload a valid JPG, PNG or WEBP image."))
+        if dimensions[0] * dimensions[1] > 25_000_000:
+            raise ValidationError(_("Profile photos must be 25 megapixels or smaller."))
+        return avatar
+
 # --------------------------------------------------
 # ANA SAYFA
 # --------------------------------------------------
@@ -404,7 +433,8 @@ def dashboard(request):
             Q(author=request.user) |
             Q(author_id__in=following_ids)
         )
-        .select_related("author", "pet")
+        .select_related("author", "author__profile", "pet")
+        .prefetch_related("likes", "comments__author")
         .order_by("-created_at")
     )
 
@@ -496,7 +526,11 @@ def toggle_like(request, pk):
 
     next_url = request.POST.get("next", "")
 
-    if next_url.startswith("/") and not next_url.startswith("//"):
+    if url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         return redirect(next_url)
 
     return redirect(f"/panelim/#post-{post.pk}")
@@ -518,7 +552,11 @@ def add_comment(request, pk):
 
     next_url = request.POST.get("next", "")
 
-    if next_url.startswith("/") and not next_url.startswith("//"):
+    if url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         return redirect(next_url)
 
     return redirect(f"/panelim/#post-{post.pk}")

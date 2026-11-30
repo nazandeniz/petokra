@@ -1,7 +1,7 @@
 
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,20 +10,7 @@
 </head>
 <body>
 
-<header class="navbar">
-    <a class="brand" href="/">🐾 PetOkra</a>
-
-    <nav class="nav-links">
-        <a href="{% url 'discover' %}">Keşfet</a>
-        {% if request.user.is_authenticated %}
-            <a href="{% url 'dashboard' %}">Panelim</a>
-            <a href="{% url 'reels' %}">Reels</a>
-        {% else %}
-            <a href="{% url 'login' %}">Giriş yap</a>
-            <a href="{% url 'register' %}">Kayıt ol</a>
-        {% endif %}
-    </nav>
-</header>
+{% include "partials/site_header.html" %}
 
 <main class="profile-container">
     <section class="profile-header">
@@ -113,11 +100,11 @@
             {% for post in posts %}
                 <article class="profile-post">
                     {% if post.image %}
-                        <a href="{% url 'dashboard' %}#post-{{ post.pk }}">
+                        <a href="{{ post.image.url }}" target="_blank" rel="noopener noreferrer">
                             <img src="{{ post.image.url }}" alt="Gönderi">
                         </a>
                     {% elif post.video %}
-                        <a href="{% url 'reels' %}">
+                        <a href="{{ post.video.url }}" target="_blank" rel="noopener noreferrer">
                             <video src="{{ post.video.url }}"
                                    muted
                                    preload="metadata"></video>

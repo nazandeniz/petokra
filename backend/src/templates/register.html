@@ -9,11 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <header class="navbar">
-        <a class="brand" href="/">🐾 PetOkra</a>
-        {% include "partials/language_selector.html" %}
-        <a class="login-link" href="/login/">{% trans "Log in" %}</a>
-    </header>
+    {% include "partials/site_header.html" %}
 
     <main class="auth-page">
         <div class="login-card auth-card">

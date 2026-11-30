@@ -58,7 +58,7 @@ jobs:
 
       - name: Compile translations
         working-directory: backend/src
-        run: python manage.py compilemessages --check
+        run: python manage.py compilemessages
 
       - name: Run Django system checks
         working-directory: backend/src

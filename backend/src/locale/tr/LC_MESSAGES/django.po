@@ -290,3 +290,44 @@ msgstr "Herkese açık hayvan profillerini keşfet ve onların sahipleriyle tan�
 
 msgid "Explore the community"
 msgstr "Topluluğu keşfet"
+
+
+#: src/templates/notifications.html
+msgid "Notifications"
+msgstr "Bildirimler"
+
+msgid "YOUR PETOKRA COMMUNITY"
+msgstr "PETOKRA TOPLULUĞUN"
+
+msgid "Follow the moments and people connected to your pets."
+msgstr "Evcil dostlarınla bağlantılı gelişmeleri ve kişileri takip et."
+
+msgid "Mark all as read"
+msgstr "Tümünü okundu işaretle"
+
+msgid "ago"
+msgstr "önce"
+
+msgid "Unread"
+msgstr "Okunmadı"
+
+msgid "You are all caught up"
+msgstr "Şimdilik tüm bildirimleri gördün"
+
+msgid "When someone follows you or interacts with your posts, you will see it here."
+msgstr "Biri seni takip ettiğinde veya gönderilerinle etkileşime geçtiğinde burada göreceksin."
+
+msgid "started following you"
+msgstr "seni takip etmeye başladı"
+
+msgid "liked your post"
+msgstr "gönderini beğendi"
+
+msgid "commented on your post"
+msgstr "gönderine yorum yaptı"
+
+msgid "Notifications" 
+msgstr "Bildirimler"
+
+msgid "unread"
+msgstr "okunmamış"

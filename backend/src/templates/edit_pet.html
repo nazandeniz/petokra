@@ -1,0 +1,50 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% trans "Edit pet profile" %} | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="/">🐾 PetOkra</a>
+        <nav class="nav-links">
+            <a href="{% url 'dashboard' %}">{% trans "My pets" %}</a>
+            <a href="{% url 'discover' %}">{% trans "Discover" %}</a>
+        </nav>
+        {% include "partials/language_selector.html" %}
+    </header>
+
+    <main class="pets-section edit-pet-page">
+        <section class="login-card">
+            <p class="eyebrow">PETOKRA</p>
+            <h1>{% trans "Edit pet profile" %}</h1>
+            <p class="muted">{{ pet.name }}</p>
+
+            {% if pet.photo_url %}
+                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}"
+                     style="max-width:180px; max-height:180px; object-fit:cover; border-radius:16px;">
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="primary-button" type="submit">
+                    {% trans "Save changes" %}
+                </button>
+                <a class="login-link" href="{% url 'dashboard' %}">
+                    {% trans "Cancel" %}
+                </a>
+            </form>
+
+            <p class="muted">
+                {% trans "Public profiles show basic details only. Private notes and birth date are never included in the public discovery API." %}
+            </p>
+        </section>
+    </main>
+
+    <footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
+</body>
+</html>

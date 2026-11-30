@@ -794,3 +794,35 @@ msgstr "Lütfen geçerli bir görsel yükleyin."
 
 msgid "You can only tag one of your own pets."
 msgstr "Yalnızca sana ait evcil hayvanlardan birini etiketleyebilirsin."
+
+
+# Remaining navigation, discovery and form translations.
+msgid "Account overview"
+msgstr "Hesap özeti"
+
+msgid "Quick actions"
+msgstr "Hızlı işlemler"
+
+msgid "Discover pets and connect with pet owners in your community on PetOkra."
+msgstr "PetOkra topluluğunda hayvanları keşfet ve diğer hayvan sahipleriyle bağlantı kur."
+
+msgid "Meet your new"
+msgstr "Yeni dostlarınla tanış"
+
+msgid "best friends."
+msgstr "en iyi arkadaşlarınla."
+
+msgid "Discover lovely pets in the community. Every new friendship starts with a paw."
+msgstr "Topluluktaki sevimli hayvanları keşfet. Her yeni dostluk bir patiyle başlar."
+
+msgid "Made with love for every paw."
+msgstr "Her pati için sevgiyle."
+
+msgid "Send"
+msgstr "Gönder"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Public profiles show basic details only. Private notes and birth date are never included in the public discovery API."
+msgstr "Herkese açık profiller yalnızca temel bilgileri gösterir. Özel notlar ve doğum tarihi herkese açık keşif API'sine hiçbir zaman dahil edilmez."

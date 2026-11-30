@@ -1,6 +1,8 @@
 from io import BytesIO
 
 from django.contrib.auth import get_user_model
+from django.test import RequestFactory
+from django.contrib.admin.sites import AdminSite
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -8,7 +10,8 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from config.views import PetForm, PostForm
-from .models import Comment, Notification, Pet, Post
+from .models import Comment, Notification, Pet, Post, Report
+from .admin import ReportAdmin
 
 
 User = get_user_model()
@@ -776,3 +779,183 @@ class LanguageConsistencyTests(TestCase):
             (reverse("edit_comment", args=[self.comment.pk]), "Yorumu düzenle"),
         ]
         self._assert_pages_use_language("tr", pages)
+
+
+class ReportWorkflowTests(TestCase):
+    def setUp(self):
+        self.reporter = User.objects.create_user(
+            username="reporter",
+            password="Safe-test-password-123",
+        )
+        self.target = User.objects.create_user(
+            username="reporteduser",
+            password="Safe-test-password-123",
+        )
+        self.moderator = User.objects.create_user(
+            username="moderator",
+            password="Safe-test-password-123",
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.post = Post.objects.create(
+            author=self.target,
+            caption="A post that can be reported.",
+        )
+        self.client.force_login(self.reporter)
+
+    def test_report_user_form_is_available_only_to_authenticated_users(self):
+        response = self.client.get(
+            reverse("report_user", args=[self.target.username])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Report content")
+        self.assertContains(response, "Your report is confidential")
+        self.assertContains(response, "Fake or impersonation account")
+        self.assertNotContains(response, "reporter")
+
+        self.client.logout()
+        response = self.client.get(
+            reverse("report_user", args=[self.target.username])
+        )
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next={reverse('report_user', args=[self.target.username])}",
+            fetch_redirect_response=False,
+        )
+
+    def test_user_report_is_saved_without_exposing_reporter_to_target(self):
+        response = self.client.post(
+            reverse("report_user", args=[self.target.username]),
+            {
+                "reason": Report.REASON_FAKE_ACCOUNT,
+                "description": "This profile appears to impersonate someone.",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("user_profile", args=[self.target.username]),
+            fetch_redirect_response=False,
+        )
+        report = Report.objects.get()
+        self.assertEqual(report.reporter, self.reporter)
+        self.assertEqual(report.target_user, self.target)
+        self.assertIsNone(report.target_post)
+        self.assertEqual(report.reason, Report.REASON_FAKE_ACCOUNT)
+        self.assertEqual(report.status, Report.STATUS_PENDING)
+
+        # The target profile never displays who submitted the report.
+        self.client.force_login(self.target)
+        profile = self.client.get(
+            reverse("user_profile", args=[self.target.username])
+        )
+        self.assertNotContains(profile, "reporter")
+        self.assertNotContains(profile, "This profile appears to impersonate")
+
+    def test_post_report_is_saved_and_redirects_to_post(self):
+        response = self.client.post(
+            reverse("report_post", args=[self.post.pk]),
+            {
+                "reason": Report.REASON_SPAM,
+                "description": "Repeated promotional content.",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("post_detail", args=[self.post.pk]),
+            fetch_redirect_response=False,
+        )
+        report = Report.objects.get()
+        self.assertEqual(report.reporter, self.reporter)
+        self.assertEqual(report.target_post, self.post)
+        self.assertIsNone(report.target_user)
+        self.assertEqual(report.reason, Report.REASON_SPAM)
+
+    def test_reporter_cannot_report_their_own_account_or_post(self):
+        self.client.get(reverse("report_user", args=[self.reporter.username]))
+        self.client.post(
+            reverse("report_user", args=[self.reporter.username]),
+            {"reason": Report.REASON_OTHER},
+        )
+        self.assertFalse(Report.objects.exists())
+
+        own_post = Post.objects.create(
+            author=self.reporter,
+            caption="My own post.",
+        )
+        self.client.get(reverse("report_post", args=[own_post.pk]))
+        self.client.post(
+            reverse("report_post", args=[own_post.pk]),
+            {"reason": Report.REASON_OTHER},
+        )
+        self.assertFalse(Report.objects.exists())
+
+    def test_duplicate_active_user_and_post_reports_are_prevented(self):
+        user_url = reverse("report_user", args=[self.target.username])
+        user_data = {"reason": Report.REASON_HARASSMENT}
+        self.client.post(user_url, user_data)
+        self.client.post(user_url, user_data)
+        self.assertEqual(Report.objects.filter(target_user=self.target).count(), 1)
+
+        post_url = reverse("report_post", args=[self.post.pk])
+        post_data = {"reason": Report.REASON_SPAM}
+        self.client.post(post_url, post_data)
+        self.client.post(post_url, post_data)
+        self.assertEqual(Report.objects.filter(target_post=self.post).count(), 1)
+
+    def test_report_can_be_submitted_again_after_previous_report_is_closed(self):
+        url = reverse("report_user", args=[self.target.username])
+        self.client.post(url, {"reason": Report.REASON_SPAM})
+        first_report = Report.objects.get()
+        first_report.status = Report.STATUS_DISMISSED
+        first_report.save(update_fields=["status"])
+
+        self.client.post(url, {"reason": Report.REASON_HARASSMENT})
+        self.assertEqual(
+            Report.objects.filter(reporter=self.reporter, target_user=self.target).count(),
+            2,
+        )
+
+    def test_invalid_reason_does_not_create_a_report(self):
+        response = self.client.post(
+            reverse("report_post", args=[self.post.pk]),
+            {"reason": "made_up_reason"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Report.objects.exists())
+        self.assertContains(response, "Select a valid choice")
+
+    def test_moderator_admin_action_records_resolution(self):
+        report = Report.objects.create(
+            reporter=self.reporter,
+            target_post=self.post,
+            reason=Report.REASON_INAPPROPRIATE,
+        )
+        request = RequestFactory().post("/admin/pets/report/")
+        request.user = self.moderator
+        report_admin = ReportAdmin(Report, AdminSite())
+
+        report_admin.resolve_reports(
+            request,
+            Report.objects.filter(pk=report.pk),
+        )
+
+        report.refresh_from_db()
+        self.assertEqual(report.status, Report.STATUS_RESOLVED)
+        self.assertEqual(report.reviewed_by, self.moderator)
+        self.assertIsNotNone(report.reviewed_at)
+
+    def test_report_links_are_present_on_profile_post_and_reels(self):
+        profile = self.client.get(
+            reverse("user_profile", args=[self.target.username])
+        )
+        post_detail = self.client.get(reverse("post_detail", args=[self.post.pk]))
+        reels = self.client.get(reverse("reels"))
+
+        self.assertContains(profile, reverse("report_user", args=[self.target.username]))
+        self.assertContains(post_detail, reverse("report_post", args=[self.post.pk]))
+        self.assertEqual(reels.status_code, 200)
+

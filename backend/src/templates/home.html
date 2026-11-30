@@ -99,9 +99,9 @@
                         <article class="pet-card">
                             <div class="pet-avatar">
                                 {% if pet.photo %}
-                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy">
+                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
                                 {% elif pet.photo_url %}
-                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy">
+                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
                                 {% elif pet.species == "cat" %}
                                     🐱
                                 {% elif pet.species == "dog" %}
@@ -164,5 +164,6 @@
     {% trans "PetOkra · Made with love for every paw." %}
 </footer>
 
+{% include "partials/media_lightbox.html" %}
 </body>
 </html>

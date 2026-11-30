@@ -8,7 +8,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from config.views import PetForm, PostForm
-from .models import Pet, Post
+from .models import Comment, Pet, Post
 
 
 User = get_user_model()
@@ -431,3 +431,51 @@ class PetPhotosAndPostAssociationTests(TestCase):
         post.refresh_from_db()
 
         self.assertIsNone(post.pet)
+
+
+class FeedCommentAndPhotoPresentationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="pawsowner",
+            password="Safe-test-password-123",
+        )
+        self.pet = Pet.objects.create(
+            owner=self.user,
+            name="Misket",
+            species="cat",
+            is_public=True,
+        )
+        self.pet.photo.save("misket.png", make_test_image("misket.png"), save=True)
+        self.post = Post.objects.create(
+            author=self.user,
+            pet=self.pet,
+            caption="Misket's afternoon",
+            image=make_test_image("post.png"),
+        )
+        for index in range(5):
+            Comment.objects.create(
+                post=self.post,
+                author=self.user,
+                text=f"Comment number {index + 1}",
+            )
+        self.client.force_login(self.user)
+
+    def test_dashboard_shows_first_three_comments_and_expand_control(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('id="comments-%s"' % self.post.pk, html)
+        self.assertIn("Daha fazlasını gör (2)", html)
+        self.assertEqual(
+            html.count('class="comment-item comment-item--collapsed" hidden'),
+            2,
+        )
+
+    def test_pet_photo_is_keyboard_accessible_and_opens_lightbox(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-lightbox="true"')
+        self.assertContains(response, 'aria-label="Misket fotoğrafını büyüt"')
+        self.assertContains(response, 'id="petPhotoLightbox"')

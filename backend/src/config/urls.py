@@ -36,6 +36,10 @@ urlpatterns = [
     # Reels
     path("reels/", views.reels_view, name="reels"),
 
+    # Evcil hayvan yönetimi
+    path("pet/<int:pk>/duzenle/", views.edit_pet, name="edit_pet"),
+    path("pet/<int:pk>/sil/", views.delete_pet, name="delete_pet"),
+
     # Kullanıcı profili
     path(
         "kullanici/<str:username>/",

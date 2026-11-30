@@ -466,10 +466,10 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
         self.assertIn('id="comments-%s"' % self.post.pk, html)
-        self.assertIn("Daha fazlasını gör (2)", html)
+        self.assertIn("Tüm yorumları gör (3)", html)
         self.assertEqual(
-            html.count('class="comment-item comment-item--collapsed" hidden'),
-            2,
+            html.count('class="comment-item" hidden'),
+            3,
         )
 
     def test_pet_photo_is_keyboard_accessible_and_opens_lightbox(self):
@@ -481,3 +481,4 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertContains(response, 'id="petPhotoLightbox"')
         self.assertContains(response, 'class="post-media-frame"')
         self.assertContains(response, 'class="post-photo"')
+        self.assertContains(response, '<details class="comment-composer">')

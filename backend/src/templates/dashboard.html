@@ -236,47 +236,48 @@
                             </div>
 
                             <div class="post-comments">
-                                <h4>Yorumlar ({{ post.comments.count }})</h4>
+                                <div class="post-comments-heading">
+                                    <h4>Yorumlar{% if post.comments.count %} ({{ post.comments.count }}){% endif %}</h4>
+                                    {% if not post.comments.count %}
+                                        <span class="comments-empty-hint">İlk yorumu sen yap</span>
+                                    {% endif %}
+                                </div>
 
-                               
-<div class="post-comments-list" id="comments-{{ post.pk }}" data-comments-list>
-{% for comment in post.comments.all %}
-    <div class="comment-item{% if forloop.counter > 3 %} comment-item--collapsed{% endif %}"{% if forloop.counter > 3 %} hidden{% endif %}>
-        <p>
-            <strong>@{{ comment.author.username }}</strong>
-            {{ comment.text }}
-        </p>
+                                {% if post.comments.count %}
+                                    <div class="post-comments-list" id="comments-{{ post.pk }}" data-comments-list>
+                                        {% for comment in post.comments.all %}
+                                            <div class="comment-item"{% if forloop.counter > 2 %} hidden{% endif %}>
+                                                <p><strong>@{{ comment.author.username }}</strong> {{ comment.text }}</p>
+                                                {% if comment.author_id == request.user.id %}
+                                                    <div class="comment-actions">
+                                                        <a href="{% url 'edit_comment' comment.pk %}">Düzenle</a>
+                                                        <form method="post" action="{% url 'delete_comment' comment.pk %}"
+                                                              onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
+                                                            {% csrf_token %}
+                                                            <button type="submit">Sil</button>
+                                                        </form>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% if post.comments.count > 2 %}
+                                        <button class="comments-more-button" type="button" data-comments-toggle
+                                                aria-controls="comments-{{ post.pk }}" aria-expanded="false"
+                                                data-show-label="Tüm yorumları gör ({{ post.comments.count|add:"-2" }})"
+                                                data-hide-label="Yorumları daralt">Tüm yorumları gör ({{ post.comments.count|add:"-2" }})</button>
+                                    {% endif %}
+                                {% endif %}
 
-        {% if comment.author_id == request.user.id %}
-            <div class="comment-actions">
-                <a href="{% url 'edit_comment' comment.pk %}">✏️ Düzenle</a>
-                <form method="post" action="{% url 'delete_comment' comment.pk %}"
-                      onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
-                    {% csrf_token %}
-                    <button type="submit">🗑️ Sil</button>
-                </form>
-            </div>
-        {% endif %}
-    </div>
-{% empty %}
-    <p>Henüz yorum yok.</p>
-{% endfor %}
-</div>
-{% if post.comments.count > 3 %}
-    <button class="comments-more-button" type="button" data-comments-toggle
-            aria-controls="comments-{{ post.pk }}" aria-expanded="false"
-            data-show-label="Daha fazlasını gör ({{ post.comments.count|add:"-3" }})"
-            data-hide-label="Yorumları gizle">Daha fazlasını gör ({{ post.comments.count|add:"-3" }})</button>
-{% endif %}
-
-                                <form method="post" action="{% url 'add_comment' post.pk %}">
-                                    {% csrf_token %}
-                                    <textarea name="text" rows="2"
-                                              maxlength="1000"
-                                              placeholder="Yorumunu yaz..."
-                                              required></textarea>
-                                    <button type="submit">Yorum yap</button>
-                                </form>
+                                <details class="comment-composer">
+                                    <summary>Yorum yaz</summary>
+                                    <form method="post" action="{% url 'add_comment' post.pk %}">
+                                        {% csrf_token %}
+                                        <textarea name="text" rows="2" maxlength="1000"
+                                                  placeholder="Yorumunu yaz..." required></textarea>
+                                        <button type="submit">Gönder</button>
+                                    </form>
+                                </details>
                             </div>
                         </article>
                     {% endfor %}

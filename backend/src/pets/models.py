@@ -386,7 +386,7 @@ class Report(models.Model):
                 fields=["reporter", "target_post"],
                 condition=Q(
                     target_post__isnull=False,
-                    status__in=[STATUS_PENDING, STATUS_REVIEWING],
+                    status__in=["pending", "reviewing"],
                 ),
                 name="unique_active_post_report",
             ),

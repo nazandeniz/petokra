@@ -8,6 +8,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.http import JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
@@ -554,20 +555,21 @@ def toggle_like(request, pk):
 def add_comment(request, pk):
     post = get_object_or_404(Post, pk=pk)
     comment_form = CommentForm(request.POST)
+    saved_comment = None
 
     if comment_form.is_valid():
-        comment = comment_form.save(commit=False)
-        comment.post = post
-        comment.author = request.user
+        saved_comment = comment_form.save(commit=False)
+        saved_comment.post = post
+        saved_comment.author = request.user
         with transaction.atomic():
-            comment.save()
+            saved_comment.save()
             if post.author_id != request.user.pk:
                 Notification.objects.create(
                     recipient=post.author,
                     actor=request.user,
                     notification_type=Notification.TYPE_COMMENT,
                     post=post,
-                    comment=comment,
+                    comment=saved_comment,
                 )
 
     next_url = request.POST.get("next", "")
@@ -579,7 +581,10 @@ def add_comment(request, pk):
     ):
         return redirect(next_url)
 
-    return redirect(f"/panelim/#post-{post.pk}")
+    detail_url = reverse("post_detail", kwargs={"pk": post.pk})
+    if saved_comment is not None:
+        detail_url += f"#comment-{saved_comment.pk}"
+    return redirect(detail_url)
 # --------------------------------------------------
 # YORUM DÜZENLEME
 # --------------------------------------------------
@@ -725,6 +730,31 @@ def reels_view(request):
 # --------------------------------------------------
 # KULLANICI PROFİLİ
 # --------------------------------------------------
+
+def post_detail(request, pk):
+    post = get_object_or_404(
+        Post.objects
+        .select_related("author", "author__profile", "pet")
+        .prefetch_related("comments__author__profile", "likes"),
+        pk=pk,
+    )
+
+    comments = post.comments.all().select_related("author", "author__profile")
+    liked = (
+        request.user.is_authenticated
+        and Like.objects.filter(post=post, user=request.user).exists()
+    )
+
+    return render(
+        request,
+        "post_detail.html",
+        {
+            "post": post,
+            "comments": comments,
+            "liked": liked,
+        },
+    )
+
 
 def user_profile(request, username):
     profile_user = get_object_or_404(
@@ -891,7 +921,7 @@ def notifications_view(request):
 @login_required
 def open_notification(request, pk):
     notification = get_object_or_404(
-        Notification.objects.select_related("actor", "post"),
+        Notification.objects.select_related("actor", "post", "comment"),
         pk=pk,
         recipient=request.user,
     )
@@ -910,9 +940,16 @@ def open_notification(request, pk):
         )
 
     if notification.post_id:
-        if notification.post.video:
-            return redirect(f"/reels/#reel-{notification.post_id}")
-        return redirect(f"/panelim/#post-{notification.post_id}")
+        detail_url = reverse(
+            "post_detail",
+            kwargs={"pk": notification.post_id},
+        )
+        if (
+            notification.notification_type == Notification.TYPE_COMMENT
+            and notification.comment_id
+        ):
+            detail_url += f"#comment-{notification.comment_id}"
+        return redirect(detail_url)
 
     return redirect("notifications")
 

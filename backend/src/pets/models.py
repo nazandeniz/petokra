@@ -362,7 +362,7 @@ class Report(models.Model):
             ),
             models.Index(
                 fields=["reporter", "-created_at"],
-                name="pets_report_reporter_created_idx",
+                name="pets_reporter_created_idx",
             ),
         ]
         constraints = [

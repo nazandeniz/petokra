@@ -2,11 +2,11 @@
 {% load static i18n %}
 
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>PetOkra | Reels</title>
+    <title>PetOkra | {% trans "Reels" %}</title>
     <meta name="theme-color" content="#101713">
 
     <style>
@@ -343,10 +343,10 @@
 
 <header class="reels-header">
     <a class="reels-brand" href="/">🌿 PetOkra</a>
-    <nav class="reels-nav" aria-label="Ana gezinme">
-        <a href="{% url 'discover' %}">Keşfet</a>
-        <a href="{% url 'dashboard' %}">Panelim</a>
-        <a href="{% url 'user_profile' request.user.username %}">Profilim</a>
+    <nav class="reels-nav" aria-label="{% trans 'Main navigation' %}">
+        <a href="{% url 'discover' %}">{% trans "Discover" %}</a>
+        <a href="{% url 'dashboard' %}">{% trans "My space" %}</a>
+        <a href="{% url 'user_profile' request.user.username %}">{% trans "Profile" %}</a>
     </nav>
 </header>
 
@@ -400,7 +400,7 @@
                            value="/reels/#reel-{{ post.pk }}">
 
                     <button type="submit"
-                            aria-label="Beğen">
+                            aria-label="{% trans 'Like' %}">
 
                         {% if post.pk in liked_post_ids %}
                             ❤️
@@ -421,7 +421,7 @@
 
                 <button type="button"
                         class="comment-toggle"
-                        aria-label="Yorumları aç"
+                        aria-label="{% trans 'Open comments' %}"
                         aria-expanded="false">
                     💬
                 </button>
@@ -435,11 +435,11 @@
 
                 <button type="button"
                         class="sound-toggle"
-                        aria-label="Sesi aç veya kapat">
+                        aria-label="{% trans 'Toggle sound' %}">
                     🔇
                 </button>
 
-                <span>Ses</span>
+                <span>{% trans "Sound" %}</span>
 
             </div>
 
@@ -458,24 +458,24 @@
                         </p>
                         {% if comment.author_id == request.user.id %}
                             <div class="reel-comment-actions">
-                                <a href="{% url 'edit_comment' comment.pk %}?next=reels">✏️ Düzenle</a>
+                                <a href="{% url 'edit_comment' comment.pk %}?next=reels">✏️ {% trans "Edit" %}</a>
                                 <form method="post" action="{% url 'delete_comment' comment.pk %}"
-                                      onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
+                                      onsubmit="return confirm('{% trans 'Are you sure you want to delete this comment?' %}');">
                                     {% csrf_token %}
                                     <input type="hidden" name="next" value="reels">
-                                    <button type="submit">🗑️ Sil</button>
+                                    <button type="submit">🗑️ {% trans "Delete" %}</button>
                                 </form>
                             </div>
                         {% endif %}
                     </div>
                 {% empty %}
-                    <p>Henüz yorum yapılmamış.</p>
+                    <p>{% trans "No comments yet." %}</p>
                 {% endfor %}
                 {% if post.comments.count > 3 %}
                     <button class="comments-more-button" type="button" data-comments-toggle
                             aria-controls="reel-comments-{{ post.pk }}" aria-expanded="false"
-                            data-show-label="Daha fazlasını gör ({{ post.comments.count|add:"-3" }})"
-                            data-hide-label="Yorumları gizle">Daha fazlasını gör ({{ post.comments.count|add:"-3" }})</button>
+                            data-show-label="{% trans 'Show more' %} ({{ post.comments.count|add:"-3" }})"
+                            data-hide-label="{% trans 'Hide comments' %}">{% trans "Show more" %} ({{ post.comments.count|add:"-3" }})</button>
                 {% endif %}
 
             </div>
@@ -494,11 +494,11 @@
                     type="text"
                     name="text"
                     maxlength="1000"
-                    placeholder="Yorumunu yaz..."
+                    placeholder="{% trans 'Write your comment...' %}"
                     required
                 >
 
-                <button type="submit">Gönder</button>
+                <button type="submit">{% trans "Send" %}</button>
 
             </form>
 
@@ -514,12 +514,12 @@
 
 <div class="empty-reels">
 
-    <h1>🐾 Henüz Reels yok</h1>
+    <h1>🐾 {% trans "No Reels yet" %}</h1>
 
-    <p>PetOkra topluluğunun ilk kısa videosunu paylaş!</p>
+    <p>{% trans "Share the first short video with the PetOkra community!" %}</p>
 
     <a href="/panelim/">
-        Video paylaşmak için paneline dön
+        {% trans "Go to your space to share a video" %}
     </a>
 
 </div>

@@ -1,21 +1,21 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gönderiyi düzenle | PetOkra</title>
+    <title>{% trans "Edit post" %} | PetOkra</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     {% include "partials/site_header.html" %}
     <main class="edit-page">
         <section class="login-card">
-            <h2>✏️ Gönderiyi düzenle</h2>
+            <h2>✏️ {% trans "Edit post" %}</h2>
 
             {% if post.image %}
                 <img src="{{ post.image.url }}"
-                     alt="Mevcut gönderi fotoğrafı"
+                     alt="{% trans 'Current post photo' %}"
                      style="max-width:100%; max-height:400px; object-fit:contain;">
             {% endif %}
 
@@ -24,11 +24,11 @@
                 {{ post_form.as_p }}
 
                 <button class="primary-button" type="submit">
-                    Değişiklikleri kaydet
+                    {% trans "Save changes" %}
                 </button>
             </form>
 
-            <p><a href="{% url 'dashboard' %}">Panele dön</a></p>
+            <p><a href="{% url 'dashboard' %}" >{% trans "Back to my space" %}</a></p>
         </section>
     </main>
 </body>

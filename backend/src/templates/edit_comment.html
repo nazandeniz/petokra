@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PetOkra | Yorumu Düzenle</title>
+    <title>PetOkra | {% trans "Edit comment" %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
@@ -12,8 +12,8 @@
 <main class="edit-page">
     <section class="login-card">
         <p class="eyebrow">PETOKRA</p>
-        <h1>✏️ Yorumu düzenle</h1>
-        <p class="muted">Yorumunu güncelleyebilirsin.</p>
+        <h1>✏️ {% trans "Edit comment" %}</h1>
+        <p class="muted">{% trans "You can update your comment." %}</p>
         <form method="post">
             {% csrf_token %}
             {% if return_to_reels %}
@@ -22,12 +22,12 @@
             {{ form.non_field_errors }}
             {{ form.text.errors }}
             {{ form.text }}
-            <button class="primary-button" type="submit">Değişiklikleri kaydet</button>
+            <button class="primary-button" type="submit">{% trans "Save changes" %}</button>
         </form>
         {% if return_to_reels %}
-            <a class="login-link" href="/reels/">← Reels'e dön</a>
+            <a class="login-link" href="/reels/">← {% trans "Back to Reels" %}</a>
         {% else %}
-            <a class="login-link" href="/panelim/">← Panelime dön</a>
+            <a class="login-link" href="/panelim/">← {% trans "Back to my space" %}</a>
         {% endif %}
     </section>
 </main>

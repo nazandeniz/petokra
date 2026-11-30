@@ -1,6 +1,6 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
 {% include "partials/site_header.html" %}
 <main class="edit-page">
     <section class="login-card">
-        <p class="eyebrow">PETOKRA TOPLULUĞU</p>
+        <p class="eyebrow">{% trans "THE PETOKRA COMMUNITY" %}</p>
         <h1>{{ page_title }}</h1>
         <p class="muted">@{{ profile_user.username }}</p>
         <div class="connection-list">
@@ -19,10 +19,10 @@
                 <div class="connection-item">
                     <div class="connection-avatar">{{ person.username|first|upper }}</div>
                     <a href="{% url 'user_profile' person.username %}">@{{ person.username }}</a>
-                    <span class="muted">PetOkra üyesi</span>
+                    <span class="muted">{% trans "PetOkra member" %}</span>
                 </div>
             {% empty %}
-                <div class="empty-state">Henüz burada kimse yok.</div>
+                <div class="empty-state">{% trans "No one is here yet." %}</div>
             {% endfor %}
         </div>
     </section>

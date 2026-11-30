@@ -50,6 +50,8 @@
         empty: "{% trans 'No public pets found yet. Try changing your filters.' %}",
         error: "{% trans 'We could not load the community. Please try again.' %}",
         owner: "{% trans 'Pet parent' %}",
+        enlargePhoto: "{% trans 'Enlarge pet photo' %}",
+        ownerProfile: "{% trans 'View profile' %}", 
         noBio: "{% trans 'A lovely new friend in the PetOkra community.' %}"
     };
     let debounce;
@@ -68,7 +70,7 @@
             img.dataset.lightbox = "true";
             img.setAttribute("role", "button");
             img.tabIndex = 0;
-            img.setAttribute("aria-label", pet.name + " fotoğrafını büyüt");
+            img.setAttribute("aria-label", labels.enlargePhoto);
             img.referrerPolicy = "no-referrer";
             avatar.append(img);
         } else {
@@ -85,7 +87,7 @@
         owner.className = "owner-label";
         owner.href = "/kullanici/" + encodeURIComponent(pet.owner_username) + "/";
         owner.textContent = "@" + pet.owner_username;
-        owner.setAttribute("aria-label", "View @" + pet.owner_username + "'s profile");
+        owner.setAttribute("aria-label", labels.ownerProfile + " @" + pet.owner_username);
         card.append(avatar, title, meta, bio, owner);
         return card;
     }

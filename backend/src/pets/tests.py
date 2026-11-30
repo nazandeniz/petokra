@@ -466,7 +466,7 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
         self.assertIn('id="comments-%s"' % self.post.pk, html)
-        self.assertIn("Tüm yorumları gör (3)", html)
+        self.assertIn("Show all comments (3)", html)
         self.assertEqual(
             html.count('class="comment-item" hidden'),
             3,
@@ -477,7 +477,7 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-lightbox="true"')
-        self.assertContains(response, 'aria-label="Misket fotoğrafını büyüt"')
+        self.assertContains(response, 'aria-label="Enlarge pet photo"')
         self.assertContains(response, 'id="petPhotoLightbox"')
         self.assertContains(response, 'class="post-media-frame"')
         self.assertContains(response, 'class="post-photo"')
@@ -686,3 +686,93 @@ class InAppNotificationTests(TestCase):
         other_notification.refresh_from_db()
         self.assertIsNotNone(own_notification.read_at)
         self.assertIsNone(other_notification.read_at)
+
+
+class LanguageConsistencyTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="languageuser",
+            password="Safe-test-password-123",
+        )
+        self.pet = Pet.objects.create(
+            owner=self.user,
+            name="Misket",
+            species="cat",
+            is_public=True,
+        )
+        self.post = Post.objects.create(
+            author=self.user,
+            pet=self.pet,
+            caption="A post used to verify language persistence.",
+        )
+        self.comment = Comment.objects.create(
+            post=self.post,
+            author=self.user,
+            text="A comment used to verify language persistence.",
+        )
+        self.client.force_login(self.user)
+
+    def _switch_language(self, language):
+        response = self.client.post(
+            reverse("set_language"),
+            {
+                "language": language,
+                "next": reverse("dashboard"),
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("dashboard"))
+        self.assertIn("django_language", response.cookies)
+
+    def _assert_pages_use_language(self, language, pages):
+        for url, expected_text in pages:
+            with self.subTest(language=language, url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.wsgi_request.LANGUAGE_CODE, language)
+                self.assertContains(response, expected_text)
+                self.assertContains(response, f'<html lang="{language}">')
+
+    def test_english_selection_persists_across_every_main_screen(self):
+        self._switch_language("en")
+
+        pages = [
+            (reverse("home"), "A SOCIAL HOME FOR PETS"),
+            (reverse("dashboard"), "PetOkra feed"),
+            (reverse("discover"), "Meet your new"),
+            (reverse("user_profile", args=[self.user.username]), "Followers"),
+            (reverse("user_followers", args=[self.user.username]), "Followers"),
+            (reverse("user_following", args=[self.user.username]), "Following"),
+            (reverse("post_detail", args=[self.post.pk]), "Comments"),
+            (reverse("reels"), "No Reels yet"),
+            (reverse("notifications"), "You are all caught up"),
+            (reverse("edit_pet", args=[self.pet.pk]), "Edit pet profile"),
+            (reverse("edit_post", args=[self.post.pk]), "Edit post"),
+            (reverse("edit_profile"), "Edit profile"),
+            (reverse("edit_comment", args=[self.comment.pk]), "Edit comment"),
+        ]
+        self._assert_pages_use_language("en", pages)
+
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertNotContains(dashboard, "Patili dostlarının dünyasına")
+        self.assertNotContains(dashboard, "PetOkra Akışı")
+
+    def test_turkish_selection_persists_across_every_main_screen(self):
+        self._switch_language("tr")
+
+        pages = [
+            (reverse("home"), "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA"),
+            (reverse("dashboard"), "PetOkra Akışı"),
+            (reverse("discover"), "Keşfet"),
+            (reverse("user_profile", args=[self.user.username]), "Takipçiler"),
+            (reverse("user_followers", args=[self.user.username]), "Takipçiler"),
+            (reverse("user_following", args=[self.user.username]), "Takip edilenler"),
+            (reverse("post_detail", args=[self.post.pk]), "Yorumlar"),
+            (reverse("reels"), "Henüz Reels yok"),
+            (reverse("notifications"), "Bildirimler"),
+            (reverse("edit_pet", args=[self.pet.pk]), "Hayvan profilini düzenle"),
+            (reverse("edit_post", args=[self.post.pk]), "Gönderiyi düzenle"),
+            (reverse("edit_profile"), "Profili düzenle"),
+            (reverse("edit_comment", args=[self.comment.pk]), "Yorumu düzenle"),
+        ]
+        self._assert_pages_use_language("tr", pages)

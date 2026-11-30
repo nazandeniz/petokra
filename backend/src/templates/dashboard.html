@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>PetOkra | Panelim</title>
+    <title>PetOkra | {% trans "My space" %}</title>
     <meta name="theme-color" content="#faf8f2">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
@@ -23,27 +23,27 @@
         {% endif %}
         <div class="dashboard-intro">
             <div>
-                <p class="eyebrow">PETOKRA TOPLULUĞU</p>
-                <h1>Merhaba, {{ request.user.username }}! 👋</h1>
-                <p>Patili dostlarının dünyasına hoş geldin. Bugün neler paylaşacaksınız?</p>
-                <div class="dashboard-stats" aria-label="Hesap özeti">
-                    <div><strong>{{ pets|length }}</strong><span>Pet profili</span></div>
-                    <div><strong>{{ posts|length }}</strong><span>Akış gönderisi</span></div>
+                <p class="eyebrow">{% trans "THE PETOKRA COMMUNITY" %}</p>
+                <h1>{% blocktrans with username=request.user.username %}Hello, {{ username }}! 👋{% endblocktrans %}</h1>
+                <p>{% trans "Welcome to your pets' world. What will you share today?" %}</p>
+                <div class="dashboard-stats" aria-label="{% trans 'Account overview' %}">
+                    <div><strong>{{ pets|length }}</strong><span>{% trans "Pet profiles" %}</span></div>
+                    <div><strong>{{ posts|length }}</strong><span>{% trans "Feed posts" %}</span></div>
                 </div>
             </div>
-            <div class="dashboard-actions" aria-label="Hızlı işlemler">
-                <button class="primary-button" type="button" data-open-target="#add-pet">＋ Pet ekle</button>
-                <button class="secondary-button" type="button" data-open-target="#create-post">✎ Gönderi paylaş</button>
+            <div class="dashboard-actions" aria-label="{% trans 'Quick actions' %}">
+                <button class="primary-button" type="button" data-open-target="#add-pet">＋ {% trans "Add a pet" %}</button>
+                <button class="secondary-button" type="button" data-open-target="#create-post">✎ {% trans "Share a post" %}</button>
             </div>
         </div>
 
         <section class="dashboard-section dashboard-pets-section">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">PATİLİ AİLEN</p>
-                    <h2>🐾 Evcil Hayvanlarım</h2>
+                    <p class="eyebrow">{% trans "YOUR PET FAMILY" %}</p>
+                    <h2>🐾 {% trans "My pets" %}</h2>
                 </div>
-                <span class="pet-count">{{ pets|length }} profil</span>
+                <span class="pet-count">{{ pets|length }} {% trans "profiles" %}</span>
             </div>
 
             {% if pets %}
@@ -52,9 +52,9 @@
                         <article class="pet-card" id="pet-{{ pet.pk }}">
                             <div class="pet-avatar">
                                 {% if pet.photo %}
-                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
+                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
                                 {% elif pet.photo_url %}
-                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
+                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
                                 {% elif pet.species == "cat" %}
                                     🐱
                                 {% elif pet.species == "dog" %}
@@ -70,23 +70,23 @@
                             <p class="pet-detail">{{ pet.get_species_display }}</p>
                             {% if pet.bio %}<p>{{ pet.bio }}</p>{% endif %}
                             <span class="visibility-pill {% if pet.is_public %}is-public{% else %}is-private{% endif %}">
-                                {% if pet.is_public %}🌍 Herkese açık{% else %}🔒 Gizli profil{% endif %}
+                                {% if pet.is_public %}🌍 {% trans "Public" %}{% else %}🔒 {% trans "Private profile" %}{% endif %}
                             </span>
                             {% if pet.city %}<p class="pet-detail">📍 {{ pet.city }}</p>{% endif %}
                             {% if pet.breed %}<p class="pet-detail">{{ pet.breed }}</p>{% endif %}
-                            {% if pet.birth_date %}<p class="pet-detail">Doğum tarihi: {{ pet.birth_date|date:"d.m.Y" }}</p>{% endif %}
+                            {% if pet.birth_date %}<p class="pet-detail">{% trans "Birth date" %}: {{ pet.birth_date|date:"d.m.Y" }}</p>{% endif %}
                             {% if pet.notes %}<p class="pet-notes">{{ pet.notes }}</p>{% endif %}
 
                             <div class="pet-card-actions">
                                 <a class="primary-button" href="{% url 'edit_pet' pet.pk %}">
-                                    ✏️ Peti düzenle
+                                    ✏️ {% trans "Edit pet" %}
                                 </a>
                                 <form method="post"
                                       action="{% url 'delete_pet' pet.pk %}"
-                                      onsubmit="return confirm('Bu pet profilini ve ilişkili bilgilerini silmek istediğine emin misin?');">
+                                      onsubmit="return confirm('{% trans 'Are you sure you want to delete this pet profile and its related information?' %}');">
                                     {% csrf_token %}
                                     <button class="danger-button" type="submit">
-                                        🗑️ Peti sil
+                                        🗑️ {% trans "Delete pet" %}
                                     </button>
                                 </form>
                             </div>
@@ -95,24 +95,24 @@
                 </div>
             {% else %}
                 <div class="dashboard-empty">
-                    <strong>Patili ailen burada büyüyecek 🐾</strong>
-                    İlk pet profilini oluşturmak için yukarıdaki “Pet ekle” düğmesini kullan.
+                    <strong>{% trans "Your pet family will grow here 🐾" %}</strong>
+                    {% trans 'Use the “Add a pet” button above to create your first pet profile.' %}
                 </div>
             {% endif %}
         </section>
 
-        <section class="dashboard-compose-section" aria-label="Hızlı işlemler">
+        <section class="dashboard-compose-section" aria-label="{% trans 'Quick actions' %}">
             <details class="dashboard-compose-card" id="add-pet" {% if form.errors %}open{% endif %}>
                 <summary>
                     <span class="compose-icon">🐾</span>
-                    <span class="compose-copy"><strong>Yeni evcil hayvan ekle</strong><small>Patili dostunun profilini oluştur ve görünürlüğünü ayarla.</small></span>
-                    <span class="compose-action">Formu aç <span aria-hidden="true">＋</span></span>
+                    <span class="compose-copy"><strong>{% trans "Add a new pet" %}</strong><small>{% trans "Create your pet's profile and choose who can see it." %}</small></span>
+                    <span class="compose-action">{% trans "Open form" %} <span aria-hidden="true">＋</span></span>
                 </summary>
                 <div class="dashboard-compose-content">
                     <form method="post" enctype="multipart/form-data">
                         {% csrf_token %}
                         {{ form.as_p }}
-                        <button class="primary-button" type="submit" name="add_pet">Evcil hayvanı kaydet</button>
+                        <button class="primary-button" type="submit" name="add_pet">{% trans "Save pet" %}</button>
                     </form>
                 </div>
             </details>
@@ -120,14 +120,14 @@
             <details class="dashboard-compose-card" id="create-post" {% if post_form.errors %}open{% endif %}>
                 <summary>
                     <span class="compose-icon">📸</span>
-                    <span class="compose-copy"><strong>Fotoğraf veya video paylaş</strong><small>PetOkra topluluğuyla yeni bir anını paylaş.</small></span>
-                    <span class="compose-action">Formu aç <span aria-hidden="true">＋</span></span>
+                    <span class="compose-copy"><strong>{% trans "Share a photo or video" %}</strong><small>{% trans "Share a new moment with the PetOkra community." %}</small></span>
+                    <span class="compose-action">{% trans "Open form" %} <span aria-hidden="true">＋</span></span>
                 </summary>
                 <div class="dashboard-compose-content">
                     <form method="post" enctype="multipart/form-data" class="post-form">
                         {% csrf_token %}
                         {{ post_form.as_p }}
-                        <button class="primary-button" type="submit" name="add_post">Paylaş</button>
+                        <button class="primary-button" type="submit" name="add_post">{% trans "Share" %}</button>
                     </form>
                 </div>
             </details>
@@ -136,8 +136,8 @@
         <section class="dashboard-section">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">TOPLULUKTAN SON PAYLAŞIMLAR</p>
-                    <h2>🌿 PetOkra Akışı</h2>
+                    <p class="eyebrow">{% trans "LATEST FROM THE COMMUNITY" %}</p>
+                    <h2>🌿 {% trans "PetOkra feed" %}</h2>
                 </div>
             </div>
             {% if posts %}
@@ -147,11 +147,11 @@
     {% if post.image %}
         <div class="post-media-frame">
             <a class="post-media-link" href="{% url 'post_detail' post.pk %}"
-               aria-label="Gönderi ayrıntılarını aç">
+               aria-label="{% trans 'Open post details' %}">
                 <img
                     class="post-photo"
                     src="{{ post.image.url }}"
-                    alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
+                    alt="{% trans 'Shared post photo' %}"
                     loading="lazy"
                 >
             </a>
@@ -160,7 +160,7 @@
         <div class="post-media-frame post-media-frame--video">
             <video class="post-video" controls playsinline preload="metadata">
                 <source src="{{ post.video.url }}">
-                Tarayıcınız video oynatmayı desteklemiyor.
+                {% trans "Your browser does not support video playback." %}
             </video>
         </div>
     {% else %}
@@ -193,14 +193,14 @@
         {% endif %}
     </div>
 
-    <a class="post-detail-link" href="{% url 'post_detail' post.pk %}">Gönderiyi ve yorumları gör →</a>
+    <a class="post-detail-link" href="{% url 'post_detail' post.pk %}">{% trans "View post and comments" %} →</a>
 
     <div class="post-actions">
         <form method="post" action="{% url 'toggle_like' post.pk %}">
             {% csrf_token %}
             <button class="post-icon-action" type="submit"
-                    aria-label="{% if post.pk in liked_post_ids %}Beğenmekten vazgeç{% else %}Beğen{% endif %}"
-                    title="{% if post.pk in liked_post_ids %}Beğenmekten vazgeç{% else %}Beğen{% endif %}">
+                    aria-label="{% if post.pk in liked_post_ids %}{% trans 'Unlike' %}{% else %}{% trans 'Like' %}{% endif %}"
+                    title="{% if post.pk in liked_post_ids %}{% trans 'Unlike' %}{% else %}{% trans 'Like' %}{% endif %}">
                 {% if post.pk in liked_post_ids %}❤️{% else %}🤍{% endif %}
                 <span>{{ post.likes.count }}</span>
             </button>
@@ -208,21 +208,21 @@
 
         {% if post.author_id == request.user.id %}
             <a class="post-icon-action" href="{% url 'edit_post' post.pk %}"
-               aria-label="Gönderiyi düzenle" title="Düzenle">✏️</a>
+               aria-label="{% trans 'Edit post' %}" title="{% trans 'Edit' %}">✏️</a>
             <form method="post" action="{% url 'delete_post' post.pk %}"
-                  onsubmit="return confirm('Bu gönderiyi silmek istediğine emin misin?');">
+                  onsubmit="return confirm('{% trans 'Are you sure you want to delete this post?' %}');">
                 {% csrf_token %}
                 <button class="post-icon-action post-delete-action" type="submit"
-                        aria-label="Gönderiyi sil" title="Sil">🗑️</button>
+                        aria-label="{% trans 'Delete post' %}" title="{% trans 'Delete' %}">🗑️</button>
             </form>
         {% endif %}
     </div>
 
     <details class="post-comments">
         <summary class="post-comments-summary">
-            <span>Yorumlar ({{ post.comments.count }})</span>
+            <span>{% trans "Comments" %} ({{ post.comments.count }})</span>
             <span class="post-comments-cta">
-                {% if post.comments.count %}Görüntüle{% else %}İlk yorumu yaz{% endif %}
+                {% if post.comments.count %}{% trans "View comments" %}{% else %}{% trans "Write the first comment" %}{% endif %}
             </span>
         </summary>
         <div class="post-comments-panel">
@@ -233,11 +233,11 @@
                             <p><strong>@{{ comment.author.username }}</strong> {{ comment.text }}</p>
                             {% if comment.author_id == request.user.id %}
                                 <div class="comment-actions">
-                                    <a href="{% url 'edit_comment' comment.pk %}">Düzenle</a>
+                                    <a href="{% url 'edit_comment' comment.pk %}">{% trans "Edit" %}</a>
                                     <form method="post" action="{% url 'delete_comment' comment.pk %}"
-                                          onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
+                                          onsubmit="return confirm('{% trans 'Are you sure you want to delete this comment?' %}');">
                                         {% csrf_token %}
-                                        <button type="submit">Sil</button>
+                                        <button type="submit">{% trans "Delete" %}</button>
                                     </form>
                                 </div>
                             {% endif %}
@@ -247,20 +247,20 @@
                 {% if post.comments.count > 2 %}
                     <button class="comments-more-button" type="button" data-comments-toggle
                             aria-controls="comments-{{ post.pk }}" aria-expanded="false"
-                            data-show-label="Tüm yorumları gör ({{ post.comments.count|add:"-2" }})"
-                            data-hide-label="Yorumları daralt">Tüm yorumları gör ({{ post.comments.count|add:"-2" }})</button>
+                            data-show-label="{% trans 'Show all comments' %} ({{ post.comments.count|add:"-2" }})"
+                            data-hide-label="{% trans 'Hide comments' %}">{% trans "Show all comments" %} ({{ post.comments.count|add:"-2" }})</button>
                 {% endif %}
             {% else %}
-                <p class="comments-first-hint">Henüz yorum yok. İlk yorumu sen yap.</p>
+                <p class="comments-first-hint">{% trans "No comments yet. Be the first to comment." %}</p>
             {% endif %}
 
             <details class="comment-composer">
-                <summary>Yorum yaz</summary>
+                <summary>{% trans "Write a comment" %}</summary>
                 <form method="post" action="{% url 'add_comment' post.pk %}">
                     {% csrf_token %}
                     <textarea name="text" rows="2" maxlength="1000"
-                              placeholder="Yorumunu yaz..." required></textarea>
-                    <button type="submit">Gönder</button>
+                              placeholder="{% trans 'Write your comment...' %}" required></textarea>
+                    <button type="submit">{% trans "Post" %}</button>
                 </form>
             </details>
         </div>
@@ -270,8 +270,8 @@
                 </div>
             {% else %}
                 <div class="dashboard-empty">
-                    <strong>Akışın henüz sessiz 🐾</strong>
-                    İlk fotoğraf veya videonu paylaşarak topluluğu başlat.
+                    <strong>{% trans "Your feed is quiet for now 🐾" %}</strong>
+                    {% trans "Share your first photo or video to get the community started." %}
                 </div>
             {% endif %}
         </section>

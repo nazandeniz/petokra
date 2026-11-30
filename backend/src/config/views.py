@@ -158,7 +158,7 @@ class PetForm(forms.ModelForm):
 class PostForm(forms.ModelForm):
 
     media_file = forms.FileField(
-        label="Fotoğraf veya video",
+        label=_("Photo or video"),
         required=False,
         widget=forms.ClearableFileInput(
             attrs={
@@ -185,7 +185,7 @@ class PostForm(forms.ModelForm):
                 attrs={
                     "rows": 3,
                     "placeholder": (
-                        "Patili dostun hakkında bir şeyler yaz..."
+                        _("Write a little about your pet...")
                     ),
                 }
             ),
@@ -208,12 +208,12 @@ class PostForm(forms.ModelForm):
         if not media:
             if not self.instance.pk:
                 raise ValidationError(
-                    "Lütfen bir fotoğraf veya video seç."
+                    _("Please choose a photo or video.")
                 )
 
             if not self.instance.image and not self.instance.video:
                 raise ValidationError(
-                    "Lütfen bir fotoğraf veya video seç."
+                    _("Please choose a photo or video.")
                 )
 
             return media
@@ -221,7 +221,7 @@ class PostForm(forms.ModelForm):
         # Maksimum dosya boyutu: 50 MB
         if media.size > 50 * 1024 * 1024:
             raise ValidationError(
-                "Dosya boyutu en fazla 50 MB olabilir."
+                _("File size must be 50 MB or smaller.")
             )
 
         extension = media.name.lower().rsplit(".", 1)[-1]
@@ -242,8 +242,7 @@ class PostForm(forms.ModelForm):
                 return media
 
         raise ValidationError(
-            "Desteklenmeyen veya geçersiz dosya. "
-            "JPG, PNG, GIF, WEBP, MP4 veya WEBM kullan."
+            _("Unsupported or invalid file. Please use JPG, PNG, GIF, WEBP, MP4 or WEBM.")
         )
 
     def save(self, commit=True):
@@ -282,7 +281,7 @@ class CommentForm(forms.ModelForm):
             "text": forms.Textarea(
                 attrs={
                     "rows": 2,
-                    "placeholder": "Bir yorum yaz...",
+                    "placeholder": _("Write a comment..."),
                 }
             ),
         }
@@ -293,14 +292,14 @@ class ProfileForm(forms.ModelForm):
         model = UserProfile
         fields = ("avatar", "bio")
         labels = {
-            "avatar": "Profil fotoğrafı",
-            "bio": "Hakkımda",
+            "avatar": _("Profile photo"),
+            "bio": _("About me"),
         }
         widgets = {
             "bio": forms.Textarea(attrs={
                 "rows": 4,
                 "maxlength": 300,
-                "placeholder": "Kendinden ve patili dostlarından bahset...",
+                "placeholder": _("Tell us about yourself and your pets..."),
             }),
         }
 
@@ -988,7 +987,7 @@ def user_followers(request, username):
         {
             "profile_user": profile_user,
             "people": people,
-            "page_title": "Takipçiler",
+            "page_title": _("Followers"),
         },
     )
 
@@ -1017,6 +1016,6 @@ def user_following(request, username):
         {
             "profile_user": profile_user,
             "people": people,
-            "page_title": "Takip edilenler",
+            "page_title": _("Following"),
         },
     )

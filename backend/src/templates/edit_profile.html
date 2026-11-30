@@ -1,11 +1,11 @@
 
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Profilimi düzenle | PetOkra</title>
+    <title>{% trans "Edit profile" %} | PetOkra</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
@@ -14,12 +14,12 @@
 
 <main class="edit-page">
     <section class="login-card">
-        <h1>Profilimi düzenle</h1>
+        <h1>{% trans "Edit profile" %}</h1>
 
         {% if profile.avatar %}
             <img
                 src="{{ profile.avatar.url }}"
-                alt="Profil fotoğrafım"
+                alt="{% trans 'My profile photo' %}"
                 class="edit-avatar-preview"
             >
         {% endif %}
@@ -30,7 +30,7 @@
             {{ form.as_p }}
 
             <button type="submit" class="primary-button">
-                Değişiklikleri kaydet
+                {% trans "Save changes" %}
             </button>
         </form>
     </section>

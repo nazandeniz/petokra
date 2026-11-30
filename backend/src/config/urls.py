@@ -131,6 +131,11 @@ urlpatterns = [
 
     # Gönderi işlemleri
     path(
+        "gonderi/<int:pk>/",
+        views.post_detail,
+        name="post_detail",
+    ),
+    path(
         "gonderi/<int:pk>/begeni/",
         views.toggle_like,
         name="toggle_like",

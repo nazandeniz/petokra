@@ -8,6 +8,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 from django.db.models import Q
@@ -432,7 +433,8 @@ def dashboard(request):
             Q(author=request.user) |
             Q(author_id__in=following_ids)
         )
-        .select_related("author", "pet")
+        .select_related("author", "author__profile", "pet")
+        .prefetch_related("likes", "comments__author")
         .order_by("-created_at")
     )
 
@@ -524,7 +526,11 @@ def toggle_like(request, pk):
 
     next_url = request.POST.get("next", "")
 
-    if next_url.startswith("/") and not next_url.startswith("//"):
+    if url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         return redirect(next_url)
 
     return redirect(f"/panelim/#post-{post.pk}")
@@ -546,7 +552,11 @@ def add_comment(request, pk):
 
     next_url = request.POST.get("next", "")
 
-    if next_url.startswith("/") and not next_url.startswith("//"):
+    if url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         return redirect(next_url)
 
     return redirect(f"/panelim/#post-{post.pk}")

@@ -19,7 +19,7 @@
             {% if pet.photo %}
                 <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="pet-edit-preview" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
             {% elif pet.photo_url %}
-                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="pet-edit-preview" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
+                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="pet-edit-preview" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
             {% endif %}
 
             <form method="post" enctype="multipart/form-data">

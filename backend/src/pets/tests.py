@@ -8,7 +8,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from config.views import PetForm, PostForm
-from .models import Comment, Pet, Post
+from .models import Comment, Notification, Pet, Post
 
 
 User = get_user_model()
@@ -502,3 +502,162 @@ class TurkishHomepageTranslationTests(TestCase):
         self.assertContains(response, "Yeni dostlar edin")
         self.assertNotContains(response, "A little more together, every day.")
         self.assertNotContains(response, "Share little moments")
+
+
+class InAppNotificationTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="postowner",
+            password="Safe-test-password-123",
+        )
+        self.actor = User.objects.create_user(
+            username="petfriend",
+            password="Safe-test-password-123",
+        )
+        self.post = Post.objects.create(
+            author=self.owner,
+            caption="Misket in the garden",
+        )
+
+    def test_like_creates_notification_for_post_owner_only(self):
+        self.client.force_login(self.actor)
+
+        response = self.client.post(reverse("toggle_like", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 302)
+        notification = Notification.objects.get(recipient=self.owner)
+        self.assertEqual(notification.actor, self.actor)
+        self.assertEqual(notification.notification_type, Notification.TYPE_LIKE)
+        self.assertEqual(notification.post, self.post)
+
+    def test_comment_creates_notification_and_keeps_comment_reference(self):
+        self.client.force_login(self.actor)
+
+        response = self.client.post(
+            reverse("add_comment", args=[self.post.pk]),
+            {"text": "What a lovely pet!"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        notification = Notification.objects.get(recipient=self.owner)
+        self.assertEqual(notification.notification_type, Notification.TYPE_COMMENT)
+        self.assertEqual(notification.comment.text, "What a lovely pet!")
+
+    def test_follow_creates_notification_for_followed_user(self):
+        self.client.force_login(self.actor)
+
+        response = self.client.post(
+            reverse("toggle_follow", args=[self.owner.username])
+        )
+
+        self.assertEqual(response.status_code, 302)
+        notification = Notification.objects.get(recipient=self.owner)
+        self.assertEqual(notification.actor, self.actor)
+        self.assertEqual(notification.notification_type, Notification.TYPE_FOLLOW)
+        self.assertIsNone(notification.post)
+
+    def test_own_like_does_not_create_self_notification(self):
+        self.client.force_login(self.owner)
+
+        self.client.post(reverse("toggle_like", args=[self.post.pk]))
+
+        self.assertFalse(Notification.objects.exists())
+
+    def test_notifications_are_private_and_unread_count_is_in_header(self):
+        Notification.objects.create(
+            recipient=self.owner,
+            actor=self.actor,
+            notification_type=Notification.TYPE_LIKE,
+            post=self.post,
+        )
+
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("notifications"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "@petfriend")
+        self.assertContains(response, "notification-nav-badge")
+
+        self.client.force_login(self.actor)
+        response = self.client.get(reverse("notifications"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "@petfriend")
+
+    def test_unread_count_endpoint_returns_only_current_users_count(self):
+        Notification.objects.create(
+            recipient=self.owner,
+            actor=self.actor,
+            notification_type=Notification.TYPE_FOLLOW,
+        )
+        Notification.objects.create(
+            recipient=self.actor,
+            actor=self.owner,
+            notification_type=Notification.TYPE_FOLLOW,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("notification_unread_count"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"unread_count": 1})
+
+    def test_opening_notification_marks_it_read_and_redirects_to_post(self):
+        notification = Notification.objects.create(
+            recipient=self.owner,
+            actor=self.actor,
+            notification_type=Notification.TYPE_COMMENT,
+            post=self.post,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("open_notification", args=[notification.pk])
+        )
+
+        self.assertRedirects(
+            response,
+            f"/panelim/#post-{self.post.pk}",
+            fetch_redirect_response=False,
+        )
+        notification.refresh_from_db()
+        self.assertIsNotNone(notification.read_at)
+
+    def test_notification_inbox_uses_turkish_translations(self):
+        Notification.objects.create(
+            recipient=self.owner,
+            actor=self.actor,
+            notification_type=Notification.TYPE_FOLLOW,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("notifications"),
+            HTTP_ACCEPT_LANGUAGE="tr",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Bildirimler")
+        self.assertContains(response, "seni takip etmeye başladı")
+
+    def test_mark_all_as_read_only_updates_current_users_notifications(self):
+        own_notification = Notification.objects.create(
+            recipient=self.owner,
+            actor=self.actor,
+            notification_type=Notification.TYPE_LIKE,
+            post=self.post,
+        )
+        other_notification = Notification.objects.create(
+            recipient=self.actor,
+            actor=self.owner,
+            notification_type=Notification.TYPE_LIKE,
+            post=self.post,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.post(reverse("mark_all_notifications_read"))
+
+        self.assertRedirects(response, reverse("notifications"), fetch_redirect_response=False)
+        own_notification.refresh_from_db()
+        other_notification.refresh_from_db()
+        self.assertIsNotNone(own_notification.read_at)
+        self.assertIsNone(other_notification.read_at)

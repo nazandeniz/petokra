@@ -211,3 +211,65 @@ class Follow(models.Model):
 
     def __str__(self):
         return f"{self.follower} follows {self.following}"
+
+
+class Notification(models.Model):
+    TYPE_FOLLOW = "follow"
+    TYPE_LIKE = "like"
+    TYPE_COMMENT = "comment"
+
+    TYPE_CHOICES = [
+        (TYPE_FOLLOW, _("started following you")),
+        (TYPE_LIKE, _("liked your post")),
+        (TYPE_COMMENT, _("commented on your post")),
+    ]
+
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="petokra_notifications",
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="petokra_notifications_sent",
+    )
+    notification_type = models.CharField(
+        _("Notification type"),
+        max_length=16,
+        choices=TYPE_CHOICES,
+    )
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="notifications",
+    )
+    comment = models.ForeignKey(
+        Comment,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="notifications",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["recipient", "read_at", "-created_at"],
+                name="pets_notif_rec_read_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(recipient=F("actor")),
+                name="prevent_self_notification",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.actor} -> {self.recipient}: {self.notification_type}"

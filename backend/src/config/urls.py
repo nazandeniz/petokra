@@ -52,6 +52,20 @@ urlpatterns = [
         name="edit_profile",
     ),
 
+    # Bildirimler
+    path("bildirimler/sayac/", views.unread_notification_count, name="notification_unread_count"),
+    path("bildirimler/", views.notifications_view, name="notifications"),
+    path(
+        "bildirimler/okundu/",
+        views.mark_all_notifications_read,
+        name="mark_all_notifications_read",
+    ),
+    path(
+        "bildirimler/<int:pk>/ac/",
+        views.open_notification,
+        name="open_notification",
+    ),
+
     # Takip sistemi
     path(
         "kullanici/<str:username>/takip-et/",

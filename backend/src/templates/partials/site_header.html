@@ -22,6 +22,19 @@
                 <a href="{% url 'reels' %}"{% if request.resolver_match.url_name == 'reels' %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">▻</span> {% trans "Reels" %}
                 </a>
+                <a class="notification-nav-link"
+                   href="{% url 'notifications' %}"
+                   data-count-url="{% url 'notification_unread_count' %}"
+                   data-unread-label="{% trans 'unread' %}"
+                   {% if request.resolver_match.url_name == 'notifications' %}aria-current="page"{% endif %}>
+                    <span aria-hidden="true">🔔</span> {% trans "Notifications" %}
+                    <span id="notification-count-badge"
+                          class="notification-nav-badge"
+                          aria-label="{{ unread_notification_count }} {% trans 'unread' %}"
+                          {% if not unread_notification_count %}hidden{% endif %}>
+                        {% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}
+                    </span>
+                </a>
                 <a href="{% url 'user_profile' request.user.username %}"{% if request.resolver_match.url_name == 'user_profile' and request.resolver_match.kwargs.username == request.user.username %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">◉</span> {% trans "Profile" %}
                 </a>
@@ -46,4 +59,35 @@
             {% endif %}
         </div>
     </div>
+
 </header>
+<script>
+(() => {
+    const link = document.querySelector('.notification-nav-link[data-count-url]');
+    const badge = document.getElementById('notification-count-badge');
+    if (!link || !badge) return;
+
+    const refreshUnreadCount = async () => {
+        try {
+            const response = await fetch(link.dataset.countUrl, {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+            const count = Number(data.unread_count) || 0;
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.hidden = count === 0;
+            badge.setAttribute(
+                'aria-label',
+                count + ' ' + link.dataset.unreadLabel
+            );
+        } catch (error) {
+            // Keep the server-rendered count if the background refresh fails.
+        }
+    };
+
+    window.setInterval(refreshUnreadCount, 30000);
+})();
+</script>
+

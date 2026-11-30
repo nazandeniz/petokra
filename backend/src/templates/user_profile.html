@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@{{ profile_user.username }} | PetOkra</title>
+    <title>{% blocktrans with username=profile_user.username %}@{{ username }} | PetOkra profile{% endblocktrans %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
@@ -30,30 +30,30 @@
             <div class="profile-stats">
                 <div>
                     <strong>{{ posts.count }}</strong>
-                    <span>Gönderi</span>
+                    <span>{% trans "Posts" %}</span>
                 </div>
 
                 <a href="{% url 'user_followers' profile_user.username %}">
                     <strong>{{ follower_count }}</strong>
-                    <span>Takipçi</span>
+                    <span>{% trans "Followers" %}</span>
                 </a>
 
                 <a href="{% url 'user_following' profile_user.username %}">
                     <strong>{{ following_count }}</strong>
-                    <span>Takip</span>
+                    <span>{% trans "Following" %}</span>
                 </a>
             </div>
 
             {% if profile.bio %}
                 <p class="profile-bio">{{ profile.bio }}</p>
             {% else %}
-                <p class="muted">Henüz bir biyografi eklenmemiş.</p>
+                <p class="muted">{% trans "No bio has been added yet." %}</p>
             {% endif %}
 
             {% if request.user == profile_user %}
                 <a class="primary-button"
                    href="{% url 'edit_profile' %}">
-                    Profili düzenle
+                    {% trans "Edit profile" %}
                 </a>
             {% elif request.user.is_authenticated %}
                 <form method="post"
@@ -61,15 +61,15 @@
                     {% csrf_token %}
                     <button class="primary-button" type="submit">
                         {% if is_following %}
-                            Takibi bırak
+                            {% trans "Unfollow" %}
                         {% else %}
-                            Takip et
+                            {% trans "Follow" %}
                         {% endif %}
                     </button>
                 </form>
             {% else %}
                 <a class="primary-button" href="{% url 'login' %}">
-                    Takip etmek için giriş yap
+                    {% trans "Log in to follow" %}
                 </a>
             {% endif %}
 
@@ -77,7 +77,7 @@
     </section>
 
     <section class="profile-pets">
-        <h2>Patili dostları</h2>
+        <h2>{% trans "Their pets" %}</h2>
 
         <div class="profile-pet-list">
             {% for pet in pets %}
@@ -88,20 +88,20 @@
                     {% if pet.bio %}<p class="muted">{{ pet.bio }}</p>{% endif %}
                 </div>
             {% empty %}
-                <p class="muted">Henüz evcil hayvan eklenmemiş.</p>
+                <p class="muted">{% trans "No pets have been added yet." %}</p>
             {% endfor %}
         </div>
     </section>
 
     <section class="profile-posts">
-        <h2>Gönderiler</h2>
+        <h2>{% trans "Posts" %}</h2>
 
         <div class="profile-post-grid">
             {% for post in posts %}
                 <article class="profile-post">
                     {% if post.image %}
-                        <a href="{% url 'post_detail' post.pk %}" aria-label="Gönderi ayrıntılarını aç">
-                            <img src="{{ post.image.url }}" alt="Gönderi">
+                        <a href="{% url 'post_detail' post.pk %}" aria-label="{% trans 'Open post details' %}">
+                            <img src="{{ post.image.url }}" alt="{% trans 'Post' %}">
                         </a>
                     {% elif post.video %}
                         <a href="{% url 'post_detail' post.pk %}" aria-label="Gönderi ayrıntılarını aç">
@@ -117,17 +117,17 @@
                     {% if post.caption %}
                         <p>{{ post.caption|truncatechars:100 }}</p>
                     {% endif %}
-                    <a class="profile-post-open" href="{% url 'post_detail' post.pk %}">Gönderiyi aç →</a>
+                    <a class="profile-post-open" href="{% url 'post_detail' post.pk %}">{% trans "Open post" %} →</a>
                 </article>
             {% empty %}
-                <p class="muted">Henüz gönderi paylaşılmamış.</p>
+                <p class="muted">{% trans "No posts have been shared yet." %}</p>
             {% endfor %}
         </div>
     </section>
 
 </main>
 
-<footer>PetOkra · Made with love for every paw.</footer>
+<footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
 {% include "partials/media_lightbox.html" %}
 </body>
 </html>

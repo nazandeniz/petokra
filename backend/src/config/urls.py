@@ -66,6 +66,18 @@ urlpatterns = [
         name="open_notification",
     ),
 
+    # Şikâyet sistemi
+    path(
+        "sikayet/kullanici/<str:username>/",
+        views.report_user,
+        name="report_user",
+    ),
+    path(
+        "sikayet/gonderi/<int:pk>/",
+        views.report_post,
+        name="report_post",
+    ),
+
     # Takip sistemi
     path(
         "kullanici/<str:username>/takip-et/",

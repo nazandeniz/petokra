@@ -784,3 +784,13 @@ msgstr "Profil fotoğrafı"
 
 msgid "Text"
 msgstr "Metin"
+
+
+msgid "Edit pet profile"
+msgstr "Hayvan profilini düzenle"
+
+msgid "Please upload a valid image."
+msgstr "Lütfen geçerli bir görsel yükleyin."
+
+msgid "You can only tag one of your own pets."
+msgstr "Yalnızca sana ait evcil hayvanlardan birini etiketleyebilirsin."

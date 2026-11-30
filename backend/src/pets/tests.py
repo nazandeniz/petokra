@@ -479,3 +479,5 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertContains(response, 'data-lightbox="true"')
         self.assertContains(response, 'aria-label="Misket fotoğrafını büyüt"')
         self.assertContains(response, 'id="petPhotoLightbox"')
+        self.assertContains(response, 'class="post-media-frame"')
+        self.assertContains(response, 'class="post-photo"')

@@ -13,21 +13,34 @@
     const preview = dialog.querySelector(".media-lightbox-image");
     const caption = dialog.querySelector(".media-lightbox-caption");
     const closeButton = dialog.querySelector("[data-lightbox-close]");
+    let previousScroll = { left: 0, top: 0 };
+
+    function restorePageScroll() {
+        window.scrollTo({
+            left: previousScroll.left,
+            top: previousScroll.top,
+            behavior: "instant"
+        });
+    }
 
     function openImage(source) {
+        previousScroll = { left: window.scrollX, top: window.scrollY };
         preview.src = source.currentSrc || source.src;
         preview.alt = source.alt || "";
         caption.textContent = source.dataset.lightboxCaption || source.alt || "";
         if (!dialog.open) dialog.showModal();
         document.body.classList.add("has-open-lightbox");
+        closeButton.focus({ preventScroll: true });
+        requestAnimationFrame(restorePageScroll);
     }
 
     document.addEventListener("click", (event) => {
-        const image = event.target.closest("img[data-lightbox='true']");
-        if (image) {
-            event.preventDefault();
-            openImage(image);
-        }
+        const target = event.target instanceof Element ? event.target : null;
+        const image = target?.closest("img[data-lightbox='true']");
+        if (!image) return;
+        event.preventDefault();
+        event.stopPropagation();
+        openImage(image);
     });
 
     document.addEventListener("keydown", (event) => {
@@ -46,6 +59,7 @@
         document.body.classList.remove("has-open-lightbox");
         preview.removeAttribute("src");
         caption.textContent = "";
+        requestAnimationFrame(restorePageScroll);
     });
 })();
 </script>

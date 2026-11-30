@@ -66,7 +66,9 @@
                     {% for pet in pets %}
                         <article class="pet-card" id="pet-{{ pet.pk }}">
                             <div class="pet-avatar">
-                                {% if pet.photo_url %}
+                                {% if pet.photo %}
+                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy">
+                                {% elif pet.photo_url %}
                                     <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy">
                                 {% elif pet.species == "cat" %}
                                     🐱
@@ -122,7 +124,7 @@
                     <span class="compose-action">Formu aç <span aria-hidden="true">＋</span></span>
                 </summary>
                 <div class="dashboard-compose-content">
-                    <form method="post">
+                    <form method="post" enctype="multipart/form-data">
                         {% csrf_token %}
                         {{ form.as_p }}
                         <button class="primary-button" type="submit" name="add_pet">Evcil hayvanı kaydet</button>
@@ -211,6 +213,9 @@
 
             </div>
 
+            {% if post.pet %}
+                <p class="post-pet-tag">🐾 {{ post.pet.name }}</p>
+            {% endif %}
             {% if post.caption %}
                 <p class="post-caption">{{ post.caption }}</p>
             {% endif %}

@@ -481,4 +481,8 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertContains(response, 'id="petPhotoLightbox"')
         self.assertContains(response, 'class="post-media-frame"')
         self.assertContains(response, 'class="post-photo"')
+        self.assertContains(response, 'class="post-pet-slot"')
+        self.assertContains(response, 'class="post-caption-slot"')
+        self.assertContains(response, 'class="post-comments-summary"')
+        self.assertContains(response, '<details class="post-comments">')
         self.assertContains(response, '<details class="comment-composer">')

@@ -69,6 +69,8 @@
                     <span class="post-detail-comment-count">💬 {{ comments|length }} {% trans "comments" %}</span>
                     {% if request.user.is_authenticated and request.user.pk == post.author_id %}
                         <a class="post-detail-edit" href="{% url 'edit_post' post.pk %}">{% trans "Edit post" %}</a>
+                    {% elif request.user.is_authenticated %}
+                        <a class="report-content-link" href="{% url 'report_post' post.pk %}">⚑ {% trans "Report post" %}</a>
                     {% endif %}
                 </div>
 

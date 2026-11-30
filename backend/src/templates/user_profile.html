@@ -11,19 +11,21 @@
 <body>
 
 <header class="navbar">
-    <a class="brand" href="/">PetOkra</a>
+    <a class="brand" href="/">🐾 PetOkra</a>
 
-    <nav>
+    <nav class="nav-links">
+        <a href="{% url 'discover' %}">Keşfet</a>
         {% if request.user.is_authenticated %}
-            <a class="login-link" href="{% url 'dashboard' %}">Panelim</a>
+            <a href="{% url 'dashboard' %}">Panelim</a>
+            <a href="{% url 'reels' %}">Reels</a>
         {% else %}
-            <a class="login-link" href="{% url 'login' %}">Giriş yap</a>
+            <a href="{% url 'login' %}">Giriş yap</a>
+            <a href="{% url 'register' %}">Kayıt ol</a>
         {% endif %}
     </nav>
 </header>
 
 <main class="profile-container">
-
     <section class="profile-header">
 
         <div class="profile-avatar">
@@ -94,7 +96,9 @@
             {% for pet in pets %}
                 <div class="profile-pet">
                     <strong>{{ pet.name }}</strong>
-                    <span>{{ pet.get_species_display }}</span>
+                    <span>{{ pet.get_species_display }}{% if pet.city %} · {{ pet.city }}{% endif %}</span>
+                    {% if pet.photo_url %}<img src="{{ pet.photo_url }}" alt="{{ pet.name }}" style="width:100%; max-width:150px; aspect-ratio:1; object-fit:cover; border-radius:12px; margin-top:10px;">{% endif %}
+                    {% if pet.bio %}<p class="muted">{{ pet.bio }}</p>{% endif %}
                 </div>
             {% empty %}
                 <p class="muted">Henüz evcil hayvan eklenmemiş.</p>
@@ -132,5 +136,6 @@
 
 </main>
 
+<footer>PetOkra · Made with love for every paw.</footer>
 </body>
 </html>

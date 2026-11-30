@@ -1,0 +1,45 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page_title }} | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="brand" href="/">PetOkra</a>
+    <a class="login-link"
+       href="{% url 'user_profile' profile_user.username %}">
+        Profile dön
+    </a>
+</header>
+
+<main class="pets-section">
+    <section class="login-card">
+        <h1>{{ page_title }}</h1>
+        <p class="muted">@{{ profile_user.username }}</p>
+
+        <div class="connection-list">
+            {% for person in people %}
+                <div class="connection-item">
+                    <div class="connection-avatar">
+                        {{ person.username|first|upper }}
+                    </div>
+
+                    <a href="{% url 'user_profile' person.username %}">
+                        @{{ person.username }}
+                    </a>
+                </div>
+            {% empty %}
+                <p class="muted">Henüz burada kimse yok.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

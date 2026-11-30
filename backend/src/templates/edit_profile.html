@@ -1,0 +1,46 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profilimi düzenle | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="brand" href="/">PetOkra</a>
+    <a class="login-link"
+       href="{% url 'user_profile' request.user.username %}">
+        Profilime dön
+    </a>
+</header>
+
+<main class="pets-section">
+    <section class="login-card">
+        <h1>Profilimi düzenle</h1>
+
+        {% if profile.avatar %}
+            <img
+                src="{{ profile.avatar.url }}"
+                alt="Profil fotoğrafım"
+                class="edit-avatar-preview"
+            >
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="primary-button">
+                Değişiklikleri kaydet
+            </button>
+        </form>
+    </section>
+</main>
+
+</body>
+</html>

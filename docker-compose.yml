@@ -10,6 +10,7 @@ services:
 
     volumes:
       - ./backend:/app
+      - petokra_media:/app/src/media
 
     ports:
       - "8000:8000"
@@ -44,4 +45,5 @@ services:
       - "6379:6379"
 
 volumes:
-  postgres_data:
+    postgres_data:
+    petokra_media:

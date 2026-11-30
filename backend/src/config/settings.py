@@ -32,8 +32,19 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "192.168.1.7",
+    ".trycloudflare.com",
+    "alfred-operators-souls-probability.trycloudflare.com",
+]
 
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://alfred-operators-souls-probability.trycloudflare.com",
+]
 
 # Application definition
 
@@ -46,8 +57,8 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     "rest_framework",
-    "accounts",
-       "pets",
+    "accounts.apps.AccountsConfig",
+    "pets",
 ]
 
 MIDDLEWARE = [
@@ -150,8 +161,19 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = "accounts.User"
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
 }
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/panelim/"
+LOGOUT_REDIRECT_URL = "/"
+
+# Geliştirme ortamında e-postaları terminalde gösterir.
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "noreply@petokra.local"

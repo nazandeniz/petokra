@@ -595,3 +595,58 @@ footer { padding: 28px max(24px, calc((100vw - var(--content)) / 2)); color: var
   .home-features { width:min(100% - 32px, 1180px); padding:42px 0 20px; }
   .home-feature-grid { grid-template-columns:1fr; }
 }
+
+
+/* Pet-linked sharing and consistent media cards */
+.post-feed {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+}
+.post-photo, .post-video {
+  width: 100%;
+  height: 410px;
+  max-height: 410px;
+  aspect-ratio: 4 / 5;
+  border-radius: 13px;
+}
+.post-photo { object-fit: cover; }
+.post-video {
+  object-fit: contain;
+  background: #111;
+}
+.post-pet-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 750;
+}
+.pet-edit-preview {
+  display: block;
+  width: 156px;
+  height: 156px;
+  margin: 0 0 20px;
+  border-radius: 18px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+.profile-pet-photo {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 1;
+  margin-top: 10px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .post-feed { grid-template-columns: 1fr; }
+  .post-photo, .post-video {
+    height: min(112vw, 460px);
+    max-height: 460px;
+  }
+}

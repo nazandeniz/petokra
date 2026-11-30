@@ -398,3 +398,15 @@ class PetPhotosAndPostAssociationTests(TestCase):
         self.assertEqual(response.status_code, 201, response.data)
         post = Post.objects.get(author=self.owner)
         self.assertEqual(post.pet, self.own_pet)
+ 
+    def test_deleting_a_pet_keeps_its_posts_and_clears_the_association(self):
+        post = Post.objects.create(
+            author=self.owner,
+            pet=self.own_pet,
+            caption="A memory with Tarçın",
+        )
+
+        self.own_pet.delete()
+        post.refresh_from_db()
+
+        self.assertIsNone(post.pet)

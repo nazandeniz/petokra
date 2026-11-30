@@ -44,12 +44,38 @@
             <a class="primary-button" href="{% url 'dashboard' %}">
                 {% trans "View my pets" %}
             </a>
+            <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% else %}
             <a class="primary-button" href="{% url 'register' %}">
                 {% trans "Create your pet family" %}
             </a>
             <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% endif %}
+        </div>
+    </section>
+
+    <section class="home-features">
+        <div class="home-features-heading">
+            <p class="eyebrow">{% trans "A SOCIAL HOME FOR PETS" %}</p>
+            <h2>{% trans "A little more together, every day." %}</h2>
+            <p class="muted">{% trans "Give your pet a profile, share your favorite moments and meet nearby members of the PetOkra community." %}</p>
+        </div>
+        <div class="home-feature-grid">
+            <article class="home-feature-card">
+                <span class="home-feature-icon">🐾</span>
+                <h3>{% trans "Create their profile" %}</h3>
+                <p>{% trans "Keep a personal profile for every pet and decide what the community can see." %}</p>
+            </article>
+            <article class="home-feature-card">
+                <span class="home-feature-icon">📸</span>
+                <h3>{% trans "Share little moments" %}</h3>
+                <p>{% trans "Post photos and videos, leave comments and keep up with the people you follow." %}</p>
+            </article>
+            <article class="home-feature-card">
+                <span class="home-feature-icon">🌍</span>
+                <h3>{% trans "Find new friends" %}</h3>
+                <p>{% trans "Discover public pet profiles and connect with other pet parents." %}</p>
+            </article>
         </div>
     </section>
 

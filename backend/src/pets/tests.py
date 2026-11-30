@@ -486,3 +486,19 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertContains(response, 'class="post-comments-summary"')
         self.assertContains(response, '<details class="post-comments">')
         self.assertContains(response, '<details class="comment-composer">')
+
+
+class TurkishHomepageTranslationTests(TestCase):
+    def test_turkish_language_translates_homepage_and_navigation(self):
+        response = self.client.get("/", HTTP_ACCEPT_LANGUAGE="tr")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "tr")
+        self.assertContains(response, "Ana sayfa")
+        self.assertContains(response, "Keşfet")
+        self.assertContains(response, "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA")
+        self.assertContains(response, "Her gün biraz daha birlikte.")
+        self.assertContains(response, "Küçük anları paylaş")
+        self.assertContains(response, "Yeni dostlar edin")
+        self.assertNotContains(response, "A little more together, every day.")
+        self.assertNotContains(response, "Share little moments")

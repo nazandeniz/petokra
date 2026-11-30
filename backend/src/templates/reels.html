@@ -448,54 +448,35 @@
         <!-- YORUM PANELİ -->
         <section class="reel-comments">
 
-            <div class="reel-comments-list">
+            <div class="reel-comments-list" id="reel-comments-{{ post.pk }}" data-comments-list">
 
                 {% for comment in post.comments.all %}
-
-                    <div class="reel-comment-item">
-
+                    <div class="reel-comment-item"{% if forloop.counter > 3 %} hidden{% endif %}>
                         <p>
                             <strong>@{{ comment.author.username }}</strong>
                             {{ comment.text }}
                         </p>
-
                         {% if comment.author_id == request.user.id %}
-
                             <div class="reel-comment-actions">
-
-                                <a href="{% url 'edit_comment' comment.pk %}?next=reels">
-                                    ✏️ Düzenle
-                                </a>
-
-                                <form
-                                    method="post"
-                                    action="{% url 'delete_comment' comment.pk %}"
-                                    onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');"
-                                >
-
+                                <a href="{% url 'edit_comment' comment.pk %}?next=reels">✏️ Düzenle</a>
+                                <form method="post" action="{% url 'delete_comment' comment.pk %}"
+                                      onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
                                     {% csrf_token %}
-
-                                    <input type="hidden"
-                                           name="next"
-                                           value="reels">
-
-                                    <button type="submit">
-                                        🗑️ Sil
-                                    </button>
-
+                                    <input type="hidden" name="next" value="reels">
+                                    <button type="submit">🗑️ Sil</button>
                                 </form>
-
                             </div>
-
                         {% endif %}
-
                     </div>
-
                 {% empty %}
-
                     <p>Henüz yorum yapılmamış.</p>
-
                 {% endfor %}
+                {% if post.comments.count > 3 %}
+                    <button class="comments-more-button" type="button" data-comments-toggle
+                            aria-controls="reel-comments-{{ post.pk }}" aria-expanded="false"
+                            data-show-label="Daha fazlasını gör ({{ post.comments.count|add:"-3" }})"
+                            data-hide-label="Yorumları gizle">Daha fazlasını gör ({{ post.comments.count|add:"-3" }})</button>
+                {% endif %}
 
             </div>
 
@@ -656,6 +637,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
+    });
+
+
+    // YORUMLARIN KALANINI AÇ / KAPAT
+
+    document.querySelectorAll("[data-comments-toggle]").forEach(button => {
+        button.addEventListener("click", () => {
+            const list = document.getElementById(button.getAttribute("aria-controls"));
+            if (!list) return;
+            const expanded = button.getAttribute("aria-expanded") === "true";
+            list.querySelectorAll(".reel-comment-item[hidden]").forEach(item => {
+                item.hidden = expanded;
+            });
+            button.setAttribute("aria-expanded", String(!expanded));
+            button.textContent = expanded ? button.dataset.showLabel : button.dataset.hideLabel;
+        });
     });
 
 

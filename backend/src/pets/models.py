@@ -378,7 +378,7 @@ class Report(models.Model):
                 fields=["reporter", "target_user"],
                 condition=Q(
                     target_user__isnull=False,
-                    status__in=[STATUS_PENDING, STATUS_REVIEWING],
+                    status__in=["pending", "reviewing"],
                 ),
                 name="unique_active_user_report",
             ),

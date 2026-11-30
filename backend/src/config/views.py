@@ -11,8 +11,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
+from django.db import transaction
 from django.db.models import Q
-from pets.models import Pet, Post, Like, Comment, Follow
+from django.utils import timezone
+from pets.models import Pet, Post, Like, Comment, Follow, Notification
 from accounts.models import UserProfile
 
 
@@ -522,7 +524,15 @@ def toggle_like(request, pk):
     if like:
         like.delete()
     else:
-        Like.objects.create(post=post, user=request.user)
+        with transaction.atomic():
+            Like.objects.create(post=post, user=request.user)
+            if post.author_id != request.user.pk:
+                Notification.objects.create(
+                    recipient=post.author,
+                    actor=request.user,
+                    notification_type=Notification.TYPE_LIKE,
+                    post=post,
+                )
 
     next_url = request.POST.get("next", "")
 
@@ -548,7 +558,16 @@ def add_comment(request, pk):
         comment = comment_form.save(commit=False)
         comment.post = post
         comment.author = request.user
-        comment.save()
+        with transaction.atomic():
+            comment.save()
+            if post.author_id != request.user.pk:
+                Notification.objects.create(
+                    recipient=post.author,
+                    actor=request.user,
+                    notification_type=Notification.TYPE_COMMENT,
+                    post=post,
+                    comment=comment,
+                )
 
     next_url = request.POST.get("next", "")
 
@@ -820,15 +839,81 @@ def toggle_follow(request, username):
     if follow.exists():
         follow.delete()
     else:
-        Follow.objects.get_or_create(
-            follower=request.user,
-            following=target_user,
-        )
+        with transaction.atomic():
+            _, created = Follow.objects.get_or_create(
+                follower=request.user,
+                following=target_user,
+            )
+            if created:
+                Notification.objects.create(
+                    recipient=target_user,
+                    actor=request.user,
+                    notification_type=Notification.TYPE_FOLLOW,
+                )
 
     return redirect(
         "user_profile",
         username=target_user.username,
     )
+
+
+# --------------------------------------------------
+# BİLDİRİMLER
+# --------------------------------------------------
+
+@login_required
+def notifications_view(request):
+    notifications = (
+        Notification.objects
+        .filter(recipient=request.user)
+        .select_related("actor", "actor__profile", "post", "comment")
+        .order_by("-created_at")[:100]
+    )
+
+    return render(
+        request,
+        "notifications.html",
+        {"notifications": notifications},
+    )
+
+
+@login_required
+def open_notification(request, pk):
+    notification = get_object_or_404(
+        Notification.objects.select_related("actor", "post"),
+        pk=pk,
+        recipient=request.user,
+    )
+
+    if notification.read_at is None:
+        Notification.objects.filter(
+            pk=notification.pk,
+            recipient=request.user,
+            read_at__isnull=True,
+        ).update(read_at=timezone.now())
+
+    if notification.notification_type == Notification.TYPE_FOLLOW:
+        return redirect(
+            "user_profile",
+            username=notification.actor.username,
+        )
+
+    if notification.post_id:
+        if notification.post.video:
+            return redirect(f"/reels/#reel-{notification.post_id}")
+        return redirect(f"/panelim/#post-{notification.post_id}")
+
+    return redirect("notifications")
+
+
+@login_required
+@require_POST
+def mark_all_notifications_read(request):
+    Notification.objects.filter(
+        recipient=request.user,
+        read_at__isnull=True,
+    ).update(read_at=timezone.now())
+    return redirect("notifications")
 
 
 # --------------------------------------------------

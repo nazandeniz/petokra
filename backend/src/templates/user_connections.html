@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="tr">
@@ -9,37 +8,30 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-
 <header class="navbar">
-    <a class="brand" href="/">PetOkra</a>
-    <a class="login-link"
-       href="{% url 'user_profile' profile_user.username %}">
-        Profile dön
-    </a>
+    <a class="brand" href="/">🐾 PetOkra</a>
+    <nav class="nav-links">
+        <a href="{% url 'discover' %}">Keşfet</a>
+        <a href="{% url 'user_profile' profile_user.username %}">Profile dön</a>
+    </nav>
 </header>
-
-<main class="pets-section">
+<main class="edit-page">
     <section class="login-card">
+        <p class="eyebrow">PETOKRA TOPLULUĞU</p>
         <h1>{{ page_title }}</h1>
         <p class="muted">@{{ profile_user.username }}</p>
-
         <div class="connection-list">
             {% for person in people %}
                 <div class="connection-item">
-                    <div class="connection-avatar">
-                        {{ person.username|first|upper }}
-                    </div>
-
-                    <a href="{% url 'user_profile' person.username %}">
-                        @{{ person.username }}
-                    </a>
+                    <div class="connection-avatar">{{ person.username|first|upper }}</div>
+                    <a href="{% url 'user_profile' person.username %}">@{{ person.username }}</a>
+                    <span class="muted">PetOkra üyesi</span>
                 </div>
             {% empty %}
-                <p class="muted">Henüz burada kimse yok.</p>
+                <div class="empty-state">Henüz burada kimse yok.</div>
             {% endfor %}
         </div>
     </section>
 </main>
-
 </body>
 </html>

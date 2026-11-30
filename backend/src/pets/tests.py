@@ -542,6 +542,10 @@ class InAppNotificationTests(TestCase):
         notification = Notification.objects.get(recipient=self.owner)
         self.assertEqual(notification.notification_type, Notification.TYPE_COMMENT)
         self.assertEqual(notification.comment.text, "What a lovely pet!")
+        self.assertEqual(
+            response.url,
+            f"{reverse('post_detail', args=[self.post.pk])}#comment-{notification.comment_id}",
+        )
 
     def test_follow_creates_notification_for_followed_user(self):
         self.client.force_login(self.actor)
@@ -601,12 +605,18 @@ class InAppNotificationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"unread_count": 1})
 
-    def test_opening_notification_marks_it_read_and_redirects_to_post(self):
+    def test_opening_comment_notification_targets_the_exact_comment(self):
+        comment = Comment.objects.create(
+            post=self.post,
+            author=self.actor,
+            text="A comment to jump to",
+        )
         notification = Notification.objects.create(
             recipient=self.owner,
             actor=self.actor,
             notification_type=Notification.TYPE_COMMENT,
             post=self.post,
+            comment=comment,
         )
         self.client.force_login(self.owner)
 
@@ -616,11 +626,26 @@ class InAppNotificationTests(TestCase):
 
         self.assertRedirects(
             response,
-            f"/panelim/#post-{self.post.pk}",
+            f"{reverse('post_detail', args=[self.post.pk])}#comment-{comment.pk}",
             fetch_redirect_response=False,
         )
         notification.refresh_from_db()
         self.assertIsNotNone(notification.read_at)
+
+    def test_post_detail_shows_the_post_and_its_comment_thread(self):
+        comment = Comment.objects.create(
+            post=self.post,
+            author=self.actor,
+            text="A reply in the post detail",
+        )
+
+        response = self.client.get(reverse("post_detail", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Misket in the garden")
+        self.assertContains(response, "A reply in the post detail")
+        self.assertContains(response, f'id="comment-{comment.pk}"')
+        self.assertContains(response, "post-detail-card")
 
     def test_notification_inbox_uses_turkish_translations(self):
         Notification.objects.create(

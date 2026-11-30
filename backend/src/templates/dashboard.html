@@ -146,16 +146,15 @@
                         <article class="post-card" id="post-{{ post.pk }}">
     {% if post.image %}
         <div class="post-media-frame">
-            <img
-                class="post-photo"
-                src="{{ post.image.url }}"
-                alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
-                loading="lazy"
-                data-lightbox="true"
-                role="button"
-                tabindex="0"
-                aria-label="Fotoğrafı büyüt"
-            >
+            <a class="post-media-link" href="{% url 'post_detail' post.pk %}"
+               aria-label="Gönderi ayrıntılarını aç">
+                <img
+                    class="post-photo"
+                    src="{{ post.image.url }}"
+                    alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
+                    loading="lazy"
+                >
+            </a>
         </div>
     {% elif post.video %}
         <div class="post-media-frame post-media-frame--video">
@@ -193,6 +192,8 @@
             <p class="post-caption">{{ post.caption }}</p>
         {% endif %}
     </div>
+
+    <a class="post-detail-link" href="{% url 'post_detail' post.pk %}">Gönderiyi ve yorumları gör →</a>
 
     <div class="post-actions">
         <form method="post" action="{% url 'toggle_like' post.pk %}">

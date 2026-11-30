@@ -13,6 +13,13 @@
 {% include "partials/site_header.html" %}
 
 <main class="profile-container">
+    {% if messages %}
+        <div class="report-messages" role="status">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
     <section class="profile-header">
 
         <div class="profile-avatar">

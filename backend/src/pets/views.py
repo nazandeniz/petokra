@@ -7,6 +7,11 @@ from .models import Pet, Post
 
 
 class PetSerializer(serializers.ModelSerializer):
+    def validate_photo(self, photo):
+        if photo and photo.size > 8 * 1024 * 1024:
+            raise serializers.ValidationError("Pet photos must be 8 MB or smaller.")
+        return photo
+
     class Meta:
         model = Pet
         fields = (

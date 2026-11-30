@@ -35,7 +35,7 @@ services:
       POSTGRES_USER: "${POSTGRES_USER:-petokra}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-petokra}"
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -49,8 +49,6 @@ services:
   redis:
     image: redis:8-alpine
     container_name: petokra_redis
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
     restart: unless-stopped
 
 volumes:

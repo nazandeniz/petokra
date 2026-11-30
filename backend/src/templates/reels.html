@@ -1,5 +1,5 @@
 
-{% load static %}
+{% load static i18n %}
 
 <!DOCTYPE html>
 <html lang="tr">
@@ -7,6 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PetOkra | Reels</title>
+    <meta name="theme-color" content="#101713">
 
     <style>
         * {
@@ -258,6 +259,7 @@
             cursor: pointer;
         }
 
+        .reel-owner-link { color:#9bd9b3; text-decoration:none; }
         .empty-reels {
             height: 100vh;
             display: grid;
@@ -322,8 +324,12 @@
 <body>
 
 <header class="reels-header">
-    <a class="reels-brand" href="/panelim/">🌿 PetOkra</a>
-    <a href="/panelim/">← Panelime dön</a>
+    <a class="reels-brand" href="/">🌿 PetOkra</a>
+    <nav style="display:flex; gap:18px; align-items:center;">
+        <a href="{% url 'discover' %}">Keşfet</a>
+        <a href="{% url 'dashboard' %}">Panelim</a>
+        <a href="{% url 'user_profile' request.user.username %}">Profilim</a>
+    </nav>
 </header>
 
 {% if reels %}

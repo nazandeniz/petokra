@@ -948,14 +948,31 @@ class ReportWorkflowTests(TestCase):
         self.assertEqual(report.reviewed_by, self.moderator)
         self.assertIsNotNone(report.reviewed_at)
 
-    def test_report_links_are_present_on_profile_post_and_reels(self):
+    def test_report_links_are_present_on_profile_feed_post_detail_and_reels(self):
         profile = self.client.get(
             reverse("user_profile", args=[self.target.username])
         )
         post_detail = self.client.get(reverse("post_detail", args=[self.post.pk]))
-        reels = self.client.get(reverse("reels"))
+        dashboard = self.client.get(reverse("dashboard"))
 
         self.assertContains(profile, reverse("report_user", args=[self.target.username]))
         self.assertContains(post_detail, reverse("report_post", args=[self.post.pk]))
+        self.assertContains(dashboard, reverse("report_post", args=[self.post.pk]))
+
+        self.post.video = "videos/report-test.mp4"
+        self.post.save(update_fields=["video"])
+        reels = self.client.get(reverse("reels"))
         self.assertEqual(reels.status_code, 200)
+        self.assertContains(reels, reverse("report_post", args=[self.post.pk]))
+
+    def test_report_form_uses_the_selected_turkish_language(self):
+        response = self.client.get(
+            reverse("report_post", args=[self.post.pk]),
+            HTTP_ACCEPT_LANGUAGE="tr",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "İçeriği şikâyet et")
+        self.assertContains(response, "Spam veya yanıltıcı içerik")
+        self.assertContains(response, "Şikâyetin gizlidir.")
 

@@ -11,21 +11,7 @@
 
 </head>
 <body>
-    <header class="navbar">
-        <a class="brand" href="/">🐾 PetOkra</a>
-        <nav class="nav-links" aria-label="Ana gezinme">
-            <a href="{% url 'dashboard' %}" aria-current="page">🏠 Akış</a>
-            <a href="{% url 'discover' %}">🌍 Keşfet</a>
-            <a href="{% url 'reels' %}">🎬 Reels</a>
-            <a href="{% url 'user_profile' request.user.username %}">👤 Profil</a>
-        </nav>
-        {% include "partials/language_selector.html" %}
-
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="secondary-button">{% trans "Log out" %}</button>
-        </form>
-    </header>
+    {% include "partials/site_header.html" %}
 
     <main class="pets-section dashboard-page">
         {% if messages %}

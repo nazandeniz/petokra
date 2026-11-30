@@ -583,6 +583,24 @@ class InAppNotificationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "@petfriend")
 
+    def test_unread_count_endpoint_returns_only_current_users_count(self):
+        Notification.objects.create(
+            recipient=self.owner,
+            actor=self.actor,
+            notification_type=Notification.TYPE_FOLLOW,
+        )
+        Notification.objects.create(
+            recipient=self.actor,
+            actor=self.owner,
+            notification_type=Notification.TYPE_FOLLOW,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("notification_unread_count"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"unread_count": 1})
+
     def test_opening_notification_marks_it_read_and_redirects_to_post(self):
         notification = Notification.objects.create(
             recipient=self.owner,

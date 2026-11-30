@@ -149,6 +149,13 @@
     </header>
 
     <main class="pets-section">
+        {% if messages %}
+            <div class="message-list" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message {{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
         <p class="eyebrow">PETOKRA</p>
 
         <h2>
@@ -196,7 +203,7 @@
             {% if pets %}
                 <div class="pet-grid">
                     {% for pet in pets %}
-                        <article class="pet-card">
+                        <article class="pet-card" id="pet-{{ pet.pk }}">
                             <div class="pet-avatar">
                                 {% if pet.species == "cat" %}
                                     🐱
@@ -228,6 +235,20 @@
                             {% if pet.notes %}
                                 <p>{{ pet.notes }}</p>
                             {% endif %}
+
+                            <div class="pet-card-actions">
+                                <a class="primary-button" href="{% url 'edit_pet' pet.pk %}">
+                                    ✏️ Peti düzenle
+                                </a>
+                                <form method="post"
+                                      action="{% url 'delete_pet' pet.pk %}"
+                                      onsubmit="return confirm('Bu pet profilini ve ilişkili bilgilerini silmek istediğine emin misin?');">
+                                    {% csrf_token %}
+                                    <button class="danger-button" type="submit">
+                                        🗑️ Peti sil
+                                    </button>
+                                </form>
+                            </div>
                         </article>
                     {% endfor %}
                 </div>

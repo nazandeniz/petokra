@@ -1,9 +1,14 @@
+from io import BytesIO
+
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+from PIL import Image
 from rest_framework.test import APIClient
 
-from .models import Pet
+from config.views import PetForm, PostForm
+from .models import Pet, Post
 
 
 User = get_user_model()
@@ -225,3 +230,136 @@ class DashboardPresentationTests(TestCase):
         self.assertContains(response, "Create their profile")
         self.assertContains(response, "Share little moments")
         self.assertContains(response, "Find new friends")
+
+
+
+def make_test_image(name="petokra-test.png"):
+    buffer = BytesIO()
+    Image.new("RGB", (16, 16), color=(80, 140, 100)).save(buffer, format="PNG")
+    return SimpleUploadedFile(
+        name,
+        buffer.getvalue(),
+        content_type="image/png",
+    )
+
+
+class PetPhotosAndPostAssociationTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="photoowner",
+            password="Safe-test-password-123",
+        )
+        self.other_user = User.objects.create_user(
+            username="photoother",
+            password="Safe-test-password-123",
+        )
+        self.own_pet = Pet.objects.create(
+            owner=self.owner,
+            name="Tarçın",
+            species="cat",
+            is_public=True,
+        )
+        self.other_pet = Pet.objects.create(
+            owner=self.other_user,
+            name="Buddy",
+            species="dog",
+            is_public=True,
+        )
+
+    def test_pet_form_accepts_a_valid_uploaded_photo(self):
+        form = PetForm(
+            data={
+                "name": "Misket",
+                "species": "cat",
+                "breed": "",
+                "birth_date": "",
+                "photo_url": "",
+                "bio": "A friendly cat",
+                "city": "Istanbul",
+                "is_public": "on",
+                "notes": "",
+            },
+            files={"photo": make_test_image()},
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        pet = form.save(commit=False)
+        pet.owner = self.owner
+        pet.save()
+
+        self.assertTrue(pet.photo)
+        self.assertTrue(pet.photo.name.startswith("pets/"))
+
+    def test_post_form_lists_only_the_current_owners_pets(self):
+        form = PostForm(user=self.owner)
+        pet_ids = set(form.fields["pet"].queryset.values_list("id", flat=True))
+
+        self.assertEqual(pet_ids, {self.own_pet.pk})
+        self.assertNotIn(self.other_pet.pk, pet_ids)
+
+    def test_post_form_rejects_another_users_pet(self):
+        form = PostForm(
+            data={
+                "pet": str(self.other_pet.pk),
+                "caption": "A post that should not attach to another owner's pet",
+            },
+            files={"media_file": make_test_image("post.png")},
+            user=self.owner,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("pet", form.errors)
+
+    def test_post_form_can_save_a_post_linked_to_owners_pet(self):
+        form = PostForm(
+            data={
+                "pet": str(self.own_pet.pk),
+                "caption": "Tarçın in the sunshine",
+            },
+            files={"media_file": make_test_image("tarcin.png")},
+            user=self.owner,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        post = form.save(commit=False)
+        post.author = self.owner
+        post.save()
+
+        self.assertEqual(post.pet, self.own_pet)
+        self.assertEqual(post.author, self.owner)
+
+    def test_api_rejects_associating_a_post_with_another_users_pet(self):
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.owner)
+
+        response = api_client.post(
+            reverse("post-list-create"),
+            {
+                "pet": str(self.other_pet.pk),
+                "caption": "Invalid pet association",
+                "image": make_test_image("api-post.png"),
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("pet", response.data)
+
+    def test_api_accepts_an_uploaded_pet_profile_photo(self):
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.owner)
+
+        response = api_client.post(
+            reverse("pet-list-create"),
+            {
+                "name": "New cat",
+                "species": "cat",
+                "photo": make_test_image("new-cat.png"),
+                "is_public": "true",
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 201, response.data)
+        created_pet = Pet.objects.get(name="New cat", owner=self.owner)
+        self.assertTrue(created_pet.photo)

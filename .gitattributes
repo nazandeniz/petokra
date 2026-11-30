@@ -1,0 +1,2 @@
+# Keep POSIX shell scripts compatible with Linux containers on Windows checkouts.
+*.sh text eol=lf

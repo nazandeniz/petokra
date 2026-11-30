@@ -52,7 +52,7 @@
                         <article class="pet-card" id="pet-{{ pet.pk }}">
                             <div class="pet-avatar">
                                 {% if pet.photo %}
-                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
+                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
                                 {% elif pet.photo_url %}
                                     <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{{ pet.name }} fotoğrafını büyüt">
                                 {% elif pet.species == "cat" %}
@@ -121,7 +121,7 @@
                 <summary>
                     <span class="compose-icon">📸</span>
                     <span class="compose-copy"><strong>{% trans "Share a photo or video" %}</strong><small>{% trans "Share a new moment with the PetOkra community." %}</small></span>
-                    <span class="compose-action">Formu aç <span aria-hidden="true">＋</span></span>
+                    <span class="compose-action">{% trans "Open form" %} <span aria-hidden="true">＋</span></span>
                 </summary>
                 <div class="dashboard-compose-content">
                     <form method="post" enctype="multipart/form-data" class="post-form">
@@ -151,7 +151,7 @@
                 <img
                     class="post-photo"
                     src="{{ post.image.url }}"
-                    alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
+                    alt="{% trans 'Shared post photo' %}"
                     loading="lazy"
                 >
             </a>
@@ -200,7 +200,7 @@
             {% csrf_token %}
             <button class="post-icon-action" type="submit"
                     aria-label="{% if post.pk in liked_post_ids %}{% trans 'Unlike' %}{% else %}{% trans 'Like' %}{% endif %}"
-                    title="{% if post.pk in liked_post_ids %}Beğenmekten vazgeç{% else %}Beğen{% endif %}">
+                    title="{% if post.pk in liked_post_ids %}{% trans 'Unlike' %}{% else %}{% trans 'Like' %}{% endif %}">
                 {% if post.pk in liked_post_ids %}❤️{% else %}🤍{% endif %}
                 <span>{{ post.likes.count }}</span>
             </button>

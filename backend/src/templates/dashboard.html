@@ -137,7 +137,9 @@
 <body>
     <header class="navbar">
         <a class="brand" href="/">🐾 PetOkra</a>
-
+        <nav class="nav-links">
+            <a href="/kesfet/">🌍 Keşfet</a>
+        </nav>
         {% include "partials/language_selector.html" %}
 
         <form method="post" action="/cikis/">
@@ -209,6 +211,11 @@
 
                             <h3>{{ pet.name }}</h3>
                             <p>{{ pet.get_species_display }}</p>
+                            {% if pet.bio %}<p>{{ pet.bio }}</p>{% endif %}
+                            <span class="visibility-pill {% if pet.is_public %}is-public{% else %}is-private{% endif %}">
+                                {% if pet.is_public %}🌍 Herkese açık{% else %}🔒 Gizli profil{% endif %}
+                            </span>
+                            {% if pet.city %}<p>{{ pet.city }}</p>{% endif %}
 
                             {% if pet.breed %}
                                 <p>{{ pet.breed }}</p>

@@ -146,22 +146,30 @@
                         <article class="post-card" id="post-{{ post.pk }}">
                           
                             {% if post.image %}
-                                <img
-                                    class="post-photo"
-                                    src="{{ post.image.url }}"
-                                    alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
-                                    loading="lazy"
-                                >
+                                <div class="post-media-frame">
+                                    <img
+                                        class="post-photo"
+                                        src="{{ post.image.url }}"
+                                        alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
+                                        loading="lazy"
+                                        data-lightbox="true"
+                                        role="button"
+                                        tabindex="0"
+                                        aria-label="Fotoğrafı büyüt"
+                                    >
+                                </div>
                             {% elif post.video %}
-                                <video
-                                    class="post-video"
-                                    controls
-                                    playsinline
-                                    preload="metadata"
-                                >
-                                    <source src="{{ post.video.url }}">
-                                    Tarayıcınız video oynatmayı desteklemiyor.
-                                </video>
+                                <div class="post-media-frame post-media-frame--video">
+                                    <video
+                                        class="post-video"
+                                        controls
+                                        playsinline
+                                        preload="metadata"
+                                    >
+                                        <source src="{{ post.video.url }}">
+                                        Tarayıcınız video oynatmayı desteklemiyor.
+                                    </video>
+                                </div>
                             {% endif %}
 
 

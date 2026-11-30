@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -101,9 +101,9 @@
                     {% if request.user.is_authenticated %}
                         <form class="post-detail-comment-form" method="post" action="{% url 'add_comment' post.pk %}">
                             {% csrf_token %}
-                            <label class="sr-only" for="post-comment-text">Yorumun</label>
+                            <label class="sr-only" for="post-comment-text">{% trans "Your comment" %}</label>
                             <textarea id="post-comment-text" name="text" rows="3" maxlength="1000"
-                                      placeholder="{% trans "Your comment" %} yaz..." required></textarea>
+                                      placeholder="{% trans 'Write your comment...' %}" required></textarea>
                             <button type="submit" class="primary-button">{% trans "Comment" %}</button>
                         </form>
                     {% else %}

@@ -1,0 +1,123 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% trans 'Discover pets and connect with pet owners in your community on PetOkra.' %}">
+    <title>PetOkra | {% trans "Discover pets" %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="navbar">
+    <a class="brand" href="/">🐾 PetOkra</a>
+    <nav class="nav-links"><a href="/kesfet/" aria-current="page">{% trans "Discover" %}</a>{% if user.is_authenticated %}<a href="/panelim/">{% trans "My pets" %}</a>{% else %}<a href="/login/">{% trans "Log in" %}</a>{% endif %}</nav>
+    {% include "partials/language_selector.html" %}
+</header>
+<main class="pets-section discover-page">
+    <p class="eyebrow">{% trans "THE PETOKRA COMMUNITY" %}</p>
+    <h1 class="discover-title">{% trans "Meet your new" %} <span>{% trans "best friends." %}</span></h1>
+    <p class="intro">{% trans "Discover lovely pets in the community. Every new friendship starts with a paw." %}</p>
+
+    <section class="discover-toolbar" aria-label="{% trans 'Pet filters' %}">
+        <label class="sr-only" for="pet-search">{% trans "Search pets" %}</label>
+        <input id="pet-search" type="search" placeholder="{% trans 'Search by pet name...' %}" autocomplete="off">
+        <label class="sr-only" for="species-filter">{% trans "Filter by species" %}</label>
+        <select id="species-filter">
+            <option value="">{% trans "All pets" %}</option>
+            <option value="dog">{% trans "Dogs" %}</option>
+            <option value="cat">{% trans "Cats" %}</option>
+            <option value="bird">{% trans "Birds" %}</option>
+            <option value="other">{% trans "Other friends" %}</option>
+        </select>
+        <label class="sr-only" for="city-filter">{% trans "Filter by city" %}</label>
+        <input id="city-filter" type="search" placeholder="{% trans 'City...' %}" autocomplete="off">
+    </section>
+
+    <p id="discover-status" class="muted" role="status" aria-live="polite">{% trans "Loading the community..." %}</p>
+    <section id="pet-results" class="pet-grid" aria-label="{% trans 'Public pet profiles' %}"></section>
+</main>
+<footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
+<script>
+(() => {
+    const results = document.getElementById("pet-results");
+    const status = document.getElementById("discover-status");
+    const search = document.getElementById("pet-search");
+    const species = document.getElementById("species-filter");
+    const city = document.getElementById("city-filter");
+    const labels = {
+        empty: "{% trans 'No public pets found yet. Try changing your filters.' %}",
+        error: "{% trans 'We could not load the community. Please try again.' %}",
+        owner: "{% trans 'Pet parent' %}",
+        noBio: "{% trans 'A lovely new friend in the PetOkra community.' %}"
+    };
+    let debounce;
+
+    function makeCard(pet) {
+        const card = document.createElement("article");
+        card.className = "pet-card discover-card";
+        const avatar = document.createElement("div");
+        avatar.className = "discover-avatar";
+        if (pet.photo_url) {
+            const img = document.createElement("img");
+            img.src = pet.photo_url;
+            img.alt = pet.name;
+            img.loading = "lazy";
+            img.referrerPolicy = "no-referrer";
+            avatar.append(img);
+        } else {
+            avatar.textContent = ({dog:"🐶", cat:"🐱", bird:"🐦", other:"🐾"})[pet.species] || "🐾";
+        }
+        const title = document.createElement("h3");
+        title.textContent = pet.name;
+        const meta = document.createElement("p");
+        meta.className = "muted";
+        meta.textContent = [pet.breed, pet.city].filter(Boolean).join(" · ") || labels.owner;
+        const bio = document.createElement("p");
+        bio.textContent = pet.bio || labels.noBio;
+        const owner = document.createElement("span");
+        owner.className = "owner-label";
+        owner.textContent = "@" + pet.owner_username;
+        card.append(avatar, title, meta, bio, owner);
+        return card;
+    }
+
+    async function loadPets() {
+        status.textContent = "{% trans 'Loading the community...' %}";
+        results.replaceChildren();
+        const params = new URLSearchParams();
+        if (species.value) params.set("species", species.value);
+        if (city.value.trim()) params.set("city", city.value.trim());
+        if (search.value.trim()) params.set("search", search.value.trim());
+        try {
+            const response = await fetch("/api/pets/discover/?" + params.toString(), {
+                headers: {"Accept": "application/json"}
+            });
+            if (!response.ok) throw new Error("Request failed");
+            const payload = await response.json();
+            const pets = Array.isArray(payload) ? payload : (payload.results || []);
+            if (!pets.length) {
+                status.textContent = labels.empty;
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            pets.forEach(pet => fragment.append(makeCard(pet)));
+            results.append(fragment);
+            status.textContent = pets.length + " {% trans 'public profiles' %}";
+        } catch (error) {
+            status.textContent = labels.error;
+        }
+    }
+
+    function scheduleLoad() {
+        clearTimeout(debounce);
+        debounce = setTimeout(loadPets, 250);
+    }
+    search.addEventListener("input", scheduleLoad);
+    city.addEventListener("input", scheduleLoad);
+    species.addEventListener("change", loadPets);
+    loadPets();
+})();
+</script>
+</body>
+</html>

@@ -807,7 +807,7 @@ msgid "Discover pets and connect with pet owners in your community on PetOkra."
 msgstr "PetOkra topluluğunda hayvanları keşfet ve diğer hayvan sahipleriyle bağlantı kur."
 
 msgid "Meet your new"
-msgstr "Yeni dostlarınla tanış"
+msgstr "Yeni"
 
 msgid "best friends."
 msgstr "en iyi arkadaşlarınla."

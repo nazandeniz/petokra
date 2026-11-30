@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -57,16 +58,16 @@ class UserProfileSerializer(serializers.ModelSerializer):
         if not avatar:
             return avatar
         if avatar.size > 5 * 1024 * 1024:
-            raise serializers.ValidationError("Profile photos must be 5 MB or smaller.")
+            raise serializers.ValidationError(_("Profile photos must be 5 MB or smaller."))
         try:
             dimensions = get_image_dimensions(avatar)
             avatar.seek(0)
         except Exception:
             dimensions = None
         if not dimensions or not all(dimensions):
-            raise serializers.ValidationError("Please upload a valid image.")
+            raise serializers.ValidationError(_("Please upload a valid image."))
         if dimensions[0] * dimensions[1] > 25_000_000:
-            raise serializers.ValidationError("Profile photos must be 25 megapixels or smaller.")
+            raise serializers.ValidationError(_("Profile photos must be 25 megapixels or smaller."))
         return avatar
 
     def to_representation(self, instance):

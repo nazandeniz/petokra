@@ -604,6 +604,23 @@ class InAppNotificationTests(TestCase):
         notification.refresh_from_db()
         self.assertIsNotNone(notification.read_at)
 
+    def test_notification_inbox_uses_turkish_translations(self):
+        Notification.objects.create(
+            recipient=self.owner,
+            actor=self.actor,
+            notification_type=Notification.TYPE_FOLLOW,
+        )
+        self.client.force_login(self.owner)
+
+        response = self.client.get(
+            reverse("notifications"),
+            HTTP_ACCEPT_LANGUAGE="tr",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Bildirimler")
+        self.assertContains(response, "seni takip etmeye başladı")
+
     def test_mark_all_as_read_only_updates_current_users_notifications(self):
         own_notification = Notification.objects.create(
             recipient=self.owner,

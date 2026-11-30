@@ -51,11 +51,26 @@ class Pet(models.Model):
         _("Notes"),
         blank=True,
     )
+    bio = models.CharField(_("Bio"), max_length=280, blank=True)
+    city = models.CharField(_("City"), max_length=100, blank=True)
+    is_public = models.BooleanField(_("Public profile"), default=False)
 
     created_at = models.DateTimeField(
         _("Created at"),
         auto_now_add=True,
     )
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["is_public", "species", "-created_at"],
+                name="pets_pet_is_publ_2be9cc_idx",
+            ),
+            models.Index(
+                fields=["is_public", "city"],
+                name="pets_pet_is_publ_0a7ca0_idx",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.get_species_display()})"

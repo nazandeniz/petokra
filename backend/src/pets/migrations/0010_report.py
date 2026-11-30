@@ -130,7 +130,7 @@ class Migration(migrations.Migration):
                     ("target_post__isnull", True),
                     _connector="OR",
                 ),
-                name="report_single_target",
+                name="report_at_most_one_target",
             ),
         ),
         migrations.AddConstraint(

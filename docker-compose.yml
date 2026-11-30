@@ -12,7 +12,7 @@ services:
       - "${PETOKRA_PORT:-8000}:8000"
     environment:
       DJANGO_DEBUG: "${DJANGO_DEBUG:-True}"
-      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-local-development-only-change-before-deploy}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-}"
       DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}"
       DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}"
       DJANGO_TIME_ZONE: "${DJANGO_TIME_ZONE:-UTC}"

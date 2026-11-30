@@ -810,7 +810,7 @@ msgid "Meet your new"
 msgstr "Yeni"
 
 msgid "best friends."
-msgstr "en iyi arkadaşlarınla."
+msgstr "en iyi dostlarınla tanış."
 
 msgid "Discover lovely pets in the community. Every new friendship starts with a paw."
 msgstr "Topluluktaki sevimli hayvanları keşfet. Her yeni dostluk bir patiyle başlar."

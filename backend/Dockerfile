@@ -13,6 +13,8 @@ RUN pip install --no-cache-dir -r base.txt
 
 COPY . .
 
-RUN chmod +x entrypoint.sh
+# Keep the entrypoint outside /app: docker-compose bind-mounts ./backend over
+# /app, which otherwise hides /app/entrypoint.sh at container startup.
+RUN install -m 0755 /app/entrypoint.sh /usr/local/bin/petokra-entrypoint
 
-ENTRYPOINT ["./entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/petokra-entrypoint"]

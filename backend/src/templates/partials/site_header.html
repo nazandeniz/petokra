@@ -23,7 +23,7 @@
                     <span aria-hidden="true">▻</span> {% trans "Reels" %}
                 </a>
                 <a class="notification-nav-link" href="{% url 'notifications' %}"{% if request.resolver_match.url_name == 'notifications' %} aria-current="page"{% endif %}>
-                    <span aria-hidden="true">♧</span> {% trans "Notifications" %}
+                    <span aria-hidden="true">🔔</span> {% trans "Notifications" %}
                     {% if unread_notification_count %}
                         <span class="notification-nav-badge" aria-label="{{ unread_notification_count }} {% trans 'unread' %}">
                             {% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}

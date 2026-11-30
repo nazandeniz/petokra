@@ -14,8 +14,10 @@
     <header class="navbar">
         <a class="brand" href="/">🐾 PetOkra</a>
         <nav class="nav-links" aria-label="Ana gezinme">
+            <a href="{% url 'dashboard' %}" aria-current="page">🏠 Akış</a>
             <a href="{% url 'discover' %}">🌍 Keşfet</a>
             <a href="{% url 'reels' %}">🎬 Reels</a>
+            <a href="{% url 'user_profile' request.user.username %}">👤 Profil</a>
         </nav>
         {% include "partials/language_selector.html" %}
 
@@ -43,12 +45,9 @@
                     <div><strong>{{ posts|length }}</strong><span>Akış gönderisi</span></div>
                 </div>
             </div>
-            <div class="dashboard-quicklinks">
+            <div class="dashboard-actions" aria-label="Hızlı işlemler">
                 <button class="primary-button" type="button" data-open-target="#add-pet">＋ Pet ekle</button>
                 <button class="secondary-button" type="button" data-open-target="#create-post">✎ Gönderi paylaş</button>
-                <a class="secondary-button" href="{% url 'discover' %}">🌍 Keşfet</a>
-                <a class="secondary-button" href="{% url 'reels' %}">🎬 Reels</a>
-                <a class="secondary-button" href="{% url 'user_profile' request.user.username %}">👤 Profilim</a>
             </div>
         </div>
 
@@ -155,10 +154,6 @@
                     <h2>🌿 PetOkra Akışı</h2>
                 </div>
             </div>
-            <a class="primary-button" href="{% url 'reels' %}">
-             🎬 Reels'i keşfet
-            </a>
-
             {% if posts %}
                 <div class="post-feed">
                     {% for post in posts %}

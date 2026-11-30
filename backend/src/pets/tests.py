@@ -213,6 +213,27 @@ class DashboardPresentationTests(TestCase):
         self.assertNotContains(response, 'id="add-pet" open')
         self.assertNotContains(response, 'id="create-post" open')
 
+
+    def test_dashboard_navigation_has_one_global_link_per_destination(self):
+        response = self.client.get(reverse("dashboard"))
+        html = response.content.decode()
+
+        self.assertEqual(html.count('href="/kesfet/"'), 1)
+        self.assertEqual(html.count('href="/reels/"'), 1)
+        self.assertEqual(
+            html.count('href="/kullanici/dashboarduser/"'),
+            1,
+        )
+        self.assertIn('href="/panelim/" aria-current="page"', html)
+        self.assertNotIn("Reels'i keşfet", html)
+
+        actions_start = html.index('class="dashboard-actions"')
+        actions_end = html.index("</div>", actions_start)
+        actions = html[actions_start:actions_end]
+
+        self.assertEqual(actions.count("data-open-target="), 2)
+        self.assertNotIn("href=", actions)
+
     def test_invalid_pet_form_stays_open_so_errors_are_visible(self):
         response = self.client.post(
             reverse("dashboard"),

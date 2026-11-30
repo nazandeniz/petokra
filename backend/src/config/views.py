@@ -213,7 +213,7 @@ class PostForm(forms.ModelForm):
 
             if not self.instance.image and not self.instance.video:
                 raise ValidationError(
-                    "Lütfen bir fotoğraf veya video seç."
+                    _("Please choose a photo or video.")
                 )
 
             return media
@@ -242,8 +242,7 @@ class PostForm(forms.ModelForm):
                 return media
 
         raise ValidationError(
-            _("Unsupported or invalid file. ")
-            _("Use JPG, PNG, GIF, WEBP, MP4 or WEBM.")
+            _("Unsupported or invalid file. Please use JPG, PNG, GIF, WEBP, MP4 or WEBM.")
         )
 
     def save(self, commit=True):

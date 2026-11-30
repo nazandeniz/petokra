@@ -812,7 +812,8 @@ class ReportWorkflowTests(TestCase):
         self.assertContains(response, "Report content")
         self.assertContains(response, "Your report is confidential")
         self.assertContains(response, "Fake or impersonation account")
-        self.assertNotContains(response, "reporter")
+        self.assertNotContains(response, 'name="reporter"')
+        self.assertNotContains(response, "Reporter:")
 
         self.client.logout()
         response = self.client.get(

@@ -144,142 +144,127 @@
                 <div class="post-feed">
                     {% for post in posts %}
                         <article class="post-card" id="post-{{ post.pk }}">
-                          
-                            {% if post.image %}
-                                <div class="post-media-frame">
-                                    <img
-                                        class="post-photo"
-                                        src="{{ post.image.url }}"
-                                        alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
-                                        loading="lazy"
-                                        data-lightbox="true"
-                                        role="button"
-                                        tabindex="0"
-                                        aria-label="Fotoğrafı büyüt"
-                                    >
-                                </div>
-                            {% elif post.video %}
-                                <div class="post-media-frame post-media-frame--video">
-                                    <video
-                                        class="post-video"
-                                        controls
-                                        playsinline
-                                        preload="metadata"
-                                    >
-                                        <source src="{{ post.video.url }}">
-                                        Tarayıcınız video oynatmayı desteklemiyor.
-                                    </video>
+    {% if post.image %}
+        <div class="post-media-frame">
+            <img
+                class="post-photo"
+                src="{{ post.image.url }}"
+                alt="{{ post.author.username }} tarafından paylaşılan fotoğraf"
+                loading="lazy"
+                data-lightbox="true"
+                role="button"
+                tabindex="0"
+                aria-label="Fotoğrafı büyüt"
+            >
+        </div>
+    {% elif post.video %}
+        <div class="post-media-frame post-media-frame--video">
+            <video class="post-video" controls playsinline preload="metadata">
+                <source src="{{ post.video.url }}">
+                Tarayıcınız video oynatmayı desteklemiyor.
+            </video>
+        </div>
+    {% else %}
+        <div class="post-media-frame post-media-frame--empty" aria-hidden="true">🐾</div>
+    {% endif %}
+
+    <div class="post-author-header">
+        <a class="post-author-avatar" href="{% url 'user_profile' post.author.username %}">
+            {% if post.author.profile.avatar %}
+                <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}">
+            {% else %}
+                <span>{{ post.author.username|first|upper }}</span>
+            {% endif %}
+        </a>
+        <div class="post-author-details">
+            <a href="{% url 'user_profile' post.author.username %}">@{{ post.author.username }}</a>
+            <span class="post-date">{{ post.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+    </div>
+
+    <div class="post-pet-slot">
+        {% if post.pet %}
+            <p class="post-pet-tag">🐾 {{ post.pet.name }}</p>
+        {% endif %}
+    </div>
+
+    <div class="post-caption-slot">
+        {% if post.caption %}
+            <p class="post-caption">{{ post.caption }}</p>
+        {% endif %}
+    </div>
+
+    <div class="post-actions">
+        <form method="post" action="{% url 'toggle_like' post.pk %}">
+            {% csrf_token %}
+            <button class="post-icon-action" type="submit"
+                    aria-label="{% if post.pk in liked_post_ids %}Beğenmekten vazgeç{% else %}Beğen{% endif %}"
+                    title="{% if post.pk in liked_post_ids %}Beğenmekten vazgeç{% else %}Beğen{% endif %}">
+                {% if post.pk in liked_post_ids %}❤️{% else %}🤍{% endif %}
+                <span>{{ post.likes.count }}</span>
+            </button>
+        </form>
+
+        {% if post.author_id == request.user.id %}
+            <a class="post-icon-action" href="{% url 'edit_post' post.pk %}"
+               aria-label="Gönderiyi düzenle" title="Düzenle">✏️</a>
+            <form method="post" action="{% url 'delete_post' post.pk %}"
+                  onsubmit="return confirm('Bu gönderiyi silmek istediğine emin misin?');">
+                {% csrf_token %}
+                <button class="post-icon-action post-delete-action" type="submit"
+                        aria-label="Gönderiyi sil" title="Sil">🗑️</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <details class="post-comments">
+        <summary class="post-comments-summary">
+            <span>Yorumlar ({{ post.comments.count }})</span>
+            <span class="post-comments-cta">
+                {% if post.comments.count %}Görüntüle{% else %}İlk yorumu yaz{% endif %}
+            </span>
+        </summary>
+        <div class="post-comments-panel">
+            {% if post.comments.count %}
+                <div class="post-comments-list" id="comments-{{ post.pk }}" data-comments-list>
+                    {% for comment in post.comments.all %}
+                        <div class="comment-item"{% if forloop.counter > 2 %} hidden{% endif %}>
+                            <p><strong>@{{ comment.author.username }}</strong> {{ comment.text }}</p>
+                            {% if comment.author_id == request.user.id %}
+                                <div class="comment-actions">
+                                    <a href="{% url 'edit_comment' comment.pk %}">Düzenle</a>
+                                    <form method="post" action="{% url 'delete_comment' comment.pk %}"
+                                          onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
+                                        {% csrf_token %}
+                                        <button type="submit">Sil</button>
+                                    </form>
                                 </div>
                             {% endif %}
-
-
-                          
-<div class="post-author-header">
-
-    <a class="post-author-avatar"
-       href="{% url 'user_profile' post.author.username %}">
-
-        {% if post.author.profile.avatar %}
-            <img
-                src="{{ post.author.profile.avatar.url }}"
-                alt="{{ post.author.username }}"
-            >
-        {% else %}
-            <span>{{ post.author.username|first|upper }}</span>
-        {% endif %}
-
-    </a>
-
-                <div class="post-author-details">
-                    <a href="{% url 'user_profile' post.author.username %}">
-                        @{{ post.author.username }}
-                    </a>
-
-                    <span class="post-date">
-                        {{ post.created_at|date:"d.m.Y H:i" }}
-                    </span>
+                        </div>
+                    {% endfor %}
                 </div>
-
-            </div>
-
-            {% if post.pet %}
-                <p class="post-pet-tag">🐾 {{ post.pet.name }}</p>
+                {% if post.comments.count > 2 %}
+                    <button class="comments-more-button" type="button" data-comments-toggle
+                            aria-controls="comments-{{ post.pk }}" aria-expanded="false"
+                            data-show-label="Tüm yorumları gör ({{ post.comments.count|add:"-2" }})"
+                            data-hide-label="Yorumları daralt">Tüm yorumları gör ({{ post.comments.count|add:"-2" }})</button>
+                {% endif %}
+            {% else %}
+                <p class="comments-first-hint">Henüz yorum yok. İlk yorumu sen yap.</p>
             {% endif %}
-            {% if post.caption %}
-                <p class="post-caption">{{ post.caption }}</p>
-            {% endif %}
 
-
-                            <div class="post-actions">
-                                <form method="post" action="{% url 'toggle_like' post.pk %}">
-                                    {% csrf_token %}
-                                    <button type="submit">
-                                        {% if post.pk in liked_post_ids %}
-                                            ❤️ Beğenmekten vazgeç
-                                        {% else %}
-                                            🤍 Beğen
-                                        {% endif %}
-                                        ({{ post.likes.count }})
-                                    </button>
-                                </form>
-
-                                {% if post.author_id == request.user.id %}
-                                    <a href="{% url 'edit_post' post.pk %}">✏️ Düzenle</a>
-
-                                    <form method="post"
-                                          action="{% url 'delete_post' post.pk %}"
-                                          onsubmit="return confirm('Bu gönderiyi silmek istediğine emin misin?');">
-                                        {% csrf_token %}
-                                        <button type="submit">🗑️ Sil</button>
-                                    </form>
-                                {% endif %}
-                            </div>
-
-                            <div class="post-comments">
-                                <div class="post-comments-heading">
-                                    <h4>Yorumlar{% if post.comments.count %} ({{ post.comments.count }}){% endif %}</h4>
-                                    {% if not post.comments.count %}
-                                        <span class="comments-empty-hint">İlk yorumu sen yap</span>
-                                    {% endif %}
-                                </div>
-
-                                {% if post.comments.count %}
-                                    <div class="post-comments-list" id="comments-{{ post.pk }}" data-comments-list>
-                                        {% for comment in post.comments.all %}
-                                            <div class="comment-item"{% if forloop.counter > 2 %} hidden{% endif %}>
-                                                <p><strong>@{{ comment.author.username }}</strong> {{ comment.text }}</p>
-                                                {% if comment.author_id == request.user.id %}
-                                                    <div class="comment-actions">
-                                                        <a href="{% url 'edit_comment' comment.pk %}">Düzenle</a>
-                                                        <form method="post" action="{% url 'delete_comment' comment.pk %}"
-                                                              onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
-                                                            {% csrf_token %}
-                                                            <button type="submit">Sil</button>
-                                                        </form>
-                                                    </div>
-                                                {% endif %}
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                    {% if post.comments.count > 2 %}
-                                        <button class="comments-more-button" type="button" data-comments-toggle
-                                                aria-controls="comments-{{ post.pk }}" aria-expanded="false"
-                                                data-show-label="Tüm yorumları gör ({{ post.comments.count|add:"-2" }})"
-                                                data-hide-label="Yorumları daralt">Tüm yorumları gör ({{ post.comments.count|add:"-2" }})</button>
-                                    {% endif %}
-                                {% endif %}
-
-                                <details class="comment-composer">
-                                    <summary>Yorum yaz</summary>
-                                    <form method="post" action="{% url 'add_comment' post.pk %}">
-                                        {% csrf_token %}
-                                        <textarea name="text" rows="2" maxlength="1000"
-                                                  placeholder="Yorumunu yaz..." required></textarea>
-                                        <button type="submit">Gönder</button>
-                                    </form>
-                                </details>
-                            </div>
-                        </article>
+            <details class="comment-composer">
+                <summary>Yorum yaz</summary>
+                <form method="post" action="{% url 'add_comment' post.pk %}">
+                    {% csrf_token %}
+                    <textarea name="text" rows="2" maxlength="1000"
+                              placeholder="Yorumunu yaz..." required></textarea>
+                    <button type="submit">Gönder</button>
+                </form>
+            </details>
+        </div>
+    </details>
+</article>
                     {% endfor %}
                 </div>
             {% else %}

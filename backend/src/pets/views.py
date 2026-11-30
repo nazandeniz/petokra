@@ -15,6 +15,7 @@ class PetSerializer(serializers.ModelSerializer):
             "species",
             "breed",
             "birth_date",
+            "photo",
             "photo_url",
             "notes",
             "bio",
@@ -38,6 +39,7 @@ class PublicPetSerializer(serializers.ModelSerializer):
             "name",
             "species",
             "breed",
+            "photo",
             "photo_url",
             "bio",
             "city",
@@ -79,6 +81,7 @@ class PublicPetListView(generics.ListAPIView):
 class PetListCreateView(generics.ListCreateAPIView):
     serializer_class = PetSerializer
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
         return Pet.objects.filter(owner=self.request.user)
@@ -90,6 +93,7 @@ class PetListCreateView(generics.ListCreateAPIView):
 class PetDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = PetSerializer
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
         return Pet.objects.filter(owner=self.request.user)
@@ -98,12 +102,24 @@ class PetDetailView(generics.RetrieveUpdateDestroyAPIView):
 class PostSerializer(serializers.ModelSerializer):
     author = serializers.ReadOnlyField(source="author.username")
     image_url = serializers.SerializerMethodField()
+    pet = serializers.PrimaryKeyRelatedField(
+        queryset=Pet.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    def validate_pet(self, pet):
+        request = self.context.get("request")
+        if pet and (request is None or pet.owner_id != request.user.pk):
+            raise serializers.ValidationError("You can only tag one of your own pets.")
+        return pet
 
     class Meta:
         model = Post
         fields = (
             "id",
             "author",
+            "pet",
             "image",
             "image_url",
             "caption",
@@ -126,7 +142,7 @@ class PostListCreateView(generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
-        return Post.objects.select_related("author").order_by("-created_at")
+        return Post.objects.select_related("author", "pet").order_by("-created_at")
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

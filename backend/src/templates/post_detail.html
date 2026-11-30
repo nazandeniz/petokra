@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8f4">
+    <title>{{ post.author.username }} tarafından paylaşılan gönderi | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    {% include "partials/site_header.html" %}
+
+    <main class="post-detail-page">
+        <a class="post-detail-back" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'discover' %}{% endif %}">
+            ← PetOkra'ya dön
+        </a>
+
+        <article class="post-detail-card" id="post-{{ post.pk }}">
+            <div class="post-detail-media">
+                {% if post.image %}
+                    <img src="{{ post.image.url }}"
+                         alt="{{ post.author.username }} tarafından paylaşılan fotoğraf">
+                {% elif post.video %}
+                    <video controls playsinline preload="metadata">
+                        <source src="{{ post.video.url }}">
+                        Tarayıcınız video oynatmayı desteklemiyor.
+                    </video>
+                {% else %}
+                    <div class="post-detail-empty-media" aria-label="Gönderide medya yok">🐾</div>
+                {% endif %}
+            </div>
+
+            <div class="post-detail-content">
+                <header class="post-detail-author">
+                    <a class="post-author-avatar" href="{% url 'user_profile' post.author.username %}">
+                        {% if post.author.profile.avatar %}
+                            <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}">
+                        {% else %}
+                            <span>{{ post.author.username|first|upper }}</span>
+                        {% endif %}
+                    </a>
+                    <div class="post-author-details">
+                        <a href="{% url 'user_profile' post.author.username %}">@{{ post.author.username }}</a>
+                        <span class="post-date">{{ post.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                </header>
+
+                {% if post.pet %}
+                    <p class="post-pet-tag">🐾 {{ post.pet.name }}</p>
+                {% endif %}
+                {% if post.caption %}
+                    <p class="post-detail-caption">{{ post.caption }}</p>
+                {% endif %}
+
+                <div class="post-detail-actions">
+                    {% if request.user.is_authenticated %}
+                        <form method="post" action="{% url 'toggle_like' post.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'post_detail' post.pk %}">
+                            <button class="post-icon-action" type="submit">
+                                {% if liked %}❤️{% else %}🤍{% endif %}
+                                <span>{{ post.likes.count }}</span>
+                            </button>
+                        </form>
+                    {% else %}
+                        <a class="post-icon-action" href="{% url 'login' %}">🤍 {{ post.likes.count }}</a>
+                    {% endif %}
+                    <span class="post-detail-comment-count">💬 {{ comments|length }} yorum</span>
+                    {% if request.user.is_authenticated and request.user.pk == post.author_id %}
+                        <a class="post-detail-edit" href="{% url 'edit_post' post.pk %}">Gönderiyi düzenle</a>
+                    {% endif %}
+                </div>
+
+                <section class="post-detail-comments" aria-labelledby="post-detail-comments-title">
+                    <h2 id="post-detail-comments-title">Yorumlar</h2>
+                    <div class="post-detail-comment-list">
+                        {% for comment in comments %}
+                            <article class="detail-comment" id="comment-{{ comment.pk }}" tabindex="-1">
+                                <div>
+                                    <a href="{% url 'user_profile' comment.author.username %}">@{{ comment.author.username }}</a>
+                                    <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"d.m.Y H:i" }}</time>
+                                </div>
+                                <p>{{ comment.text }}</p>
+                                {% if request.user.is_authenticated and comment.author_id == request.user.pk %}
+                                    <div class="detail-comment-actions">
+                                        <a href="{% url 'edit_comment' comment.pk %}">Düzenle</a>
+                                        <form method="post" action="{% url 'delete_comment' comment.pk %}"
+                                              onsubmit="return confirm('Bu yorumu silmek istediğine emin misin?');">
+                                            {% csrf_token %}
+                                            <button type="submit">Sil</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </article>
+                        {% empty %}
+                            <p class="post-detail-no-comments">Henüz yorum yok. İlk yorumu sen yap.</p>
+                        {% endfor %}
+                    </div>
+
+                    {% if request.user.is_authenticated %}
+                        <form class="post-detail-comment-form" method="post" action="{% url 'add_comment' post.pk %}">
+                            {% csrf_token %}
+                            <label class="sr-only" for="post-comment-text">Yorumun</label>
+                            <textarea id="post-comment-text" name="text" rows="3" maxlength="1000"
+                                      placeholder="Yorumunu yaz..." required></textarea>
+                            <button type="submit" class="primary-button">Yorum yap</button>
+                        </form>
+                    {% else %}
+                        <p class="post-detail-login-hint"><a href="{% url 'login' %}">Giriş yap</a> ve sohbete katıl.</p>
+                    {% endif %}
+                </section>
+            </div>
+        </article>
+    </main>
+</body>
+</html>

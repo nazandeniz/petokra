@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from pets.access import users_block_each_other
+from pets.access import blocked_user_ids, users_block_each_other
 from pets.models import Notification
 from .models import Conversation, Message
 
@@ -34,6 +34,20 @@ def _visible_conversation(user, conversation_id):
     if users_block_each_other(user, other):
         raise Http404
     return conversation, other
+
+
+@login_required
+@require_GET
+def unread_message_count(request):
+    unread_count = Message.objects.filter(
+        conversation__in=Conversation.objects.filter(
+            Q(user_one=request.user) | Q(user_two=request.user)
+        ),
+        read_at__isnull=True,
+    ).exclude(sender=request.user).exclude(
+        sender_id__in=blocked_user_ids(request.user)
+    ).count()
+    return JsonResponse({"unread_count": unread_count})
 
 
 @login_required

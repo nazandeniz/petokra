@@ -189,6 +189,9 @@ urlpatterns = [
     path("api/accounts/", include("accounts.urls")),
     path("api/pets/", include("pets.urls")),
 
+    # Özel mesajlaşma
+    path("mesajlar/", include("chat.urls")),
+
     # Dil değiştirme
     path("i18n/", include("django.conf.urls.i18n")),
 

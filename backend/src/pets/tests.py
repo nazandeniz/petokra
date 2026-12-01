@@ -1530,3 +1530,20 @@ class PostVisibilityTests(TestCase):
         self.client.force_login(self.follower)
         url = reverse("post_media", args=[self.followers_post.pk, "image"])
         self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_profile_only_shows_public_and_followed_posts(self):
+        self.client.force_login(self.stranger)
+        response = self.client.get(reverse("user_profile", args=[self.author.username]))
+        self.assertContains(response, "Everyone can see this")
+        self.assertNotContains(response, "Only followers can see this")
+
+    def test_followers_only_post_is_hidden_from_reels_for_non_followers(self):
+        self.followers_post.video.save(
+            "followers-only.mp4",
+            SimpleUploadedFile("followers-only.mp4", b"video", content_type="video/mp4"),
+            save=True,
+        )
+        self.client.force_login(self.stranger)
+        response = self.client.get(reverse("reels"))
+        self.assertNotContains(response, "Only followers can see this")
+

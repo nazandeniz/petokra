@@ -83,6 +83,7 @@
                     <div class="home-post-actions">
                         <form method="post" action="{% url 'toggle_like' post.pk %}">
                             {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'home' %}">
                             <button type="submit" class="home-like-button" aria-label="{% if post.pk in liked_post_ids %}{% trans 'Unlike' %}{% else %}{% trans 'Like' %}{% endif %}">
                                 {% if post.pk in liked_post_ids %}❤️{% else %}🤍{% endif %}
                                 <span>{{ post.likes.count }}</span>

@@ -250,7 +250,7 @@ class PublicPostListView(generics.ListAPIView):
             visibility=Post.VISIBILITY_PUBLIC
         ).exclude(
             author_id__in=blocked_user_ids(self.request.user)
-        ).select_related("author", "pet").order_by("-created_at")
+        ).select_related("author", "pet").order_by("-created_at")[:40]
 
 
 class PostListCreateView(generics.ListCreateAPIView):
@@ -261,7 +261,7 @@ class PostListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         return visible_posts_for(
             self.request.user
-        ).select_related("author", "pet").order_by("-created_at")
+        ).select_related("author", "pet").order_by("-created_at")[:50]
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

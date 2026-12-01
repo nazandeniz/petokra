@@ -440,18 +440,72 @@ class DeleteAccountForm(forms.Form):
 # --------------------------------------------------
 
 def home(request):
-    pets = (
-        request.user.pets.all()
-        if request.user.is_authenticated
-        else []
-    )
+    pets = []
+    posts = []
+    liked_post_ids = set()
+    suggested_pets = []
+    post_form = None
+
+    if request.user.is_authenticated:
+        pets = Pet.objects.filter(owner=request.user).order_by("-created_at")
+        post_form = PostForm(user=request.user)
+
+        if request.method == "POST" and "add_post" in request.POST:
+            post_form = PostForm(request.POST, request.FILES, user=request.user)
+            if post_form.is_valid():
+                post = post_form.save(commit=False)
+                post.author = request.user
+                post.save()
+                messages.success(request, _("Your post has been shared."))
+                return redirect("home")
+
+        following_ids = Follow.objects.filter(
+            follower=request.user
+        ).values_list("following_id", flat=True)
+
+        hidden_user_ids = _blocked_user_ids(request.user)
+        posts = (
+            Post.objects
+            .filter(Q(author=request.user) | Q(author_id__in=following_ids))
+            .exclude(author_id__in=hidden_user_ids)
+            .select_related("author", "author__profile", "pet")
+            .prefetch_related(
+                Prefetch(
+                    "likes",
+                    queryset=Like.objects.exclude(user_id__in=hidden_user_ids),
+                ),
+                Prefetch(
+                    "comments",
+                    queryset=Comment.objects.exclude(
+                        author_id__in=hidden_user_ids
+                    ).select_related("author"),
+                ),
+            )
+            .order_by("-created_at")[:50]
+        )
+        liked_post_ids = set(
+            Like.objects.filter(user=request.user, post__in=posts)
+            .values_list("post_id", flat=True)
+        )
+        suggested_pets = (
+            Pet.objects.filter(is_public=True)
+            .exclude(owner=request.user)
+            .exclude(owner_id__in=hidden_user_ids)
+            .select_related("owner")
+            .order_by("-created_at")[:5]
+        )
 
     return render(
         request,
         "home.html",
-        {"pets": pets},
+        {
+            "pets": pets,
+            "posts": posts,
+            "liked_post_ids": liked_post_ids,
+            "post_form": post_form,
+            "suggested_pets": suggested_pets,
+        },
     )
-
 
 # --------------------------------------------------
 # KAYIT

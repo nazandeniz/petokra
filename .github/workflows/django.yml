@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - integration/pet-discover
+      - feat/product-ui-refresh
   pull_request:
     branches:
       - main
       - integration/pet-discover
+      - feat/product-ui-refresh
 
 permissions:
   contents: read

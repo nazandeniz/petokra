@@ -423,6 +423,52 @@ class PetPhotosAndPostAssociationTests(TestCase):
         post = Post.objects.get(author=self.owner)
         self.assertEqual(post.pet, self.own_pet)
  
+
+
+    def test_post_api_accepts_video_upload_and_returns_playback_url(self):
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.owner)
+
+        response = api_client.post(
+            reverse("post-list-create"),
+            {
+                "caption": "A little video from Tarçın",
+                "video": SimpleUploadedFile(
+                    "tarcin.mp4",
+                    b"test-video-content",
+                    content_type="video/mp4",
+                ),
+                "pet": str(self.own_pet.pk),
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 201, response.data)
+        post = Post.objects.get(author=self.owner, caption="A little video from Tarçın")
+        self.assertTrue(post.video.name.endswith("tarcin.mp4"))
+        self.assertIn("/media/videos/", response.data["video_url"])
+        self.assertIsNone(response.data["image_url"])
+
+    def test_post_api_rejects_unsupported_video_extension(self):
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.owner)
+
+        response = api_client.post(
+            reverse("post-list-create"),
+            {
+                "caption": "An unsupported video",
+                "video": SimpleUploadedFile(
+                    "clip.mov",
+                    b"not-an-allowed-format",
+                    content_type="video/quicktime",
+                ),
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("video", response.data)
+
     def test_deleting_a_pet_keeps_its_posts_and_clears_the_association(self):
         post = Post.objects.create(
             author=self.owner,
@@ -1015,6 +1061,11 @@ class ReelsProfileNavigationTests(TestCase):
         self.assertContains(response, f"@{self.creator.username}")
 
     def test_profile_avatar_uses_a_dedicated_fillable_image_element(self):
+        self.creator.profile.avatar.save(
+            "reelcreator.png",
+            make_test_image("reelcreator.png"),
+            save=True,
+        )
         response = self.client.get(
             reverse("user_profile", args=[self.creator.username])
         )

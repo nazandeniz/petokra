@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from pets.models import Follow, Pet, Post, UserBlock
+from pets.models import Follow, Notification, Pet, Post, UserBlock
 
 User = get_user_model()
 
@@ -104,3 +104,49 @@ class UserBlockingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Engellenen hesaplar")
         self.assertContains(response, "Engeli kaldır")
+
+
+    def test_blocked_actor_is_hidden_from_notification_list_and_unread_badge(self):
+        Notification.objects.create(
+            recipient=self.alice,
+            actor=self.bob,
+            notification_type=Notification.TYPE_FOLLOW,
+        )
+        before = self.client.get(reverse("notification_unread_count"))
+        self.assertEqual(before.json()["unread_count"], 1)
+
+        UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
+        after = self.client.get(reverse("notification_unread_count"))
+        inbox = self.client.get(reverse("notifications"))
+
+        self.assertEqual(after.json()["unread_count"], 0)
+        self.assertNotContains(inbox, "@bob")
+
+    def test_blocked_users_cannot_open_each_others_follow_lists(self):
+        UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
+
+        followers = self.client.get(
+            reverse("user_followers", args=[self.bob.username])
+        )
+        following = self.client.get(
+            reverse("user_following", args=[self.bob.username])
+        )
+
+        self.assertEqual(followers.status_code, 404)
+        self.assertEqual(following.status_code, 404)
+
+    def test_blocked_follow_action_returns_to_own_profile_without_404(self):
+        UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
+
+        response = self.client.post(
+            reverse("toggle_follow", args=[self.bob.username])
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.url,
+            reverse("user_profile", args=[self.alice.username]),
+        )
+        self.assertFalse(
+            Follow.objects.filter(follower=self.alice, following=self.bob).exists()
+        )

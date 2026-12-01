@@ -15,10 +15,11 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Prefetch
 from django.utils import timezone
 from pets.models import Pet, Post, Like, Comment, Follow, Notification, Report, UserBlock
 from accounts.models import UserProfile
+from pets.access import blocked_user_ids as _blocked_user_ids, users_block_each_other as _users_block_each_other
 
 
 User = get_user_model()
@@ -409,25 +410,6 @@ def login_view(request):
 
 
 
-def _blocked_user_ids(user):
-    if not user.is_authenticated:
-        return set()
-    relationships = UserBlock.objects.filter(
-        Q(blocker=user) | Q(blocked=user)
-    ).values_list("blocker_id", "blocked_id")
-    return {
-        user_id
-        for blocker_id, blocked_id in relationships
-        for user_id in (blocker_id, blocked_id)
-        if user_id != user.pk
-    }
-
-
-def _users_block_each_other(first_user, second_user):
-    return UserBlock.objects.filter(
-        Q(blocker=first_user, blocked=second_user)
-        | Q(blocker=second_user, blocked=first_user)
-    ).exists()
 
 
 # --------------------------------------------------
@@ -484,7 +466,18 @@ def dashboard(request):
         )
         .exclude(author_id__in=_blocked_user_ids(request.user))
         .select_related("author", "author__profile", "pet")
-        .prefetch_related("likes", "comments__author")
+        .prefetch_related(
+            Prefetch(
+                "likes",
+                queryset=Like.objects.exclude(user_id__in=_blocked_user_ids(request.user)),
+            ),
+            Prefetch(
+                "comments",
+                queryset=Comment.objects.exclude(
+                    author_id__in=_blocked_user_ids(request.user)
+                ).select_related("author"),
+            ),
+        )
         .order_by("-created_at")
     )
 
@@ -758,7 +751,18 @@ def reels_view(request):
         .exclude(video="")
         .exclude(author_id__in=_blocked_user_ids(request.user))
         .select_related("author", "pet")
-        .prefetch_related("likes", "comments__author")
+        .prefetch_related(
+            Prefetch(
+                "likes",
+                queryset=Like.objects.exclude(user_id__in=_blocked_user_ids(request.user)),
+            ),
+            Prefetch(
+                "comments",
+                queryset=Comment.objects.exclude(
+                    author_id__in=_blocked_user_ids(request.user)
+                ).select_related("author"),
+            ),
+        )
         .order_by("-created_at")
     )
 
@@ -924,11 +928,11 @@ def toggle_follow(request, username):
     )
 
     # A blocked relationship cannot be followed in either direction.
-    if target_user == request.user or _users_block_each_other(request.user, target_user):
-        return redirect(
-            "user_profile",
-            username=target_user.username,
-        )
+    if target_user == request.user:
+        return redirect("user_profile", username=request.user.username)
+    if _users_block_each_other(request.user, target_user):
+        messages.info(request, _("This account is unavailable because of a block."))
+        return redirect("user_profile", username=request.user.username)
 
     follow = Follow.objects.filter(
         follower=request.user,
@@ -1005,6 +1009,8 @@ def unread_notification_count(request):
     unread_count = Notification.objects.filter(
         recipient=request.user,
         read_at__isnull=True,
+    ).exclude(
+        actor_id__in=_blocked_user_ids(request.user)
     ).count()
     return JsonResponse({"unread_count": unread_count})
 
@@ -1033,6 +1039,9 @@ def open_notification(request, pk):
         pk=pk,
         recipient=request.user,
     )
+
+    if _users_block_each_other(request.user, notification.actor):
+        return redirect("notifications")
 
     if notification.read_at is None:
         Notification.objects.filter(
@@ -1177,6 +1186,9 @@ def user_followers(request, username):
         username=username,
     )
 
+    if request.user.is_authenticated and _users_block_each_other(request.user, profile_user):
+        raise Http404
+
     relationships = (
         Follow.objects
         .filter(following=profile_user)
@@ -1206,6 +1218,9 @@ def user_following(request, username):
         User,
         username=username,
     )
+
+    if request.user.is_authenticated and _users_block_each_other(request.user, profile_user):
+        raise Http404
 
     relationships = (
         Follow.objects

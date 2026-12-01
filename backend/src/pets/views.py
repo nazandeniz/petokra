@@ -6,8 +6,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authentication import SessionAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
-from django.db.models import Q
-from .models import Pet, Post, UserBlock
+from .models import Pet, Post
+from .access import blocked_user_ids
 
 
 class PetSerializer(serializers.ModelSerializer):
@@ -68,15 +68,9 @@ class PublicPetListView(generics.ListAPIView):
             is_public=True
         ).select_related("owner")
         if self.request.user.is_authenticated:
-            pairs = UserBlock.objects.filter(
-                Q(blocker=self.request.user) | Q(blocked=self.request.user)
-            ).values_list("blocker_id", "blocked_id")
-            hidden_ids = {
-                user_id for blocker_id, blocked_id in pairs
-                for user_id in (blocker_id, blocked_id)
-                if user_id != self.request.user.pk
-            }
-            queryset = queryset.exclude(owner_id__in=hidden_ids)
+            queryset = queryset.exclude(
+                owner_id__in=blocked_user_ids(self.request.user)
+            )
 
         species = self.request.query_params.get("species")
         city = self.request.query_params.get("city")
@@ -122,17 +116,50 @@ class PetDetailView(generics.RetrieveUpdateDestroyAPIView):
 class PostSerializer(serializers.ModelSerializer):
     author = serializers.ReadOnlyField(source="author.username")
     image_url = serializers.SerializerMethodField()
+    video = serializers.FileField(write_only=True, required=False, allow_null=True)
+    video_url = serializers.SerializerMethodField()
     pet = serializers.PrimaryKeyRelatedField(
         queryset=Pet.objects.all(),
         required=False,
         allow_null=True,
     )
 
+    def validate_image(self, image):
+        if image and image.size > 50 * 1024 * 1024:
+            raise serializers.ValidationError(_("Photo and video posts must be 50 MB or smaller."))
+        return image
+
+    def validate_video(self, video):
+        if not video:
+            return video
+        if video.size > 50 * 1024 * 1024:
+            raise serializers.ValidationError(_("Photo and video posts must be 50 MB or smaller."))
+
+        extension = video.name.lower().rsplit(".", 1)[-1] if "." in video.name else ""
+        if extension not in {"mp4", "webm"}:
+            raise serializers.ValidationError(_("Videos must be MP4 or WEBM files."))
+
+        content_type = getattr(video, "content_type", None)
+        allowed_types = {"video/mp4", "video/webm", "application/octet-stream"}
+        if content_type and content_type not in allowed_types:
+            raise serializers.ValidationError(_("Please upload a valid MP4 or WEBM video."))
+        return video
+
     def validate_pet(self, pet):
         request = self.context.get("request")
         if pet and (request is None or pet.owner_id != request.user.pk):
             raise serializers.ValidationError(_("You can only tag one of your own pets."))
         return pet
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        image = attrs.get("image")
+        video = attrs.get("video")
+        if image and video:
+            raise serializers.ValidationError(
+                {"video": _("A post can contain a photo or a video, not both.")}
+            )
+        return attrs
 
     class Meta:
         model = Post
@@ -142,6 +169,8 @@ class PostSerializer(serializers.ModelSerializer):
             "pet",
             "image",
             "image_url",
+            "video",
+            "video_url",
             "caption",
             "created_at",
         )
@@ -155,6 +184,14 @@ class PostSerializer(serializers.ModelSerializer):
         url = obj.image.url
         return request.build_absolute_uri(url) if request else url
 
+    def get_video_url(self, obj):
+        request = self.context.get("request")
+        if not obj.video:
+            return None
+
+        url = obj.video.url
+        return request.build_absolute_uri(url) if request else url
+
 
 class PostListCreateView(generics.ListCreateAPIView):
     serializer_class = PostSerializer
@@ -162,17 +199,9 @@ class PostListCreateView(generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
-        pairs = UserBlock.objects.filter(
-            Q(blocker=self.request.user) | Q(blocked=self.request.user)
-        ).values_list("blocker_id", "blocked_id")
-        hidden_ids = {
-            user_id for blocker_id, blocked_id in pairs
-            for user_id in (blocker_id, blocked_id)
-            if user_id != self.request.user.pk
-        }
-        return Post.objects.exclude(author_id__in=hidden_ids).select_related(
-            "author", "pet"
-        ).order_by("-created_at")
+        return Post.objects.exclude(
+            author_id__in=blocked_user_ids(self.request.user)
+        ).select_related("author", "pet").order_by("-created_at")
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

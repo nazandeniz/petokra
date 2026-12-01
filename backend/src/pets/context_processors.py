@@ -1,4 +1,5 @@
 from .models import Notification
+from .access import blocked_user_ids
 
 
 def notification_counts(request):
@@ -9,5 +10,7 @@ def notification_counts(request):
     unread_count = Notification.objects.filter(
         recipient=request.user,
         read_at__isnull=True,
+    ).exclude(
+        actor_id__in=blocked_user_ids(request.user)
     ).count()
     return {"unread_notification_count": unread_count}

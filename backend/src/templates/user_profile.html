@@ -85,7 +85,7 @@
                     </button>
                     </form>
                     {% if not is_blocking %}
-                        <a class="secondary-button" href="{% url 'chat_start' profile_user.username %}">✉ {% trans "Send message" %}</a>
+                        <a class="secondary-button" href="{% url 'chat:chat_start' profile_user.username %}">✉ {% trans "Send message" %}</a>
                     {% endif %}
                 </div>
             {% else %}

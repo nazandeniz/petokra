@@ -33,7 +33,7 @@
                 {% csrf_token %}
                 <input type="hidden" name="action" value="update_email">
                 {{ email_form.as_p }}
-                <button class="settings-primary" type="submit">{% trans "Save email" %}</button>
+                <button class="settings-primary" type="submit">{% trans "Save account information" %}</button>
             </form>
             <p class="settings-note">{% trans "Changing your username also changes your profile address. Email changes are saved immediately; enter an address you can access." %}</p>
         </section>
@@ -54,7 +54,7 @@
 
         <section class="settings-card" id="settings-privacy">
             <h2>{% trans "Privacy and visibility" %}</h2>
-            <p>{% trans "Choose which of your pets can appear in public discovery. Private pets are visible only to you." %}</p>
+            <p>{% trans "Choose which pet profiles appear in public discovery. Private pet detail pages can only be viewed by you." %}</p>
             <div class="settings-pet-list">
                 {% for pet in pets %}
                     <div class="settings-row">

@@ -1064,7 +1064,7 @@ class DiscoverPetNavigationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
         self.assertIn('className = "discover-pet-title-link"', html)
-        self.assertIn("titleLink.href = ownerProfileUrl", html)
+        self.assertIn("titleLink.href = pet.pet_detail_url", html)
         self.assertIn('owner.href = ownerProfileUrl', html)
 
 class ReelsProfileNavigationTests(TestCase):

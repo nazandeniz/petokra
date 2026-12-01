@@ -1038,7 +1038,7 @@ def edit_profile(request):
 
 @login_required
 def account_settings(request):
-    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    profile, profile_created = UserProfile.objects.get_or_create(user=request.user)
 
     email_form = AccountDetailsForm(
         user=request.user,

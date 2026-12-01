@@ -344,7 +344,8 @@ class ProfileForm(forms.ModelForm):
 
     def save(self, commit=True):
         profile = super().save(commit=False)
-        if self.cleaned_data.get("clear_avatar") and not self.cleaned_data.get("avatar"):
+        has_new_avatar = bool(self.files.get(self.add_prefix("avatar")))
+        if self.cleaned_data.get("clear_avatar") and not has_new_avatar:
             profile.avatar = None
         if commit:
             profile.save()

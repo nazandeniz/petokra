@@ -93,11 +93,14 @@
     </section>
 
     {% if request.user == profile_user and blocked_users %}
-        <section class="profile-pets blocked-users-section">
-            <h2>{% trans "Blocked accounts" %}</h2>
-            <div class="profile-pet-list">
+        <details class="blocked-accounts-panel">
+            <summary>
+                <span>{% trans "Blocked accounts" %}</span>
+                <span class="blocked-accounts-count">{{ blocked_users|length }}</span>
+            </summary>
+            <div class="blocked-accounts-list">
                 {% for block in blocked_users %}
-                    <div class="profile-pet">
+                    <div class="blocked-account-row">
                         <strong>@{{ block.blocked.username }}</strong>
                         <form method="post" action="{% url 'toggle_block' block.blocked.username %}">
                             {% csrf_token %}
@@ -106,7 +109,7 @@
                     </div>
                 {% endfor %}
             </div>
-        </section>
+        </details>
     {% endif %}
 
     <section class="profile-pets">

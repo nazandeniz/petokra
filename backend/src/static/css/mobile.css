@@ -317,3 +317,75 @@
 @media (prefers-reduced-motion: reduce) {
   .site-header .nav-links a, .home-feature-card, .pet-card { transition: none; }
 }
+
+
+/* Block management stays available without taking over the profile page. */
+.blocked-accounts-panel {
+  margin: 22px 0 8px;
+  border: 1px solid #e4eae2;
+  border-radius: 15px;
+  background: #fff;
+  overflow: hidden;
+}
+.blocked-accounts-panel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 12px 15px;
+  color: #41584a;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+}
+.blocked-accounts-panel > summary::-webkit-details-marker { display: none; }
+.blocked-accounts-panel > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: #64816c;
+  font-size: 19px;
+  font-weight: 500;
+}
+.blocked-accounts-panel[open] > summary::after { content: "−"; }
+.blocked-accounts-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #edf5ed;
+  color: #38694b;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.blocked-accounts-list {
+  display: grid;
+  gap: 0;
+  padding: 0 14px 10px;
+}
+.blocked-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 0;
+  border-top: 1px solid #edf1eb;
+}
+.blocked-account-row > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #304b3a;
+  font-size: 13px;
+}
+.blocked-account-row form { margin: 0; flex: 0 0 auto; }
+.blocked-account-row .report-content-link { margin: 0; }
+@media (max-width: 600px) {
+  .blocked-accounts-panel { margin: 18px 0 6px; }
+  .blocked-accounts-panel > summary { min-height: 46px; padding: 10px 12px; }
+  .blocked-accounts-list { padding: 0 12px 8px; }
+  .blocked-account-row .report-content-link { min-height: 36px; padding: 6px 8px; }
+}

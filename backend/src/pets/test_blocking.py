@@ -53,3 +53,43 @@ class UserBlockingTests(TestCase):
     def test_block_is_mutual_for_profile_visibility(self):
         UserBlock.objects.create(blocker=self.bob, blocked=self.alice)
         self.assertEqual(self.client.get(reverse("user_profile", args=[self.bob.username])).status_code, 404)
+
+
+    def test_mutual_blocks_unblock_only_my_own_block_and_never_redirect_to_hidden_profile(self):
+        UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
+        UserBlock.objects.create(blocker=self.bob, blocked=self.alice)
+
+        response = self.client.post(reverse("toggle_block", args=[self.bob.username]))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("user_profile", args=[self.alice.username]))
+        own_profile = self.client.get(reverse("user_profile", args=[self.alice.username]))
+        self.assertEqual(own_profile.status_code, 200)
+        self.assertNotContains(own_profile, "Blocked accounts")
+        self.assertFalse(UserBlock.objects.filter(blocker=self.alice, blocked=self.bob).exists())
+        self.assertTrue(UserBlock.objects.filter(blocker=self.bob, blocked=self.alice).exists())
+        self.assertEqual(self.client.get(reverse("user_profile", args=[self.bob.username])).status_code, 404)
+
+        bob_client = self.client_class()
+        bob_client.force_login(self.bob)
+        bob_client.post(reverse("toggle_block", args=[self.alice.username]))
+        self.assertEqual(self.client.get(reverse("user_profile", args=[self.bob.username])).status_code, 200)
+
+    def test_blocked_accounts_list_contains_only_accounts_i_blocked(self):
+        UserBlock.objects.create(blocker=self.bob, blocked=self.alice)
+        response = self.client.get(reverse("user_profile", args=[self.alice.username]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Blocked accounts")
+        self.assertNotContains(response, "@bob")
+
+    def test_unblocking_removes_account_from_own_profile_list(self):
+        UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
+        response = self.client.get(reverse("user_profile", args=[self.alice.username]))
+        self.assertContains(response, "Blocked accounts")
+        self.assertContains(response, "@bob")
+
+        response = self.client.post(reverse("toggle_block", args=[self.bob.username]))
+        self.assertEqual(response.url, reverse("user_profile", args=[self.alice.username]))
+        response = self.client.get(reverse("user_profile", args=[self.alice.username]))
+        self.assertNotContains(response, "Blocked accounts")
+        self.assertNotContains(response, "@bob")

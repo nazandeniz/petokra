@@ -1,164 +1,177 @@
-
 {% load static i18n %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf8f2">
     <title>PetOkra — {% trans "Your pet's world" %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261201-1">
 </head>
 <body>
-
 {% include "partials/site_header.html" %}
 
-<main>
+{% if user.is_authenticated %}
+<main class="home-feed-shell">
+    {% if messages %}
+    <div class="message-list" role="status" aria-live="polite">
+        {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="home-welcome">
+        <div>
+            <p class="eyebrow">{% trans "YOUR PETOKRA COMMUNITY" %}</p>
+            <h1>{% trans "A happier day starts with a paw." %}</h1>
+            <p>{% trans "Catch up with the pets and people you follow." %}</p>
+        </div>
+        <a class="home-discover-cta" href="{% url 'discover' %}">⌕ {% trans "Discover pets" %}</a>
+    </section>
+
+    <div class="home-feed-layout">
+        <section class="home-main-column" aria-label="{% trans 'Community feed' %}">
+            <section class="home-compose-card">
+                <div class="home-compose-heading">
+                    <span class="home-compose-avatar">
+                        {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">
+                        {% else %}{{ user.username|first|upper }}{% endif %}
+                    </span>
+                    <div><strong>{% trans "Share a little moment" %}</strong><span>{% trans "What is your pet up to today?" %}</span></div>
+                </div>
+                <details class="home-compose-details" {% if post_form.errors %}open{% endif %}>
+                    <summary>＋ {% trans "Create a post" %}</summary>
+                    <form method="post" enctype="multipart/form-data" class="home-post-form">
+                        {% csrf_token %}
+                        {{ post_form.as_p }}
+                        <button class="primary-button" type="submit" name="add_post">{% trans "Share with the community" %}</button>
+                    </form>
+                </details>
+            </section>
+
+            <div class="home-feed-heading">
+                <div><p class="eyebrow">{% trans "FRESH FROM YOUR CIRCLE" %}</p><h2>{% trans "Your feed" %}</h2></div>
+                <span>{% trans "Newest first" %}</span>
+            </div>
+
+            {% if posts %}
+                {% for post in posts %}
+                <article class="home-post-card" id="post-{{ post.pk }}">
+                    <header class="home-post-author">
+                        <a class="home-post-avatar" href="{% url 'user_profile' post.author.username %}">
+                            {% if post.author.profile.avatar %}<img src="{{ post.author.profile.avatar.url }}" alt="">
+                            {% else %}{{ post.author.username|first|upper }}{% endif %}
+                        </a>
+                        <div class="home-post-author-copy">
+                            <a href="{% url 'user_profile' post.author.username %}">@{{ post.author.username }}</a>
+                            <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"d.m.Y · H:i" }}</time>
+                        </div>
+                        {% if post.pet %}<a class="home-post-pet-chip" href="{% url 'pet_detail' post.pet.pk %}">🐾 {{ post.pet.name }}</a>{% endif %}
+                    </header>
+
+                    {% if post.image %}
+                    <a class="home-post-media" href="{% url 'post_detail' post.pk %}">
+                        <img src="{{ post.image.url }}" alt="{% trans 'Photo shared by' %} @{{ post.author.username }}" loading="lazy" data-image-fallback>
+                        <span class="media-placeholder" data-image-placeholder hidden>🐾</span>
+                    </a>
+                    {% elif post.video %}
+                    <div class="home-post-media home-post-video"><video controls playsinline preload="metadata"><source src="{{ post.video.url }}">{% trans "Your browser does not support video playback." %}</video></div>
+                    {% endif %}
+
+                    {% if post.caption %}<p class="home-post-caption">{{ post.caption }}</p>{% endif %}
+
+                    <div class="home-post-actions">
+                        <form method="post" action="{% url 'toggle_like' post.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="home-like-button" aria-label="{% if post.pk in liked_post_ids %}{% trans 'Unlike' %}{% else %}{% trans 'Like' %}{% endif %}">
+                                {% if post.pk in liked_post_ids %}❤️{% else %}🤍{% endif %}
+                                <span>{{ post.likes.count }}</span>
+                            </button>
+                        </form>
+                        <a href="{% url 'post_detail' post.pk %}#comments">{% trans "Comments" %} · {{ post.comments.count }}</a>
+                        {% if post.author_id == user.id %}
+                            <a href="{% url 'edit_post' post.pk %}">{% trans "Edit" %}</a>
+                        {% else %}
+                            <a href="{% url 'report_post' post.pk %}">⚑ {% trans "Report" %}</a>
+                        {% endif %}
+                        <a class="home-view-post" href="{% url 'post_detail' post.pk %}">{% trans "Open post" %} →</a>
+                    </div>
+                    {% if post.comments.all %}
+                    <div class="home-comment-preview">
+                        {% for comment in post.comments.all|slice:":2" %}
+                        <p><strong>@{{ comment.author.username }}</strong> {{ comment.text }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="home-empty-feed">
+                    <span>🐾</span>
+                    <h3>{% trans "Your feed is waiting for its first story." %}</h3>
+                    <p>{% trans "Follow pet parents in Discover or share a moment with your own pet to get things started." %}</p>
+                    <a class="primary-button" href="{% url 'discover' %}">{% trans "Find your community" %}</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <aside class="home-side-column">
+            <section class="home-side-card">
+                <p class="eyebrow">{% trans "YOUR LITTLE CORNER" %}</p>
+                <div class="home-account-mini">
+                    <span class="home-account-avatar">
+                        {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">
+                        {% else %}{{ user.username|first|upper }}{% endif %}
+                    </span>
+                    <div><strong>@{{ user.username }}</strong><a href="{% url 'user_profile' user.username %}">{% trans "View profile" %}</a></div>
+                </div>
+                <div class="home-side-stats"><div><strong>{{ pets|length }}</strong><span>{% trans "My pets" %}</span></div><div><strong>{{ posts|length }}</strong><span>{% trans "Feed posts" %}</span></div></div>
+                <a class="home-side-link" href="{% url 'dashboard' %}">{% trans "Manage my pets" %} →</a>
+            </section>
+
+            <section class="home-side-card home-discover-card">
+                <p class="eyebrow">{% trans "MEET THE NEIGHBOURS" %}</p>
+                <h3>{% trans "Pets to discover" %}</h3>
+                {% for pet in suggested_pets %}
+                <a class="home-suggested-pet" href="{% url 'pet_detail' pet.pk %}">
+                    <span class="home-suggested-avatar">
+                        {% if pet.photo %}<img src="{{ pet.photo.url }}" alt="">
+                        {% elif pet.photo_url %}<img src="{{ pet.photo_url }}" alt="">
+                        {% elif pet.species == "cat" %}🐱{% elif pet.species == "dog" %}🐶{% elif pet.species == "bird" %}🐦{% else %}🐾{% endif %}
+                    </span>
+                    <span><strong>{{ pet.name }}</strong><small>@{{ pet.owner.username }}{% if pet.city %} · {{ pet.city }}{% endif %}</small></span>
+                    <span class="home-suggest-arrow">→</span>
+                </a>
+                {% empty %}
+                <p class="home-side-muted">{% trans "New friends are waiting to be discovered." %}</p>
+                {% endfor %}
+                <a class="home-side-link" href="{% url 'discover' %}">{% trans "Explore all pets" %} →</a>
+            </section>
+
+            <p class="home-side-note">🐾 {% trans "A kinder, happier corner of the internet for every paw." %}</p>
+        </aside>
+    </div>
+</main>
+{% else %}
+<main class="home-public">
     <section class="hero">
         <p class="eyebrow">{% trans "FOR OUR FURRY FRIENDS" %}</p>
-
-        <h1>
-            {% blocktrans %}
-                Their world,<br>made brighter by your love.
-            {% endblocktrans %}
-        </h1>
-
-        <p class="intro">
-            {% trans "Keep your pets' profiles in one place. Organize their details and give them better care." %}
-        </p>
-
+        <h1>{% blocktrans %}Their world,<br>made brighter by your love.{% endblocktrans %}</h1>
+        <p class="intro">{% trans "A social home for pets and the people who love them. Share moments, discover new friends and keep your pet family close." %}</p>
         <div class="hero-actions">
-        {% if user.is_authenticated %}
-            <a class="primary-button" href="{% url 'dashboard' %}">
-                {% trans "View my pets" %}
-            </a>
+            <a class="primary-button" href="{% url 'register' %}">{% trans "Join the PetOkra community" %}</a>
             <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
-        {% else %}
-            <a class="primary-button" href="{% url 'register' %}">
-                {% trans "Create your pet family" %}
-            </a>
-            <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
-        {% endif %}
         </div>
     </section>
-
-    <section class="home-features">
-        <div class="home-features-heading">
-            <p class="eyebrow">{% trans "A SOCIAL HOME FOR PETS" %}</p>
-            <h2>{% trans "A little more together, every day." %}</h2>
-            <p class="muted">{% trans "Give your pet a profile, share your favorite moments and meet nearby members of the PetOkra community." %}</p>
-        </div>
-        <div class="home-feature-grid">
-            <article class="home-feature-card">
-                <span class="home-feature-icon">🐾</span>
-                <h3>{% trans "Create their profile" %}</h3>
-                <p>{% trans "Keep a personal profile for every pet and decide what the community can see." %}</p>
-            </article>
-            <article class="home-feature-card">
-                <span class="home-feature-icon">📸</span>
-                <h3>{% trans "Share little moments" %}</h3>
-                <p>{% trans "Post photos and videos, leave comments and keep up with the people you follow." %}</p>
-            </article>
-            <article class="home-feature-card">
-                <span class="home-feature-icon">🌍</span>
-                <h3>{% trans "Find new friends" %}</h3>
-                <p>{% trans "Discover public pet profiles and connect with other pet parents." %}</p>
-            </article>
-        </div>
-    </section>
-
-    <section class="pets-section" id="pets">
-        <div class="home-community-intro">
-            <p class="eyebrow">{% trans "A COMMUNITY FOR EVERY PAW" %}</p>
-            <h2>{% trans "Find their next best friend." %}</h2>
-            <p class="muted">{% trans "Explore public pet profiles and meet the people behind them." %}</p>
-            <a class="secondary-button" href="{% url 'discover' %}">{% trans "Explore the community" %} →</a>
-        </div>
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">
-                    {% trans "THE PAWSOME MEMBERS OF YOUR FAMILY" %}
-                </p>
-                <h2>{% trans "My pets" %}</h2>
-            </div>
-
-            {% if user.is_authenticated %}
-                <span class="pet-count">
-                    {% blocktrans count count=pets|length %}
-                        {{ count }} profile
-                    {% plural %}
-                        {{ count }} profiles
-                    {% endblocktrans %}
-                </span>
-            {% endif %}
-        </div>
-
-        {% if user.is_authenticated %}
-            {% if pets %}
-                <div class="pet-grid">
-                    {% for pet in pets %}
-                        <article class="pet-card">
-                            <div class="pet-avatar{% if pet.photo or pet.photo_url %} has-photo{% endif %}">
-                                {% if pet.photo %}
-                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" data-image-fallback role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
-                                {% elif pet.photo_url %}
-                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" data-image-fallback role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
-                                {% endif %}
-                                <span class="pet-avatar-placeholder media-placeholder" data-image-placeholder {% if pet.photo or pet.photo_url %}hidden{% endif %}>
-                                    {% if pet.species == "cat" %}🐱{% elif pet.species == "dog" %}🐶{% elif pet.species == "bird" %}🐦{% else %}🐾{% endif %}
-                                </span>
-                            </div>
-
-                            <h3>{{ pet.name }}</h3>
-                            <p>{{ pet.get_species_display }}</p>
-
-                            {% if pet.breed %}
-                                <p class="muted">{{ pet.breed }}</p>
-                            {% endif %}
-                        </article>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="login-card">
-                    <span class="login-icon">🐾</span>
-
-                    <h3>{% trans "Add your first pet" %}</h3>
-
-                    <p>
-                        {% trans "Create a pet profile and keep all their details in one place." %}
-                    </p>
-
-                    <a class="primary-button" href="/panelim/">
-                        {% trans "Add a pet" %}
-                    </a>
-                </div>
-            {% endif %}
-        {% else %}
-            <div class="login-card">
-                <span class="login-icon">🐾</span>
-
-                <h3>{% trans "Bring your furry family together" %}</h3>
-
-                <p>
-                    {% trans "Create your free account and keep your pets' profiles in one place." %}
-                </p>
-
-                <a class="primary-button" href="/register/">
-                    {% trans "Sign up for free" %}
-                </a>
-
-                <p>
-                    {% trans "Already have an account?" %}
-                    <a href="/login/">{% trans "Log in" %}</a>
-                </p>
-            </div>
-        {% endif %}
+    <section class="home-public-features">
+        <div><span>🐾</span><h2>{% trans "Every pet has a story" %}</h2><p>{% trans "Create a profile for every member of your furry family." %}</p></div>
+        <div><span>📸</span><h2>{% trans "Share the little moments" %}</h2><p>{% trans "Post photos and videos and keep up with your community." %}</p></div>
+        <div><span>🌍</span><h2>{% trans "Find their next best friend" %}</h2><p>{% trans "Discover public pet profiles and connect with pet parents." %}</p></div>
     </section>
 </main>
+{% endif %}
 
-<footer>
-    {% trans "PetOkra · Made with love for every paw." %}
-</footer>
-
+<footer>{% trans "PetOkra · Made with love for every paw." %}</footer>
 {% include "partials/media_lightbox.html" %}
 </body>
 </html>

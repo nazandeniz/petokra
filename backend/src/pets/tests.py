@@ -1105,3 +1105,80 @@ class ReelsProfileNavigationTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="profile-avatar-image"')
+
+
+
+class PublicPetDetailPageTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="detailowner",
+            password="Safe-test-password-123",
+        )
+        self.visitor = User.objects.create_user(
+            username="detailvisitor",
+            password="Safe-test-password-123",
+        )
+        self.public_pet = Pet.objects.create(
+            owner=self.owner,
+            name="Zeze",
+            species="dog",
+            breed="Cane Corso",
+            city="Istanbul",
+            bio="A gentle big friend",
+            is_public=True,
+        )
+        self.private_pet = Pet.objects.create(
+            owner=self.owner,
+            name="PrivateMisket",
+            species="cat",
+            is_public=False,
+        )
+
+    def test_public_pet_detail_shows_pet_information_and_owner_link(self):
+        response = self.client.get(reverse("pet_detail", args=[self.public_pet.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Zeze")
+        self.assertContains(response, "Cane Corso")
+        self.assertContains(
+            response,
+            reverse("user_profile", args=[self.owner.username]),
+        )
+
+    def test_private_pet_detail_is_hidden_from_anonymous_and_other_users(self):
+        anonymous_response = self.client.get(
+            reverse("pet_detail", args=[self.private_pet.pk])
+        )
+        self.assertEqual(anonymous_response.status_code, 404)
+
+        self.client.force_login(self.visitor)
+        visitor_response = self.client.get(
+            reverse("pet_detail", args=[self.private_pet.pk])
+        )
+        self.assertEqual(visitor_response.status_code, 404)
+
+    def test_owner_can_view_their_own_private_pet_detail(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("pet_detail", args=[self.private_pet.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "PrivateMisket")
+
+    def test_blocked_relationship_hides_public_pet_detail(self):
+        from pets.models import UserBlock
+
+        self.client.force_login(self.visitor)
+        UserBlock.objects.create(blocker=self.owner, blocked=self.visitor)
+
+        response = self.client.get(reverse("pet_detail", args=[self.public_pet.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_profile_pet_name_and_card_open_pet_detail(self):
+        profile = self.client.get(
+            reverse("user_profile", args=[self.owner.username])
+        )
+        self.assertEqual(profile.status_code, 200)
+        self.assertContains(
+            profile,
+            f'href="{reverse("pet_detail", args=[self.public_pet.pk])}"',
+        )

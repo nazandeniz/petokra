@@ -1,0 +1,74 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% blocktrans with name=pet.name %}Meet {{ name }} on PetOkra.{% endblocktrans %}">
+    <title>{{ pet.name }} | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% include "partials/site_header.html" %}
+<main class="pet-detail-page">
+    <a class="pet-detail-back" href="{% url 'user_profile' pet.owner.username %}">← {% trans "Back to owner profile" %}</a>
+
+    <article class="pet-detail-card">
+        <div class="pet-detail-photo">
+            {% if pet.photo %}
+                <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
+            {% elif pet.photo_url %}
+                <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
+            {% else %}
+                <span class="profile-pet-placeholder" aria-hidden="true">
+                    {% if pet.species == "cat" %}🐱{% elif pet.species == "dog" %}🐶{% elif pet.species == "bird" %}🐦{% else %}🐾{% endif %}
+                </span>
+            {% endif %}
+        </div>
+        <div class="pet-detail-info">
+            <p class="eyebrow">{% trans "PET PROFILE" %}</p>
+            <h1>{{ pet.name }}</h1>
+            <p class="pet-detail-species">{{ pet.get_species_display }}</p>
+            <dl class="pet-detail-facts">
+                {% if pet.breed %}
+                    <div><dt>{% trans "Breed" %}</dt><dd>{{ pet.breed }}</dd></div>
+                {% endif %}
+                {% if pet.city %}
+                    <div><dt>{% trans "City" %}</dt><dd>{{ pet.city }}</dd></div>
+                {% endif %}
+                {% if pet.birth_date %}
+                    <div><dt>{% trans "Birth date" %}</dt><dd>{{ pet.birth_date|date:"d.m.Y" }}</dd></div>
+                {% endif %}
+                <div><dt>{% trans "Profile visibility" %}</dt><dd>{% if pet.is_public %}{% trans "Public" %}{% else %}{% trans "Private" %}{% endif %}</dd></div>
+            </dl>
+            {% if pet.bio %}<p class="pet-detail-bio">{{ pet.bio }}</p>{% endif %}
+            <a class="pet-detail-owner" href="{% url 'user_profile' pet.owner.username %}">
+                <span aria-hidden="true">👤</span> @{{ pet.owner.username }}
+            </a>
+        </div>
+    </article>
+
+    {% if posts %}
+        <section class="pet-detail-posts">
+            <h2>{% trans "Posts featuring" %} {{ pet.name }}</h2>
+            <div class="pet-detail-post-grid">
+                {% for post in posts %}
+                    <article class="pet-detail-post">
+                        <a href="{% url 'post_detail' post.pk %}">
+                            {% if post.image %}
+                                <img src="{{ post.image.url }}" alt="{{ pet.name }}" loading="lazy">
+                            {% elif post.video %}
+                                <video src="{{ post.video.url }}" muted preload="metadata"></video>
+                            {% endif %}
+                            {% if post.caption %}<p>{{ post.caption|truncatechars:90 }}</p>{% endif %}
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</main>
+<footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
+{% include "partials/media_lightbox.html" %}
+</body>
+</html>

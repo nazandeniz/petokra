@@ -122,12 +122,23 @@
 
         <div class="profile-pet-list">
             {% for pet in pets %}
-                <div class="profile-pet">
-                    <strong>{{ pet.name }}</strong>
-                    <span>{{ pet.get_species_display }}{% if pet.city %} · {{ pet.city }}{% endif %}</span>
-                    {% if pet.photo %}<img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="profile-pet-photo" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">{% elif pet.photo_url %}<img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="profile-pet-photo" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">{% endif %}
-                    {% if pet.bio %}<p class="muted">{{ pet.bio }}</p>{% endif %}
-                </div>
+                <article class="profile-pet">
+                    <a class="profile-pet-open" href="{% url 'pet_detail' pet.pk %}" aria-label="{% trans 'Open pet profile' %}: {{ pet.name }}">
+                        {% if pet.photo %}
+                            <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="profile-pet-photo" loading="lazy">
+                        {% elif pet.photo_url %}
+                            <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" class="profile-pet-photo" loading="lazy">
+                        {% else %}
+                            <span class="profile-pet-placeholder" aria-hidden="true">
+                                {% if pet.species == "cat" %}🐱{% elif pet.species == "dog" %}🐶{% elif pet.species == "bird" %}🐦{% else %}🐾{% endif %}
+                            </span>
+                        {% endif %}
+                        <strong>{{ pet.name }}</strong>
+                        <span>{{ pet.get_species_display }}{% if pet.city %} · {{ pet.city }}{% endif %}</span>
+                        {% if pet.bio %}<p class="muted">{{ pet.bio }}</p>{% endif %}
+                        <span class="profile-pet-cta">{% trans "View pet" %} →</span>
+                    </a>
+                </article>
             {% empty %}
                 <p class="muted">{% trans "No pets have been added yet." %}</p>
             {% endfor %}

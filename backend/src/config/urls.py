@@ -40,6 +40,13 @@ urlpatterns = [
     path("pet/<int:pk>/duzenle/", views.edit_pet, name="edit_pet"),
     path("pet/<int:pk>/sil/", views.delete_pet, name="delete_pet"),
 
+    # Public pet detail page
+    path(
+        "hayvan/<int:pk>/",
+        views.pet_detail,
+        name="pet_detail",
+    ),
+
     # Kullanıcı profili
     path(
         "kullanici/<str:username>/",

@@ -889,6 +889,47 @@ def user_profile(request, username):
     )
 
 
+def pet_detail(request, pk):
+    pet = get_object_or_404(
+        Pet.objects.select_related("owner"),
+        pk=pk,
+    )
+
+    # Public pets can be viewed by anyone. Private pets are visible only
+    # to their owner, and never across a blocked relationship.
+    if not pet.is_public and not (
+        request.user.is_authenticated and request.user.pk == pet.owner_id
+    ):
+        raise Http404
+
+    if request.user.is_authenticated and _users_block_each_other(
+        request.user,
+        pet.owner,
+    ):
+        raise Http404
+
+    hidden_user_ids = _blocked_user_ids(request.user)
+    posts = (
+        Post.objects.filter(pet=pet)
+        .exclude(author_id__in=hidden_user_ids)
+        .select_related("author", "author__profile", "pet")
+        .order_by("-created_at")
+    )
+
+    return render(
+        request,
+        "pet_detail.html",
+        {
+            "pet": pet,
+            "posts": posts,
+            "is_owner": (
+                request.user.is_authenticated
+                and request.user.pk == pet.owner_id
+            ),
+        },
+    )
+
+
 # --------------------------------------------------
 # PROFİL DÜZENLEME
 # --------------------------------------------------

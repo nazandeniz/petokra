@@ -22,8 +22,16 @@
                 <a href="{% url 'reels' %}"{% if request.resolver_match.url_name == 'reels' %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">▻</span> {% trans "Reels" %}
                 </a>
-                <a href="{% url 'chat:chat_inbox' %}"{% if request.resolver_match.url_name == 'chat_inbox' or request.resolver_match.url_name == 'chat_conversation' %} aria-current="page"{% endif %}>
+                <a class="message-nav-link"
+                   href="{% url 'chat:chat_inbox' %}"
+                   data-count-url="{% url 'chat:unread_message_count' %}"
+                   data-unread-label="{% trans 'unread' %}"
+                   {% if request.resolver_match.url_name == 'chat_inbox' or request.resolver_match.url_name == 'chat_conversation' %}aria-current="page"{% endif %}>
                     <span aria-hidden="true">✉</span> {% trans "Messages" %}
+                    <span id="message-count-badge"
+                          class="notification-nav-badge"
+                          aria-label="{% trans 'unread' %}"
+                          hidden></span>
                 </a>
                 <a class="notification-nav-link"
                    aria-label="{% trans 'Notifications' %}"
@@ -42,6 +50,9 @@
                 <a href="{% url 'user_profile' request.user.username %}"{% if request.resolver_match.url_name == 'user_profile' and request.resolver_match.kwargs.username == request.user.username %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">◉</span> {% trans "Profile" %}
                 </a>
+                <a href="{% url 'settings' %}"{% if request.resolver_match.url_name == 'settings' %} aria-current="page"{% endif %}>
+                    <span aria-hidden="true">⚙</span> {% trans "Settings" %}
+                </a>
             {% else %}
                 <a href="{% url 'login' %}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
                     {% trans "Log in" %}
@@ -50,7 +61,6 @@
         </nav>
 
         <div class="nav-actions">
-            {% include "partials/language_selector.html" %}
             {% if request.user.is_authenticated %}
                 <form method="post" action="{% url 'logout' %}" class="logout-form">
                     {% csrf_token %}
@@ -69,7 +79,7 @@
 (() => {
     const mobileCss = document.createElement("link");
     mobileCss.rel = "stylesheet";
-    mobileCss.href = "{% static 'css/mobile.css' %}?v=20261201-13";
+    mobileCss.href = "{% static 'css/mobile.css' %}?v=20261202-grid-nav-1";
     mobileCss.dataset.petokraMobile = "true";
     document.head.appendChild(mobileCss);
 })();
@@ -85,11 +95,13 @@
 })();
 
 (() => {
-    const link = document.querySelector('.notification-nav-link[data-count-url]');
-    const badge = document.getElementById('notification-count-badge');
-    if (!link || !badge) return;
+    const links = [
+        { link: document.querySelector('.notification-nav-link[data-count-url]'), badge: document.getElementById('notification-count-badge') },
+        { link: document.querySelector('.message-nav-link[data-count-url]'), badge: document.getElementById('message-count-badge') }
+    ].filter(item => item.link && item.badge);
+    if (!links.length) return;
 
-    const refreshUnreadCount = async () => {
+    const refreshUnreadCount = async ({ link, badge }) => {
         try {
             const response = await fetch(link.dataset.countUrl, {
                 credentials: 'same-origin',
@@ -109,7 +121,9 @@
         }
     };
 
-    window.setInterval(refreshUnreadCount, 30000);
+    const refreshAllUnreadCounts = () => links.forEach(refreshUnreadCount);
+    refreshAllUnreadCounts();
+    window.setInterval(refreshAllUnreadCounts, 5000);
 })();
 </script>
 

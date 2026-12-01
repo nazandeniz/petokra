@@ -1383,6 +1383,8 @@ def unread_notification_count(request):
         read_at__isnull=True,
     ).exclude(
         actor_id__in=_blocked_user_ids(request.user)
+    ).exclude(
+        notification_type=Notification.TYPE_MESSAGE
     ).count()
     return JsonResponse({"unread_count": unread_count})
 
@@ -1393,6 +1395,7 @@ def notifications_view(request):
         Notification.objects
         .filter(recipient=request.user)
         .exclude(actor_id__in=_blocked_user_ids(request.user))
+        .exclude(notification_type=Notification.TYPE_MESSAGE)
         .select_related("actor", "actor__profile", "post", "comment")
         .order_by("-created_at")[:100]
     )
@@ -1421,6 +1424,16 @@ def open_notification(request, pk):
             recipient=request.user,
             read_at__isnull=True,
         ).update(read_at=timezone.now())
+
+    if notification.notification_type == Notification.TYPE_MESSAGE:
+        from chat.models import Conversation
+        conversation = Conversation.objects.filter(
+            Q(user_one=request.user, user_two=notification.actor)
+            | Q(user_two=request.user, user_one=notification.actor)
+        ).first()
+        if conversation:
+            return redirect("chat:chat_conversation", conversation_id=conversation.pk)
+        return redirect("chat:chat_inbox")
 
     if notification.notification_type == Notification.TYPE_FOLLOW:
         return redirect(

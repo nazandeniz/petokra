@@ -346,6 +346,37 @@ footer { padding: 28px max(24px, calc((100vw - var(--content)) / 2)); color: var
 
 /* Utilities */
 .empty-state { padding:34px; border:1px dashed #cdd8cf; border-radius:18px; text-align:center; color:var(--muted); }
+/* Mobile primary navigation: keep links on one swipeable row. */
+@media (max-width: 760px) {
+  .site-header .navbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 10px 16px;
+  }
+  .site-header .brand { order: 1; }
+  .site-header .nav-actions { order: 2; margin-left: auto; }
+  .site-header .nav-links {
+    order: 3;
+    display: flex;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .site-header .nav-links::-webkit-scrollbar { display: none; }
+  .site-header .nav-links a { flex: 0 0 auto; }
+}
+
 @media (max-width: 760px) {
   .navbar { position:static; flex-wrap:wrap; gap:12px; padding:12px 5%; }
   .brand { font-size:22px; }

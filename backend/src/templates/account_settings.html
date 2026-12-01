@@ -27,6 +27,7 @@
     </header>
 
     <nav class="settings-nav" aria-label="{% trans 'Settings sections' %}">
+        <a href="#settings-language">{% trans "Language" %}</a>
         <a href="#settings-account">{% trans "Account information" %}</a>
         <a href="#settings-profile">{% trans "Profile details" %}</a>
         <a href="#settings-privacy">{% trans "Privacy and visibility" %}</a>
@@ -35,6 +36,12 @@
     </nav>
 
     <div class="settings-layout">
+        <section class="settings-card" id="settings-language">
+            <h2>{% trans "Language" %}</h2>
+            <p>{% trans "Choose the language you want to use across PetOkra." %}</p>
+            {% include "partials/language_selector.html" %}
+        </section>
+
         <section class="settings-card" id="settings-account">
             <h2>{% trans "Account information" %}</h2>
             <p>{% trans "Your username identifies your account and is used in your profile address." %}</p>

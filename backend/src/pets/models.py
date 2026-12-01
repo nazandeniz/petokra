@@ -232,11 +232,13 @@ class Notification(models.Model):
     TYPE_FOLLOW = "follow"
     TYPE_LIKE = "like"
     TYPE_COMMENT = "comment"
+    TYPE_MESSAGE = "message"
 
     TYPE_CHOICES = [
         (TYPE_FOLLOW, _("started following you")),
         (TYPE_LIKE, _("liked your post")),
         (TYPE_COMMENT, _("commented on your post")),
+        (TYPE_MESSAGE, _("sent you a message")),
     ]
 
     recipient = models.ForeignKey(

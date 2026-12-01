@@ -80,11 +80,11 @@ def conversation_detail(request, conversation_id):
                 Conversation.objects.filter(pk=conversation.pk).update(updated_at=timezone.now())
             return redirect("chat:chat_conversation", conversation_id=conversation.pk)
     Message.objects.filter(conversation=conversation, read_at__isnull=True).exclude(sender=request.user).update(read_at=timezone.now())
-    chat_messages = conversation.messages.select_related("sender").all()[:300]
+    chat_messages = list(conversation.messages.select_related("sender").all()[:300])
     return render(request, "chat/conversation.html", {
         "conversation": conversation, "other_user": other,
         "chat_messages": chat_messages,
-        "last_message_id": chat_messages.order_by("-pk").values_list("pk", flat=True).first() or 0,
+        "last_message_id": chat_messages[-1].pk if chat_messages else 0,
     })
 
 

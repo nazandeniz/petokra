@@ -1,4 +1,5 @@
 from django.utils.translation import gettext as _
+from django.core.files.images import get_image_dimensions
 
 from rest_framework import generics, serializers
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -12,8 +13,19 @@ from .access import blocked_user_ids
 
 class PetSerializer(serializers.ModelSerializer):
     def validate_photo(self, photo):
-        if photo and photo.size > 8 * 1024 * 1024:
+        if not photo:
+            return photo
+        if photo.size > 8 * 1024 * 1024:
             raise serializers.ValidationError(_("Pet photos must be 8 MB or smaller."))
+        try:
+            dimensions = get_image_dimensions(photo)
+            photo.seek(0)
+        except Exception:
+            dimensions = None
+        if not dimensions or not all(dimensions):
+            raise serializers.ValidationError(_("Please upload a valid image."))
+        if dimensions[0] * dimensions[1] > 25_000_000:
+            raise serializers.ValidationError(_("Pet photos must be 25 megapixels or smaller."))
         return photo
 
     class Meta:
@@ -125,8 +137,19 @@ class PostSerializer(serializers.ModelSerializer):
     )
 
     def validate_image(self, image):
-        if image and image.size > 50 * 1024 * 1024:
+        if not image:
+            return image
+        if image.size > 50 * 1024 * 1024:
             raise serializers.ValidationError(_("Photo and video posts must be 50 MB or smaller."))
+        try:
+            dimensions = get_image_dimensions(image)
+            image.seek(0)
+        except Exception:
+            dimensions = None
+        if not dimensions or not all(dimensions):
+            raise serializers.ValidationError(_("Please upload a valid image."))
+        if dimensions[0] * dimensions[1] > 25_000_000:
+            raise serializers.ValidationError(_("Photos must be 25 megapixels or smaller."))
         return image
 
     def validate_video(self, video):

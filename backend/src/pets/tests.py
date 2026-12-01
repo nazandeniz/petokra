@@ -257,9 +257,9 @@ class DashboardPresentationTests(TestCase):
 
 
 
-def make_test_image(name="petokra-test.png"):
+def make_test_image(name="petokra-test.png", size=(16, 16)):
     buffer = BytesIO()
-    Image.new("RGB", (16, 16), color=(80, 140, 100)).save(buffer, format="PNG")
+    Image.new("RGB", size, color=(80, 140, 100)).save(buffer, format="PNG")
     return SimpleUploadedFile(
         name,
         buffer.getvalue(),
@@ -351,6 +351,24 @@ class PetPhotosAndPostAssociationTests(TestCase):
 
         self.assertEqual(post.pet, self.own_pet)
         self.assertEqual(post.author, self.owner)
+
+    def test_api_rejects_pet_photos_over_25_megapixels(self):
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.owner)
+
+        response = api_client.post(
+            reverse("pet-list-create"),
+            {
+                "name": "Oversized image pet",
+                "species": "cat",
+                "photo": make_test_image("oversized-pet.png", size=(5001, 5001)),
+                "is_public": "true",
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("photo", response.data)
 
     def test_api_rejects_associating_a_post_with_another_users_pet(self):
         api_client = APIClient()

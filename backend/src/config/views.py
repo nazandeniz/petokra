@@ -148,6 +148,8 @@ class PetForm(forms.ModelForm):
 
         if not dimensions or not all(dimensions):
             raise ValidationError(_("Please upload a valid JPG, PNG or WEBP image."))
+        if dimensions[0] * dimensions[1] > 25_000_000:
+            raise ValidationError(_("Pet photos must be 25 megapixels or smaller."))
 
         return photo
 
@@ -240,7 +242,9 @@ class PostForm(forms.ModelForm):
             except Exception:
                 dimensions = None
 
-            if dimensions:
+            if dimensions and all(dimensions):
+                if dimensions[0] * dimensions[1] > 25_000_000:
+                    raise ValidationError(_("Photos must be 25 megapixels or smaller."))
                 return media
 
         raise ValidationError(

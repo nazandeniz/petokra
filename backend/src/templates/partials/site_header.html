@@ -50,6 +50,9 @@
                 <a href="{% url 'user_profile' request.user.username %}"{% if request.resolver_match.url_name == 'user_profile' and request.resolver_match.kwargs.username == request.user.username %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">◉</span> {% trans "Profile" %}
                 </a>
+                <a href="{% url 'settings' %}"{% if request.resolver_match.url_name == 'settings' %} aria-current="page"{% endif %}>
+                    <span aria-hidden="true">⚙</span> {% trans "Settings" %}
+                </a>
             {% else %}
                 <a href="{% url 'login' %}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
                     {% trans "Log in" %}

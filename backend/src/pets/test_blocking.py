@@ -20,7 +20,7 @@ class UserBlockingTests(TestCase):
     def test_block_removes_follows_and_hides_profile_and_post(self):
         response = self.client.post(reverse("toggle_block", args=[self.bob.username]))
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("user_profile", args=[self.bob.username]))
+        self.assertEqual(response.url, reverse("user_profile", args=[self.alice.username]))
         self.assertTrue(UserBlock.objects.filter(blocker=self.alice, blocked=self.bob).exists())
         self.assertFalse(Follow.objects.filter(
             follower__in=[self.alice, self.bob],

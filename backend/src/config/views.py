@@ -970,20 +970,22 @@ def toggle_block(request, username):
     if block.exists():
         block.delete()
         messages.success(request, _("You have unblocked @%(username)s.") % {"username": target_user.username})
-    else:
-        with transaction.atomic():
-            UserBlock.objects.get_or_create(blocker=request.user, blocked=target_user)
-            Follow.objects.filter(
-                Q(follower=request.user, following=target_user)
-                | Q(follower=target_user, following=request.user)
-            ).delete()
-            Notification.objects.filter(
-                Q(actor=request.user, recipient=target_user)
-                | Q(actor=target_user, recipient=request.user)
-            ).delete()
-        messages.success(request, _("You have blocked @%(username)s.") % {"username": target_user.username})
+        return redirect("user_profile", username=target_user.username)
 
-    return redirect("user_profile", username=target_user.username)
+    with transaction.atomic():
+        UserBlock.objects.get_or_create(blocker=request.user, blocked=target_user)
+        Follow.objects.filter(
+            Q(follower=request.user, following=target_user)
+            | Q(follower=target_user, following=request.user)
+        ).delete()
+        Notification.objects.filter(
+            Q(actor=request.user, recipient=target_user)
+            | Q(actor=target_user, recipient=request.user)
+        ).delete()
+    messages.success(request, _("You have blocked @%(username)s.") % {"username": target_user.username})
+
+    # A blocked profile is intentionally hidden from the blocker as well.
+    return redirect("user_profile", username=request.user.username)
 
 
 # --------------------------------------------------

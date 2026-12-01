@@ -22,7 +22,7 @@
                 <a href="{% url 'reels' %}"{% if request.resolver_match.url_name == 'reels' %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">▻</span> {% trans "Reels" %}
                 </a>
-                <a href="{% url 'chat_inbox' %}"{% if request.resolver_match.url_name == 'chat_inbox' or request.resolver_match.url_name == 'chat_conversation' %} aria-current="page"{% endif %}>
+                <a href="{% url 'chat:chat_inbox' %}"{% if request.resolver_match.namespace == 'chat' and request.resolver_match.url_name == 'chat_inbox' or request.resolver_match.namespace == 'chat' and request.resolver_match.url_name == 'chat_conversation' %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">✉</span> {% trans "Messages" %}
                 </a>
                 <a class="notification-nav-link"

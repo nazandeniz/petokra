@@ -1517,3 +1517,16 @@ class PostVisibilityTests(TestCase):
         self.assertEqual(self.client.get(reverse("post_detail", args=[self.public_post.pk])).status_code, 404)
 
 
+
+    def test_followers_only_media_is_not_directly_accessible_to_non_followers(self):
+        self.followers_post.image.save("followers-only.png", make_test_image(), save=True)
+        self.client.force_login(self.stranger)
+        url = reverse("post_media", args=[self.followers_post.pk, "image"])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_followers_only_media_is_accessible_to_followers(self):
+        self.followers_post.image.save("followers-only.png", make_test_image(), save=True)
+        Follow.objects.create(follower=self.follower, following=self.author)
+        self.client.force_login(self.follower)
+        url = reverse("post_media", args=[self.followers_post.pk, "image"])
+        self.assertEqual(self.client.get(url).status_code, 200)

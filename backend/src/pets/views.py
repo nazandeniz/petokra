@@ -138,6 +138,7 @@ class PetDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class PostSerializer(serializers.ModelSerializer):
     author = serializers.ReadOnlyField(source="author.username")
+    image = serializers.ImageField(write_only=True, required=False, allow_null=True)
     image_url = serializers.SerializerMethodField()
     video = serializers.FileField(write_only=True, required=False, allow_null=True)
     video_url = serializers.SerializerMethodField()

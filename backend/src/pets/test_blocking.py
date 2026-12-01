@@ -93,3 +93,14 @@ class UserBlockingTests(TestCase):
         response = self.client.get(reverse("user_profile", args=[self.alice.username]))
         self.assertNotContains(response, "Blocked accounts")
         self.assertNotContains(response, "@bob")
+
+
+    def test_block_management_is_translated_in_turkish(self):
+        UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
+        response = self.client.get(
+            reverse("user_profile", args=[self.alice.username]),
+            HTTP_ACCEPT_LANGUAGE="tr",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Engellenen hesaplar")
+        self.assertContains(response, "Engeli kaldır")

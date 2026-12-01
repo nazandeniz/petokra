@@ -974,3 +974,27 @@ msgstr "Seçili şikâyetleri işlem yapıldı olarak işaretle"
 
 msgid "Dismiss selected reports"
 msgstr "Seçili şikâyetleri reddet"
+
+
+msgid "Blocked accounts"
+msgstr "Engellenen hesaplar"
+
+
+msgid "Unblock user"
+msgstr "Engeli kaldır"
+
+
+msgid "Block user"
+msgstr "Kullanıcıyı engelle"
+
+
+msgid "You have blocked @%(username)s."
+msgstr "@%(username)s kullanıcısını engelledin."
+
+
+msgid "You have unblocked @%(username)s."
+msgstr "@%(username)s kullanıcısının engelini kaldırdın."
+
+
+msgid "You cannot block your own account."
+msgstr "Kendi hesabını engelleyemezsin."

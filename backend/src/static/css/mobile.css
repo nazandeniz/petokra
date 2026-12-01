@@ -389,3 +389,55 @@
   .blocked-accounts-list { padding: 0 12px 8px; }
   .blocked-account-row .report-content-link { min-height: 36px; padding: 6px 8px; }
 }
+
+
+/* Show the complete source image in discovery cards on phones.
+   Contain + center preserves faces and subjects instead of cropping edges. */
+@media (max-width: 760px) {
+  .discover-page .discover-avatar {
+    display: grid;
+    place-items: center;
+    height: clamp(190px, 58vw, 250px);
+    min-height: 0;
+    max-height: none;
+    background: #f4f6f1;
+  }
+  .discover-page .discover-avatar > img {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    background: #f4f6f1;
+  }
+  .discover-page .discover-avatar > .media-placeholder {
+    width: 100%;
+    height: 100%;
+  }
+  .dashboard-page .pet-avatar.has-photo img,
+  .profile-pet-photo {
+    object-fit: contain;
+    object-position: center center;
+    background: #f4f6f1;
+  }
+
+  /* Keep the blocked-account manager compact and aligned with the profile. */
+  .blocked-accounts-panel {
+    width: min(100%, 520px);
+    margin: 18px 0 6px;
+    border-color: #e8ede6;
+    border-radius: 13px;
+    box-shadow: none;
+  }
+  .blocked-accounts-panel > summary {
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .blocked-accounts-list { padding: 0 12px 8px; }
+  .blocked-account-row { padding: 9px 0; }
+}
+@media (min-width: 761px) {
+  .blocked-accounts-panel { width: min(100%, 520px); }
+}

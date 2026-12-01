@@ -2301,3 +2301,53 @@ body.has-open-lightbox { overflow: hidden; }
   .dashboard-page .dashboard-actions > * { font-size: 11px; }
   .discover-page { width: min(calc(100% - 28px), var(--content)); }
 }
+
+
+/* Profile actions: keep edit and settings controls on one shared baseline. */
+.profile-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.profile-account-actions .primary-button {
+  min-height: 46px;
+  margin: 0;
+  padding: 11px 18px;
+}
+.profile-account-actions .profile-settings-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #dfe8df;
+  border-radius: 12px;
+  background: #fff;
+  color: #315f45;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.profile-account-actions .profile-settings-button:hover {
+  background: #f2f7f1;
+  border-color: #c6d8c7;
+  transform: translateY(-1px);
+}
+.profile-account-actions a:focus-visible {
+  outline: 3px solid rgba(47,112,82,.22);
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .profile-account-actions { gap: 8px; }
+  .profile-account-actions .primary-button,
+  .profile-account-actions .profile-settings-button {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}

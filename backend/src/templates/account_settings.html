@@ -7,6 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>{% trans "Settings" %} | PetOkra</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/settings.css' %}">
 </head>
 <body>
 {% include "partials/site_header.html" %}
@@ -24,6 +25,14 @@
         <h1>{% trans "Settings" %}</h1>
         <p>{% trans "Manage your account, profile, privacy and security in one place." %}</p>
     </header>
+
+    <nav class="settings-nav" aria-label="{% trans 'Settings sections' %}">
+        <a href="#settings-account">{% trans "Account information" %}</a>
+        <a href="#settings-profile">{% trans "Profile details" %}</a>
+        <a href="#settings-privacy">{% trans "Privacy and visibility" %}</a>
+        <a href="#settings-security">{% trans "Password and security" %}</a>
+        <a href="#settings-danger-zone">{% trans "Delete account" %}</a>
+    </nav>
 
     <div class="settings-layout">
         <section class="settings-card" id="settings-account">
@@ -52,10 +61,13 @@
             </form>
         </section>
 
-        <section class="settings-card" id="settings-privacy">
+        <section class="settings-card settings-card--wide" id="settings-privacy">
             <h2>{% trans "Privacy and visibility" %}</h2>
             <p>{% trans "Choose which pet profiles appear in public discovery. Private pet detail pages can only be viewed by you." %}</p>
-            <div class="settings-pet-list">
+            <div class="settings-privacy-grid">
+                <section class="settings-privacy-section">
+                    <h3>{% trans "Pet visibility" %}</h3>
+                    <div class="settings-pet-list">
                 {% for pet in pets %}
                     <div class="settings-row">
                         <div class="settings-row-copy">
@@ -75,11 +87,13 @@
                 {% empty %}
                     <p class="muted">{% trans "You have not added a pet yet." %}</p>
                 {% endfor %}
-            </div>
+                    </div>
+                </section>
 
-            <h2 class="settings-subheading">{% trans "Blocked accounts" %}</h2>
-            <p>{% trans "Accounts you have blocked cannot see your profile or interact with you." %}</p>
-            <div class="settings-blocked-list">
+                <section class="settings-privacy-section">
+                    <h3>{% trans "Blocked accounts" %}</h3>
+                    <p>{% trans "Accounts you have blocked cannot see your profile or interact with you." %}</p>
+                    <div class="settings-blocked-list">
                 {% for block in blocked_users %}
                     <div class="settings-row">
                         <div class="settings-row-copy">
@@ -95,6 +109,8 @@
                 {% empty %}
                     <p class="muted">{% trans "You have not blocked anyone." %}</p>
                 {% endfor %}
+                    </div>
+                </section>
             </div>
         </section>
 

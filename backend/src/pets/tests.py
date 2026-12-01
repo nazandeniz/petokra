@@ -1379,6 +1379,17 @@ class AccountSettingsTests(TestCase):
         self.assertFalse(Post.objects.filter(pk=post.pk).exists())
         self.assertEqual(self.client.get(reverse("settings")).status_code, 302)
 
+
+    def test_settings_page_has_section_navigation_and_two_column_layout(self):
+        response = self.client.get(reverse("settings"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="settings-nav"')
+        self.assertContains(response, 'href="#settings-account"')
+        self.assertContains(response, 'href="#settings-profile"')
+        self.assertContains(response, 'href="#settings-privacy"')
+        self.assertContains(response, 'class="settings-card settings-card--wide"')
+        self.assertContains(response, 'css/settings.css')
+
     def test_settings_requires_login(self):
         self.client.logout()
         response = self.client.get(reverse("settings"))

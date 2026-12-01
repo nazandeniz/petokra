@@ -1190,3 +1190,15 @@ msgstr "Hesap bilgilerini kaydet"
 
 msgid "Choose which pet profiles appear in public discovery. Private pet detail pages can only be viewed by you."
 msgstr "Herkese açık keşfette hangi hayvan profillerinin görüneceğini seç. Gizli hayvan detay sayfalarını yalnızca sen görüntüleyebilirsin."
+
+
+msgid "Settings sections"
+msgstr "Ayarlar bölümleri"
+
+
+msgid "Pet visibility"
+msgstr "Hayvan görünürlüğü"
+
+
+msgid "Profile actions"
+msgstr "Profil işlemleri"

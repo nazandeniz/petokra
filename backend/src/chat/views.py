@@ -43,8 +43,18 @@ def inbox(request):
         last_message_at=Max("messages__created_at"),
         unread_count=Count("messages", filter=Q(messages__read_at__isnull=True) & ~Q(messages__sender=request.user)),
     ).order_by("-last_message_at", "-updated_at")
-    conversations = [c for c in conversations if not users_block_each_other(request.user, c.other_user(request.user))]
-    return render(request, "chat/inbox.html", {"conversations": conversations})
+    conversation_rows = []
+    for conversation in conversations:
+        other_user = conversation.other_user(request.user)
+        if users_block_each_other(request.user, other_user):
+            continue
+        conversation_rows.append({
+            "conversation": conversation,
+            "other_user": other_user,
+            "last_message": conversation.messages.last(),
+            "unread_count": conversation.unread_count,
+        })
+    return render(request, "chat/inbox.html", {"conversations": conversation_rows})
 
 
 @login_required

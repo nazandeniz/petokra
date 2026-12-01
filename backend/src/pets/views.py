@@ -226,7 +226,7 @@ class PostSerializer(serializers.ModelSerializer):
         if not obj.image:
             return None
 
-        url = obj.image.url
+        url = reverse("post_media", kwargs={"pk": obj.pk, "kind": "image"})
         return request.build_absolute_uri(url) if request else url
 
     def get_video_url(self, obj):
@@ -234,7 +234,7 @@ class PostSerializer(serializers.ModelSerializer):
         if not obj.video:
             return None
 
-        url = obj.video.url
+        url = reverse("post_media", kwargs={"pk": obj.pk, "kind": "video"})
         return request.build_absolute_uri(url) if request else url
 
 

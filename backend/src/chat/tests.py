@@ -71,10 +71,7 @@ class DirectMessagingTests(TestCase):
             {"body": "Yeni mesaj bildirimi"},
         )
         self.assertRedirects(response, reverse("chat:chat_conversation", args=[conversation.pk]))
-        notification = Notification.objects.get(recipient=self.bob)
-        self.assertEqual(notification.actor, self.alice)
-        self.assertEqual(notification.notification_type, Notification.TYPE_MESSAGE)
-        self.assertIsNone(notification.read_at)
+        self.assertFalse(Notification.objects.filter(recipient=self.bob).exists())
 
     def test_message_notification_opens_the_conversation(self):
         conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)

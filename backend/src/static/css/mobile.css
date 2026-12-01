@@ -697,3 +697,48 @@
   .pet-detail-posts { margin-top: 26px; }
   .pet-detail-post-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 }
+
+
+/* Mobile navigation: show every destination without horizontal scrolling. */
+@media (max-width: 760px) {
+  .site-header .nav-links {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(38px, auto);
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    gap: 5px;
+    padding: 5px 0 2px;
+    overflow: visible !important;
+    overscroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+  .site-header .nav-links a {
+    display: flex;
+    flex: initial !important;
+    min-width: 0;
+    min-height: 38px;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 3px;
+    border-radius: 10px;
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  .site-header .nav-links a > span[aria-hidden="true"] {
+    font-size: 13px;
+  }
+  .site-header .nav-links .notification-nav-link {
+    font-size: 10px;
+  }
+  .site-header .nav-links .notification-nav-link > span[aria-hidden="true"] {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .site-header .nav-links { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .site-header .nav-links a { font-size: 9px; padding-inline: 2px; }
+}

@@ -22,6 +22,7 @@
   overflow: hidden;
 }
 .pet-card .pet-avatar.has-photo { display: block; }
+.dashboard-page .dashboard-pets-section .pet-avatar { flex: 0 0 auto; }
 .pet-card .pet-avatar.has-photo img {
   position: absolute;
   inset: 0;

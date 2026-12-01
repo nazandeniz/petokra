@@ -1425,10 +1425,27 @@ class AccountSettingsTests(TestCase):
         self.assertFalse(bool(self.user.profile.avatar))
 
     def test_settings_profile_photo_uses_custom_file_input_and_clear_control(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        image_buffer = BytesIO()
+        Image.new("RGB", (20, 20), color=(20, 120, 80)).save(image_buffer, format="PNG")
+        self.user.profile.avatar.save(
+            "settings-preview.png",
+            SimpleUploadedFile(
+                "settings-preview.png",
+                image_buffer.getvalue(),
+                content_type="image/png",
+            ),
+            save=True,
+        )
+
         response = self.client.get(reverse("settings"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="settings-profile-form"')
         self.assertContains(response, 'class="settings-clear-avatar"')
+        self.assertContains(response, "Remove current profile photo")
         self.assertNotContains(response, "Currently:")
         self.assertNotContains(response, 'name="avatar-clear"')
 

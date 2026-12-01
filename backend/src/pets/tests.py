@@ -255,13 +255,14 @@ class DashboardPresentationTests(TestCase):
         self.assertContains(response, 'id="add-pet" open')
 
     def test_public_homepage_explains_core_product_features(self):
+        self.client.logout()
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "A SOCIAL HOME FOR PETS")
-        self.assertContains(response, "Create their profile")
-        self.assertContains(response, "Share little moments")
-        self.assertContains(response, "Find new friends")
+        self.assertContains(response, "A social home for pets")
+        self.assertContains(response, "Every pet has a story")
+        self.assertContains(response, "Share the little moments")
+        self.assertContains(response, "Find their next best friend")
 
 
 
@@ -571,12 +572,12 @@ class TurkishHomepageTranslationTests(TestCase):
         self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "tr")
         self.assertContains(response, "Ana sayfa")
         self.assertContains(response, "Keşfet")
-        self.assertContains(response, "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA")
-        self.assertContains(response, "Her gün biraz daha birlikte.")
+        self.assertContains(response, "PATİLİ DOSTLARIMIZ İÇİN")
+        self.assertContains(response, "Onların dünyası")
         self.assertContains(response, "Küçük anları paylaş")
         self.assertContains(response, "Yeni dostlar edin")
-        self.assertNotContains(response, "A little more together, every day.")
-        self.assertNotContains(response, "Share little moments")
+        self.assertNotContains(response, "Their world")
+        self.assertNotContains(response, "Share the little moments")
 
 
 class InAppNotificationTests(TestCase):
@@ -812,7 +813,7 @@ class LanguageConsistencyTests(TestCase):
         self._switch_language("en")
 
         pages = [
-            (reverse("home"), "A SOCIAL HOME FOR PETS"),
+            (reverse("home"), "YOUR PETOKRA COMMUNITY"),
             (reverse("dashboard"), "PetOkra feed"),
             (reverse("discover"), "Meet your new"),
             (reverse("user_profile", args=[self.user.username]), "Followers"),
@@ -836,7 +837,7 @@ class LanguageConsistencyTests(TestCase):
         self._switch_language("tr")
 
         pages = [
-            (reverse("home"), "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA"),
+            (reverse("home"), "PETOKRA TOPLULUĞUN"),
             (reverse("dashboard"), "PetOkra Akışı"),
             (reverse("discover"), "Keşfet"),
             (reverse("user_profile", args=[self.user.username]), "Takipçiler"),

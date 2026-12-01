@@ -207,10 +207,23 @@ class PostForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["pet"].required = False
         self.fields["pet"].empty_label = _("No specific pet")
+        self.fields["visibility"].required = False
+        self.fields["visibility"].initial = (
+            self.instance.visibility or Post.VISIBILITY_PUBLIC
+        )
         if user is not None and getattr(user, "is_authenticated", False):
             self.fields["pet"].queryset = Pet.objects.filter(owner=user)
         else:
             self.fields["pet"].queryset = Pet.objects.none()
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("visibility"):
+            cleaned["visibility"] = (
+                self.instance.visibility if self.instance.pk
+                else Post.VISIBILITY_PUBLIC
+            )
+        return cleaned
 
     def clean_media_file(self):
         media = self.cleaned_data.get("media_file")

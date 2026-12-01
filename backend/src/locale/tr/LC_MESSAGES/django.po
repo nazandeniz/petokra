@@ -1232,3 +1232,37 @@ msgstr "PetOkra topluluğundaki herkese açık gönderileri keşfet."
 
 msgid "public posts"
 msgstr "herkese açık gönderi"
+
+msgid "FOR OUR FURRY FRIENDS"
+msgstr "PATİLİ DOSTLARIMIZ İÇİN"
+
+msgid ""
+"Their world,<br>"
+"made brighter by your love."
+msgstr ""
+"Onların dünyası,<br>"
+"sevginle daha güzel."
+
+msgid "A social home for pets and the people who love them. Share moments, discover new friends and keep your pet family close."
+msgstr "Evcil hayvanlar ve onları seven insanlar için sosyal bir yuva. Anılar paylaş, yeni dostlar keşfet ve patili aileni bir arada tut."
+
+msgid "Every pet has a story"
+msgstr "Her hayvanın bir hikâyesi var"
+
+msgid "Create a profile for every member of your furry family."
+msgstr "Patili ailendeki her dost için bir profil oluştur."
+
+msgid "Share the little moments"
+msgstr "Küçük anları paylaş"
+
+msgid "Post photos and videos and keep up with your community."
+msgstr "Fotoğraf ve videolar paylaş, topluluğundan haberdar ol."
+
+msgid "Find their next best friend"
+msgstr "Yeni dostlar edin"
+
+msgid "Discover public pet profiles and connect with pet parents."
+msgstr "Herkese açık hayvan profillerini keşfet ve hayvan sahipleriyle tanış."
+
+msgid "Join the PetOkra community"
+msgstr "PetOkra topluluğuna katıl"

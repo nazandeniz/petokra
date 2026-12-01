@@ -1340,3 +1340,72 @@ msgstr "Herkese açık hayvan profillerini keşfet ve hayvan sahipleriyle tanı�
 msgid "Join the PetOkra community"
 msgstr "PetOkra topluluğuna katıl"
 
+
+
+# Home feed and direct-message notification translations.
+
+msgid "A happier day starts with a paw."
+msgstr "Daha mutlu bir gün bir patiyle başlar."
+
+msgid "Catch up with the pets and people you follow."
+msgstr "Takip ettiğin hayvanlardan ve insanlardan haberdar ol."
+
+msgid "Share a little moment"
+msgstr "Küçük bir anı paylaş"
+
+msgid "What is your pet up to today?"
+msgstr "Patili dostun bugün neler yapıyor?"
+
+msgid "Create a post"
+msgstr "Gönderi oluştur"
+
+msgid "Share with the community"
+msgstr "Toplulukla paylaş"
+
+msgid "FRESH FROM YOUR CIRCLE"
+msgstr "ÇEVRENDEN YENİ PAYLAŞIMLAR"
+
+msgid "Your feed"
+msgstr "Akışın"
+
+msgid "Newest first"
+msgstr "En yeniden eskiye"
+
+msgid "Your feed is waiting for its first story."
+msgstr "Akışın ilk hikâyesini bekliyor."
+
+msgid "Follow pet parents in Discover or share a moment with your own pet to get things started."
+msgstr "Başlamak için Keşfet'te hayvan sahiplerini takip et veya kendi dostunla bir anını paylaş."
+
+msgid "Find your community"
+msgstr "Topluluğunu bul"
+
+msgid "YOUR LITTLE CORNER"
+msgstr "SENİN KÜÇÜK KÖŞEN"
+
+msgid "Manage my pets"
+msgstr "Hayvanlarımı yönet"
+
+msgid "MEET THE NEIGHBOURS"
+msgstr "YENİ KOMŞULARLA TANIŞ"
+
+msgid "Pets to discover"
+msgstr "Keşfedilecek hayvanlar"
+
+msgid "New friends are waiting to be discovered."
+msgstr "Yeni dostlar keşfedilmeyi bekliyor."
+
+msgid "Explore all pets"
+msgstr "Tüm hayvanları keşfet"
+
+msgid "A kinder, happier corner of the internet for every paw."
+msgstr "Her pati için daha sevecen ve mutlu bir internet köşesi."
+
+msgid "Community feed"
+msgstr "Topluluk akışı"
+
+msgid "Photo shared by"
+msgstr "Fotoğrafı paylaşan"
+
+msgid "sent you a message"
+msgstr "sana bir mesaj gönderdi"

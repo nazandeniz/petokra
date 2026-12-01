@@ -1214,3 +1214,23 @@ msgstr "JPG, PNG veya WEBP · En fazla 5 MB"
 
 msgid "Maximum 300 characters"
 msgstr "En fazla 300 karakter"
+
+
+msgid "YOUR PROFILE"
+msgstr "PROFİLİN"
+
+
+msgid "Your profile"
+msgstr "Profilin"
+
+
+msgid "posts"
+msgstr "gönderi"
+
+
+msgid "followers"
+msgstr "takipçi"
+
+
+msgid "following"
+msgstr "takip edilen"

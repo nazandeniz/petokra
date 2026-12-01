@@ -2,8 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from pets.models import UserBlock
-from pets.models import Notification
+from pets.models import Notification, UserBlock
 from .models import Conversation, Message
 
 User = get_user_model()

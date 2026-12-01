@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 
-from .models import Notification, Pet, Report
+from .models import Notification, Pet, Post, Report
 
 
 @admin.register(Pet)

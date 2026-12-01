@@ -1383,6 +1383,8 @@ def unread_notification_count(request):
         read_at__isnull=True,
     ).exclude(
         actor_id__in=_blocked_user_ids(request.user)
+    ).exclude(
+        notification_type=Notification.TYPE_MESSAGE
     ).count()
     return JsonResponse({"unread_count": unread_count})
 

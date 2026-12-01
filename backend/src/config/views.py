@@ -639,6 +639,8 @@ def edit_comment(request, comment_pk):
         pk=comment_pk,
         author=request.user,
     )
+    if _users_block_each_other(request.user, comment.post.author):
+        raise Http404
 
     return_to_reels = (
         request.POST.get("next") == "reels"
@@ -678,6 +680,8 @@ def delete_comment(request, comment_pk):
         pk=comment_pk,
         author=request.user,
     )
+    if _users_block_each_other(request.user, comment.post.author):
+        raise Http404
 
     post_id = comment.post_id
     return_to_reels = request.POST.get("next") == "reels"

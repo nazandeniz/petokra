@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from pets.models import Follow, Notification, Pet, Post, UserBlock
+from pets.models import Comment, Follow, Notification, Pet, Post, UserBlock
 
 User = get_user_model()
 
@@ -150,3 +150,30 @@ class UserBlockingTests(TestCase):
         self.assertFalse(
             Follow.objects.filter(follower=self.alice, following=self.bob).exists()
         )
+
+
+    def test_blocked_users_cannot_edit_or_delete_old_comments(self):
+        alice_post = Post.objects.create(
+            author=self.alice,
+            caption="A post by Alice",
+        )
+        comment = Comment.objects.create(
+            post=alice_post,
+            author=self.bob,
+            text="An old comment",
+        )
+        UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
+
+        bob_client = self.client_class()
+        bob_client.force_login(self.bob)
+
+        edit_response = bob_client.get(
+            reverse("edit_comment", args=[comment.pk])
+        )
+        delete_response = bob_client.post(
+            reverse("delete_comment", args=[comment.pk])
+        )
+
+        self.assertEqual(edit_response.status_code, 404)
+        self.assertEqual(delete_response.status_code, 404)
+        self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())

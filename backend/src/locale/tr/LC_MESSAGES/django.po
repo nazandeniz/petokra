@@ -1026,3 +1026,151 @@ msgstr "Profil görünürlüğü"
 
 msgid "Private"
 msgstr "Gizli"
+
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+
+msgid "Account information"
+msgstr "Hesap bilgileri"
+
+
+msgid "Your username identifies your account and is used in your profile address."
+msgstr "Kullanıcı adın hesabını tanımlar ve profil bağlantında kullanılır."
+
+
+msgid "Account email"
+msgstr "Hesap e-postası"
+
+
+msgid "Current password"
+msgstr "Mevcut şifre"
+
+
+msgid "Type your username to confirm"
+msgstr "Onaylamak için kullanıcı adını yaz"
+
+
+msgid "Your current password is incorrect."
+msgstr "Mevcut şifren yanlış."
+
+
+msgid "This email address is already in use."
+msgstr "Bu e-posta adresi zaten kullanılıyor."
+
+
+msgid "The username does not match your account."
+msgstr "Kullanıcı adı hesabınla eşleşmiyor."
+
+
+msgid "Your account email has been updated."
+msgstr "Hesap e-posta adresin güncellendi."
+
+
+msgid "Your profile has been updated."
+msgstr "Profilin güncellendi."
+
+
+msgid "Your password has been changed."
+msgstr "Şifren değiştirildi."
+
+
+msgid "The visibility of %(pet)s has been updated."
+msgstr "%(pet)s adlı hayvanın görünürlüğü güncellendi."
+
+
+msgid "Profile details"
+msgstr "Profil bilgileri"
+
+
+msgid "Update your profile photo and the short introduction shown to other members."
+msgstr "Profil fotoğrafını ve diğer üyelere gösterilen kısa tanıtımını güncelle."
+
+
+msgid "Save email"
+msgstr "E-postayı kaydet"
+
+
+msgid "Save profile"
+msgstr "Profili kaydet"
+
+
+msgid "Email changes are saved immediately. Make sure you enter an address you can access."
+msgstr "E-posta değişiklikleri hemen kaydedilir. Erişebildiğin bir adres girdiğinden emin ol."
+
+
+msgid "Privacy and visibility"
+msgstr "Gizlilik ve görünürlük"
+
+
+msgid "Choose which of your pets can appear in public discovery. Private pets are visible only to you."
+msgstr "Hayvanlarından hangilerinin herkese açık keşfette görüneceğini seç. Gizli hayvanları yalnızca sen görebilirsin."
+
+
+msgid "Make private"
+msgstr "Gizli yap"
+
+
+msgid "Make public"
+msgstr "Herkese aç"
+
+
+msgid "You have not added a pet yet."
+msgstr "Henüz hayvan eklemedin."
+
+
+msgid "Accounts you have blocked cannot see your profile or interact with you."
+msgstr "Engellediğin hesaplar profilini göremez ve seninle etkileşim kuramaz."
+
+
+msgid "Blocked account"
+msgstr "Engellenen hesap"
+
+
+msgid "You have not blocked anyone."
+msgstr "Henüz kimseyi engellemedin."
+
+
+msgid "Password and security"
+msgstr "Şifre ve güvenlik"
+
+
+msgid "Use a strong password that you do not use on other sites."
+msgstr "Başka sitelerde kullanmadığın güçlü bir şifre seç."
+
+
+msgid "Delete account"
+msgstr "Hesabı sil"
+
+
+msgid "This permanently deletes your account, pets, posts, comments, likes and profile information. This action cannot be undone."
+msgstr "Bu işlem hesabını, hayvanlarını, gönderilerini, yorumlarını, beğenilerini ve profil bilgilerini kalıcı olarak siler. Bu işlem geri alınamaz."
+
+
+msgid "Permanently delete my account"
+msgstr "Hesabımı kalıcı olarak sil"
+
+
+msgid "Account deleted"
+msgstr "Hesap silindi"
+
+
+msgid "Your account has been deleted"
+msgstr "Hesabın silindi"
+
+
+msgid "Your PetOkra account and associated content have been removed."
+msgstr "PetOkra hesabın ve ilişkili içeriklerin kaldırıldı."
+
+
+msgid "Back to profile"
+msgstr "Profile dön"
+
+
+msgid "Manage your account, profile, privacy and security in one place."
+msgstr "Hesabını, profilini, gizliliğini ve güvenliğini tek yerden yönet."
+
+
+msgid "YOUR PETOKRA ACCOUNT"
+msgstr "PETOKRA HESABIN"

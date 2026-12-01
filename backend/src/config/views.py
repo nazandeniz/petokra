@@ -1,10 +1,12 @@
 
+import logging
+
 from django import forms
-from django.contrib.auth import get_user_model, login, logout
+from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
@@ -23,6 +25,7 @@ from pets.access import blocked_user_ids as _blocked_user_ids, users_block_each_
 
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 # --------------------------------------------------
@@ -347,6 +350,61 @@ class ProfileForm(forms.ModelForm):
         if dimensions[0] * dimensions[1] > 25_000_000:
             raise ValidationError(_("Profile photos must be 25 megapixels or smaller."))
         return avatar
+
+class AccountEmailForm(forms.Form):
+    email = forms.EmailField(
+        label=_("Account email"),
+        required=False,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+    current_password = forms.CharField(
+        label=_("Current password"),
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_current_password(self):
+        password = self.cleaned_data.get("current_password")
+        if not self.user.check_password(password):
+            raise ValidationError(_("Your current password is incorrect."))
+        return password
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip()
+        if email and User.objects.filter(email__iexact=email).exclude(pk=self.user.pk).exists():
+            raise ValidationError(_("This email address is already in use."))
+        return email
+
+
+class DeleteAccountForm(forms.Form):
+    current_password = forms.CharField(
+        label=_("Current password"),
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+    username_confirmation = forms.CharField(
+        label=_("Type your username to confirm"),
+        widget=forms.TextInput(attrs={"autocomplete": "off", "spellcheck": "false"}),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_current_password(self):
+        password = self.cleaned_data.get("current_password")
+        if not self.user.check_password(password):
+            raise ValidationError(_("Your current password is incorrect."))
+        return password
+
+    def clean_username_confirmation(self):
+        value = (self.cleaned_data.get("username_confirmation") or "").strip()
+        if value != self.user.username:
+            raise ValidationError(_("The username does not match your account."))
+        return value
+
 
 # --------------------------------------------------
 # ANA SAYFA
@@ -964,6 +1022,121 @@ def edit_profile(request):
             "profile": profile,
         },
     )
+
+
+@login_required
+def account_settings(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+
+    email_form = AccountEmailForm(user=request.user, initial={"email": request.user.email})
+    profile_form = ProfileForm(instance=profile)
+    password_form = PasswordChangeForm(request.user)
+    delete_form = DeleteAccountForm(user=request.user)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "update_email":
+            email_form = AccountEmailForm(request.POST, user=request.user)
+            if email_form.is_valid():
+                request.user.email = email_form.cleaned_data["email"]
+                request.user.save(update_fields=["email"])
+                messages.success(request, _("Your account email has been updated."))
+                return redirect("settings")
+
+        elif action == "update_profile":
+            profile_form = ProfileForm(
+                request.POST,
+                request.FILES,
+                instance=profile,
+            )
+            if profile_form.is_valid():
+                profile_form.save()
+                messages.success(request, _("Your profile has been updated."))
+                return redirect("settings")
+
+        elif action == "change_password":
+            password_form = PasswordChangeForm(request.user, request.POST)
+            if password_form.is_valid():
+                user = password_form.save()
+                update_session_auth_hash(request, user)
+                messages.success(request, _("Your password has been changed."))
+                return redirect("settings")
+
+        elif action == "update_pet_visibility":
+            try:
+                pet_id = int(request.POST.get("pet_id", ""))
+            except (TypeError, ValueError):
+                raise Http404
+            pet = get_object_or_404(Pet, pk=pet_id, owner=request.user)
+            visibility = request.POST.get("visibility")
+            if visibility not in {"public", "private"}:
+                raise Http404
+            pet.is_public = visibility == "public"
+            pet.save(update_fields=["is_public"])
+            messages.success(
+                request,
+                _("The visibility of %(pet)s has been updated.")
+                % {"pet": pet.name},
+            )
+            return redirect("settings")
+
+        elif action == "delete_account":
+            delete_form = DeleteAccountForm(request.POST, user=request.user)
+            if delete_form.is_valid():
+                user = request.user
+                media_to_delete = []
+
+                user_profile = UserProfile.objects.filter(user=user).first()
+                if user_profile and user_profile.avatar:
+                    media_to_delete.append(
+                        (user_profile.avatar.storage, user_profile.avatar.name)
+                    )
+
+                for pet in Pet.objects.filter(owner=user):
+                    if pet.photo:
+                        media_to_delete.append((pet.photo.storage, pet.photo.name))
+
+                for post in Post.objects.filter(author=user):
+                    for media_field in (post.image, post.video):
+                        if media_field:
+                            media_to_delete.append((media_field.storage, media_field.name))
+
+                def cleanup_uploaded_media():
+                    for storage, name in media_to_delete:
+                        try:
+                            storage.delete(name)
+                        except Exception:
+                            logger.exception("Could not delete account media file %s", name)
+
+                with transaction.atomic():
+                    user.delete()
+                    transaction.on_commit(cleanup_uploaded_media)
+
+                logout(request)
+                return render(request, "account_deleted.html")
+
+    blocked_users = (
+        UserBlock.objects.filter(blocker=request.user)
+        .select_related("blocked")
+        .order_by("blocked__username")
+    )
+    pets = Pet.objects.filter(owner=request.user).order_by("name")
+
+    return render(
+        request,
+        "account_settings.html",
+        {
+            "email_form": email_form,
+            "profile_form": profile_form,
+            "password_form": password_form,
+            "delete_form": delete_form,
+            "pets": pets,
+            "blocked_users": blocked_users,
+        },
+    )
+
+
 # --------------------------------------------------
 # TAKİP ET / TAKİBİ BIRAK
 # --------------------------------------------------
@@ -1019,9 +1192,25 @@ def toggle_follow(request, username):
 @require_POST
 def toggle_block(request, username):
     target_user = get_object_or_404(User, username=username)
+    next_url = request.POST.get("next", "")
+    safe_next = (
+        next_url
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        )
+        else None
+    )
+
+    def return_destination():
+        if safe_next:
+            return redirect(safe_next)
+        return redirect("user_profile", username=request.user.username)
+
     if target_user.pk == request.user.pk:
         messages.error(request, _("You cannot block your own account."))
-        return redirect("user_profile", username=target_user.username)
+        return return_destination()
 
     block = UserBlock.objects.filter(blocker=request.user, blocked=target_user)
     if block.exists():
@@ -1030,9 +1219,8 @@ def toggle_block(request, username):
             request,
             _("You have unblocked @%(username)s.") % {"username": target_user.username},
         )
-        # Always return to the blocker's own profile. If the other person has
-        # also blocked this user, their profile must remain hidden (404).
-        return redirect("user_profile", username=request.user.username)
+        # If the other person also blocked this user, their profile remains hidden.
+        return return_destination()
 
     with transaction.atomic():
         UserBlock.objects.get_or_create(blocker=request.user, blocked=target_user)
@@ -1049,7 +1237,7 @@ def toggle_block(request, username):
         _("You have blocked @%(username)s.") % {"username": target_user.username},
     )
 
-    return redirect("user_profile", username=request.user.username)
+    return return_destination()
 
 
 # --------------------------------------------------

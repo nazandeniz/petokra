@@ -1,0 +1,127 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% trans "Settings" %} | PetOkra</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% include "partials/site_header.html" %}
+<main class="settings-page">
+    <a class="settings-back" href="{% url 'user_profile' request.user.username %}">← {% trans "Back to profile" %}</a>
+    {% if messages %}
+        <div class="settings-messages" role="status">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <header class="settings-heading">
+        <p class="eyebrow">{% trans "YOUR PETOKRA ACCOUNT" %}</p>
+        <h1>{% trans "Settings" %}</h1>
+        <p>{% trans "Manage your account, profile, privacy and security in one place." %}</p>
+    </header>
+
+    <div class="settings-layout">
+        <section class="settings-card" id="settings-account">
+            <h2>{% trans "Account information" %}</h2>
+            <p>{% trans "Your username identifies your account and is used in your profile address." %}</p>
+            <p><strong>{% trans "Username" %}:</strong> @{{ request.user.username }}</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_email">
+                {{ email_form.as_p }}
+                <button class="settings-primary" type="submit">{% trans "Save email" %}</button>
+            </form>
+            <p class="settings-note">{% trans "Email changes are saved immediately. Make sure you enter an address you can access." %}</p>
+        </section>
+
+        <section class="settings-card" id="settings-profile">
+            <h2>{% trans "Profile details" %}</h2>
+            <p>{% trans "Update your profile photo and the short introduction shown to other members." %}</p>
+            {% if request.user.profile.avatar %}
+                <img class="edit-avatar-preview" src="{{ request.user.profile.avatar.url }}" alt="{% trans 'Current profile photo' %}">
+            {% endif %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_profile">
+                {{ profile_form.as_p }}
+                <button class="settings-primary" type="submit">{% trans "Save profile" %}</button>
+            </form>
+        </section>
+
+        <section class="settings-card" id="settings-privacy">
+            <h2>{% trans "Privacy and visibility" %}</h2>
+            <p>{% trans "Choose which of your pets can appear in public discovery. Private pets are visible only to you." %}</p>
+            <div class="settings-pet-list">
+                {% for pet in pets %}
+                    <div class="settings-row">
+                        <div class="settings-row-copy">
+                            <strong>{{ pet.name }}</strong>
+                            <span>{{ pet.get_species_display }} · {% if pet.is_public %}{% trans "Public" %}{% else %}{% trans "Private" %}{% endif %}</span>
+                        </div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_pet_visibility">
+                            <input type="hidden" name="pet_id" value="{{ pet.pk }}">
+                            <input type="hidden" name="visibility" value="{% if pet.is_public %}private{% else %}public{% endif %}">
+                            <button class="settings-secondary" type="submit">
+                                {% if pet.is_public %}{% trans "Make private" %}{% else %}{% trans "Make public" %}{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <p class="muted">{% trans "You have not added a pet yet." %}</p>
+                {% endfor %}
+            </div>
+
+            <h2 class="settings-subheading">{% trans "Blocked accounts" %}</h2>
+            <p>{% trans "Accounts you have blocked cannot see your profile or interact with you." %}</p>
+            <div class="settings-blocked-list">
+                {% for block in blocked_users %}
+                    <div class="settings-row">
+                        <div class="settings-row-copy">
+                            <strong>@{{ block.blocked.username }}</strong>
+                            <span>{% trans "Blocked account" %}</span>
+                        </div>
+                        <form method="post" action="{% url 'toggle_block' block.blocked.username %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'settings' %}">
+                            <button class="settings-secondary" type="submit">{% trans "Unblock user" %}</button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <p class="muted">{% trans "You have not blocked anyone." %}</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="settings-card" id="settings-security">
+            <h2>{% trans "Password and security" %}</h2>
+            <p>{% trans "Use a strong password that you do not use on other sites." %}</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+                {{ password_form.as_p }}
+                <button class="settings-primary" type="submit">{% trans "Change password" %}</button>
+            </form>
+        </section>
+
+        <section class="settings-card settings-danger" id="settings-danger-zone">
+            <h2>{% trans "Delete account" %}</h2>
+            <p class="settings-warning">{% trans "This permanently deletes your account, pets, posts, comments, likes and profile information. This action cannot be undone." %}</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_account">
+                {{ delete_form.as_p }}
+                <button class="settings-primary" type="submit">{% trans "Permanently delete my account" %}</button>
+            </form>
+        </section>
+    </div>
+</main>
+<footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
+</body>
+</html>

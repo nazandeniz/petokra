@@ -1,0 +1,17 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% trans "Account deleted" %} | PetOkra</title>
+</head>
+<body>
+{% include "partials/site_header.html" %}
+<main class="account-deleted-card">
+    <h1>{% trans "Your account has been deleted" %}</h1>
+    <p>{% trans "Your PetOkra account and associated content have been removed." %}</p>
+    <a class="primary-button" href="{% url 'home' %}">{% trans "Back to PetOkra" %}</a>
+</main>
+</body>
+</html>

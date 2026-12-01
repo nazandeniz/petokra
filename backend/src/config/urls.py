@@ -58,6 +58,11 @@ urlpatterns = [
         views.edit_profile,
         name="edit_profile",
     ),
+    path(
+        "ayarlar/",
+        views.account_settings,
+        name="settings",
+    ),
 
     # Bildirimler
     path("bildirimler/sayac/", views.unread_notification_count, name="notification_unread_count"),

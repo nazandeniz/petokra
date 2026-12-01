@@ -10,7 +10,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from config.views import PetForm, PostForm
-from .models import Comment, Follow, Notification, Pet, Post, Report
+from .models import Comment, Follow, Notification, Pet, Post, Report, UserBlock
 from .admin import ReportAdmin
 
 
@@ -1186,3 +1186,181 @@ class PublicPetDetailPageTests(TestCase):
             profile,
             f'href="{reverse("pet_detail", args=[self.public_pet.pk])}"',
         )
+
+
+
+class AccountSettingsTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="settingsuser",
+            email="settings@example.com",
+            password="Safe-test-password-123",
+        )
+        self.other = User.objects.create_user(
+            username="settingsother",
+            password="Safe-test-password-123",
+        )
+        self.public_pet = Pet.objects.create(
+            owner=self.user,
+            name="Misket",
+            species="cat",
+            is_public=True,
+        )
+        self.private_pet = Pet.objects.create(
+            owner=self.user,
+            name="Tarçın",
+            species="cat",
+            is_public=False,
+        )
+        self.client.force_login(self.user)
+
+    def test_settings_page_shows_account_profile_security_and_privacy_sections(self):
+        response = self.client.get(reverse("settings"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "settings-account")
+        self.assertContains(response, "settings-profile")
+        self.assertContains(response, "settings-security")
+        self.assertContains(response, "settings-privacy")
+        self.assertContains(response, "settings-danger-zone")
+
+    def test_email_can_be_updated_only_with_current_password(self):
+        invalid = self.client.post(
+            reverse("settings"),
+            {
+                "action": "update_email",
+                "email": "new@example.com",
+                "current_password": "wrong-password",
+            },
+        )
+        self.assertEqual(invalid.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "settings@example.com")
+
+        valid = self.client.post(
+            reverse("settings"),
+            {
+                "action": "update_email",
+                "email": "new@example.com",
+                "current_password": "Safe-test-password-123",
+            },
+        )
+        self.assertRedirects(valid, reverse("settings"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "new@example.com")
+
+    def test_profile_bio_can_be_updated_from_settings(self):
+        response = self.client.post(
+            reverse("settings"),
+            {"action": "update_profile", "bio": "I love my pets."},
+        )
+        self.assertRedirects(response, reverse("settings"))
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.bio, "I love my pets.")
+
+    def test_password_can_be_changed_without_logging_out_current_session(self):
+        response = self.client.post(
+            reverse("settings"),
+            {
+                "action": "change_password",
+                "old_password": "Safe-test-password-123",
+                "new_password1": "Another-safe-password-456!",
+                "new_password2": "Another-safe-password-456!",
+            },
+        )
+        self.assertRedirects(response, reverse("settings"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("Another-safe-password-456!"))
+        self.assertEqual(self.client.get(reverse("settings")).status_code, 200)
+
+    def test_owner_can_change_pet_visibility_but_not_another_users_pet(self):
+        response = self.client.post(
+            reverse("settings"),
+            {
+                "action": "update_pet_visibility",
+                "pet_id": str(self.public_pet.pk),
+                "visibility": "private",
+            },
+        )
+        self.assertRedirects(response, reverse("settings"))
+        self.public_pet.refresh_from_db()
+        self.assertFalse(self.public_pet.is_public)
+
+        other_pet = Pet.objects.create(
+            owner=self.other,
+            name="Other pet",
+            species="dog",
+            is_public=True,
+        )
+        forbidden = self.client.post(
+            reverse("settings"),
+            {
+                "action": "update_pet_visibility",
+                "pet_id": str(other_pet.pk),
+                "visibility": "private",
+            },
+        )
+        self.assertEqual(forbidden.status_code, 404)
+        other_pet.refresh_from_db()
+        self.assertTrue(other_pet.is_public)
+
+    def test_blocked_account_can_be_unblocked_from_settings(self):
+        UserBlock.objects.create(blocker=self.user, blocked=self.other)
+        response = self.client.post(
+            reverse("toggle_block", args=[self.other.username]),
+            {"next": reverse("settings")},
+        )
+        self.assertRedirects(response, reverse("settings"))
+        self.assertFalse(
+            UserBlock.objects.filter(blocker=self.user, blocked=self.other).exists()
+        )
+
+    def test_account_deletion_requires_password_and_username_confirmation(self):
+        invalid = self.client.post(
+            reverse("settings"),
+            {
+                "action": "delete_account",
+                "current_password": "wrong-password",
+                "username_confirmation": self.user.username,
+            },
+        )
+        self.assertEqual(invalid.status_code, 200)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+        invalid_name = self.client.post(
+            reverse("settings"),
+            {
+                "action": "delete_account",
+                "current_password": "Safe-test-password-123",
+                "username_confirmation": "wrong-name",
+            },
+        )
+        self.assertEqual(invalid_name.status_code, 200)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_account_deletion_removes_account_and_owned_content(self):
+        post = Post.objects.create(
+            author=self.user,
+            pet=self.public_pet,
+            caption="A post that belongs to this account",
+        )
+        response = self.client.post(
+            reverse("settings"),
+            {
+                "action": "delete_account",
+                "current_password": "Safe-test-password-123",
+                "username_confirmation": self.user.username,
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "account_deleted.html")
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+        self.assertFalse(Pet.objects.filter(pk=self.public_pet.pk).exists())
+        self.assertFalse(Post.objects.filter(pk=post.pk).exists())
+        self.assertEqual(self.client.get(reverse("settings")).status_code, 302)
+
+    def test_settings_requires_login(self):
+        self.client.logout()
+        response = self.client.get(reverse("settings"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login/", response.url)
+

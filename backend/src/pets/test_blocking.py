@@ -91,8 +91,8 @@ class UserBlockingTests(TestCase):
         response = self.client.post(reverse("toggle_block", args=[self.bob.username]))
         self.assertEqual(response.url, reverse("user_profile", args=[self.alice.username]))
         response = self.client.get(reverse("user_profile", args=[self.alice.username]))
-        self.assertNotContains(response, "Blocked accounts")
-        self.assertNotContains(response, "@bob")
+        self.assertNotContains(response, "blocked-accounts-panel")
+        self.assertEqual(list(response.context["blocked_users"]), [])
 
 
     def test_block_management_is_translated_in_turkish(self):

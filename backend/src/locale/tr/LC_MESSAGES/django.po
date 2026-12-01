@@ -1409,3 +1409,8 @@ msgstr "Fotoğrafı paylaşan"
 
 msgid "sent you a message"
 msgstr "sana bir mesaj gönderdi"
+
+
+# Language preferences in account settings.
+msgid "Choose the language you want to use across PetOkra."
+msgstr "PetOkra'yı kullanmak istediğin dili seç."

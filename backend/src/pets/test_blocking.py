@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.db.models import Q
 
 from pets.models import Comment, Follow, Notification, Pet, Post, UserBlock
 
@@ -148,7 +149,10 @@ class UserBlockingTests(TestCase):
             reverse("user_profile", args=[self.alice.username]),
         )
         self.assertFalse(
-            Follow.objects.filter(follower=self.alice, following=self.bob).exists()
+            Follow.objects.filter(
+                Q(follower__in=[self.alice, self.bob]),
+                following__in=[self.alice, self.bob],
+            ).exists()
         )
 
 

@@ -939,6 +939,10 @@ def toggle_follow(request, username):
     if target_user == request.user:
         return redirect("user_profile", username=request.user.username)
     if _users_block_each_other(request.user, target_user):
+        Follow.objects.filter(
+            Q(follower=request.user, following=target_user)
+            | Q(follower=target_user, following=request.user)
+        ).delete()
         messages.info(request, _("This account is unavailable because of a block."))
         return redirect("user_profile", username=request.user.username)
 

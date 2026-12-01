@@ -54,6 +54,10 @@ class PublicPetSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     owner_profile_url = serializers.SerializerMethodField()
+    pet_detail_url = serializers.SerializerMethodField()
+
+    def get_pet_detail_url(self, obj):
+        return reverse("pet_detail", kwargs={"pk": obj.pk})
 
     def get_owner_profile_url(self, obj):
         return reverse("user_profile", kwargs={"username": obj.owner.username})
@@ -71,6 +75,7 @@ class PublicPetSerializer(serializers.ModelSerializer):
             "city",
             "owner_username",
             "owner_profile_url",
+            "pet_detail_url",
             "created_at",
         )
         read_only_fields = fields

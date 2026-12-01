@@ -998,3 +998,31 @@ msgstr "@%(username)s kullanıcısının engelini kaldırdın."
 
 msgid "You cannot block your own account."
 msgstr "Kendi hesabını engelleyemezsin."
+
+
+msgid "Open pet profile"
+msgstr "Hayvan profilini aç"
+
+
+msgid "View pet"
+msgstr "Hayvanı görüntüle"
+
+
+msgid "PET PROFILE"
+msgstr "HAYVAN PROFİLİ"
+
+
+msgid "Back to owner profile"
+msgstr "Hayvan sahibinin profiline dön"
+
+
+msgid "Posts featuring"
+msgstr "Bu hayvanın yer aldığı gönderiler"
+
+
+msgid "Profile visibility"
+msgstr "Profil görünürlüğü"
+
+
+msgid "Private"
+msgstr "Gizli"

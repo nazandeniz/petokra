@@ -51,7 +51,8 @@
         error: "{% trans 'We could not load the community. Please try again.' %}",
         owner: "{% trans 'Pet parent' %}",
         enlargePhoto: "{% trans 'Enlarge pet photo' %}",
-        ownerProfile: "{% trans 'View profile' %}", 
+        ownerProfile: "{% trans 'View profile' %}",
+        viewPet: "{% trans 'View pet' %}",
         noBio: "{% trans 'A lovely new friend in the PetOkra community.' %}"
     };
     let debounce;
@@ -87,9 +88,9 @@
         const title = document.createElement("h3");
         const titleLink = document.createElement("a");
         titleLink.className = "discover-pet-title-link";
-        titleLink.href = ownerProfileUrl;
+        titleLink.href = pet.pet_detail_url;
         titleLink.textContent = pet.name;
-        titleLink.setAttribute("aria-label", labels.ownerProfile + " — " + pet.name);
+        titleLink.setAttribute("aria-label", labels.viewPet + " — " + pet.name);
         title.append(titleLink);
         const meta = document.createElement("p");
         meta.className = "muted";

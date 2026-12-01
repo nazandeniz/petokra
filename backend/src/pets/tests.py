@@ -135,6 +135,10 @@ class PetManagementTests(TestCase):
             payload[0]["owner_profile_url"],
             reverse("user_profile", args=[self.owner.username]),
         )
+        self.assertEqual(
+            payload[0]["pet_detail_url"],
+            reverse("pet_detail", args=[public_pet.pk]),
+        )
 
     def test_discovery_filters_species_city_and_name(self):
         target = Pet.objects.create(

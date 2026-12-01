@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from pets.access import users_block_each_other
+from pets.models import Notification
 from .models import Conversation, Message
 
 User = get_user_model()
@@ -77,6 +78,11 @@ def conversation_detail(request, conversation_id):
         else:
             with transaction.atomic():
                 Message.objects.create(conversation=conversation, sender=request.user, body=body)
+                Notification.objects.create(
+                    recipient=other,
+                    actor=request.user,
+                    notification_type=Notification.TYPE_MESSAGE,
+                )
                 Conversation.objects.filter(pk=conversation.pk).update(updated_at=timezone.now())
             return redirect("chat:chat_conversation", conversation_id=conversation.pk)
     Message.objects.filter(conversation=conversation, read_at__isnull=True).exclude(sender=request.user).update(read_at=timezone.now())

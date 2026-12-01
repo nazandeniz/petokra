@@ -1233,8 +1233,6 @@ msgstr "PetOkra topluluğundaki herkese açık gönderileri keşfet."
 msgid "public posts"
 msgstr "herkese açık gönderi"
 
-msgid "FOR OUR FURRY FRIENDS"
-msgstr "PATİLİ DOSTLARIMIZ İÇİN"
 
 msgid ""
 "Their world,<br>"

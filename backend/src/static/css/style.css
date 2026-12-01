@@ -1948,3 +1948,135 @@ body.has-open-lightbox { overflow: hidden; }
   .report-form-actions .primary-button { width:100%; }
   .report-form-actions .login-link { text-align:center; }
 }
+
+
+/* Mobile discovery polish: tighter rhythm, clearer filters, photo-first cards. */
+@media (max-width: 760px) {
+  .site-header .navbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 4px 8px;
+    padding-top: max(7px, env(safe-area-inset-top));
+    padding-bottom: 6px;
+  }
+
+  .site-header .brand { min-width: 0; }
+  .nav-actions { gap: 5px; }
+  .nav-actions .language-form select {
+    min-width: 0;
+    max-width: 116px;
+    min-height: 36px;
+    padding: 5px 7px;
+  }
+  .nav-logout, .nav-signup {
+    min-height: 36px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+  .site-header .nav-links {
+    min-height: 38px;
+    gap: 3px;
+    padding: 1px 0 2px;
+    scroll-snap-type: x proximity;
+  }
+  .site-header .nav-links a {
+    min-height: 36px;
+    padding: 6px 9px;
+    scroll-snap-align: start;
+  }
+
+  .discover-page {
+    padding-top: 24px;
+    padding-bottom: 36px;
+  }
+  .discover-hero { padding: 2px 0 0; }
+  .discover-hero .eyebrow {
+    margin-bottom: 8px;
+    font-size: 10px;
+    letter-spacing: 1.7px;
+  }
+  .discover-title {
+    margin: 8px 0 13px;
+    font-size: clamp(34px, 8.8vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -1.8px;
+  }
+  .discover-page .intro {
+    max-width: 540px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .discover-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin: 20px 0 26px;
+    padding: 11px;
+    border-radius: 16px;
+  }
+  .discover-toolbar input,
+  .discover-toolbar select {
+    min-height: 45px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    font-size: 14px;
+  }
+  .discover-results-heading {
+    align-items: flex-start;
+    gap: 4px;
+    margin: 22px 0 13px;
+  }
+  .discover-results-heading h2 {
+    font-size: 23px;
+    letter-spacing: -.6px;
+  }
+  .discover-results-heading .muted { margin: 0; font-size: 13px; }
+
+  .discover-page .pet-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .discover-page .discover-card {
+    padding: 15px;
+    border-radius: 18px;
+  }
+  .discover-page .discover-avatar {
+    width: 100%;
+    height: auto;
+    min-height: 148px;
+    max-height: 190px;
+    aspect-ratio: 2 / 1;
+    border-radius: 13px;
+    font-size: 52px;
+  }
+  .discover-page .discover-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 76%;
+  }
+  .discover-page .discover-card h3 {
+    margin: 13px 0 5px;
+    font-size: 19px;
+  }
+  .discover-page .discover-card > p {
+    margin: 7px 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .discover-page .discover-card .owner-label {
+    padding-top: 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header .navbar { padding-left: 12px; padding-right: 12px; }
+  .site-header .brand { gap: 7px; font-size: 19px; }
+  .brand-mark { width: 32px; height: 32px; font-size: 17px; }
+  .nav-actions .language-form select { max-width: 108px; font-size: 10px; }
+  .nav-logout, .nav-signup { padding-inline: 7px; font-size: 10px; }
+  .discover-page { width: min(calc(100% - 28px), var(--content)); }
+  .discover-title { font-size: clamp(33px, 8.5vw, 42px); }
+  .discover-page .discover-card { padding: 13px; }
+}

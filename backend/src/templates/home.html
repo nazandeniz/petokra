@@ -71,11 +71,11 @@
 
                     {% if post.image %}
                     <a class="home-post-media" href="{% url 'post_detail' post.pk %}">
-                        <img src="{{ post.image.url }}" alt="{% trans 'Photo shared by' %} @{{ post.author.username }}" loading="lazy" data-image-fallback>
+                        <img src="{% url 'post_media' post.pk 'image' %}" alt="{% trans 'Photo shared by' %} @{{ post.author.username }}" loading="lazy" data-image-fallback>
                         <span class="media-placeholder" data-image-placeholder hidden>🐾</span>
                     </a>
                     {% elif post.video %}
-                    <div class="home-post-media home-post-video"><video controls playsinline preload="metadata"><source src="{{ post.video.url }}">{% trans "Your browser does not support video playback." %}</video></div>
+                    <div class="home-post-media home-post-video"><video controls playsinline preload="metadata"><source src="{% url 'post_media' post.pk 'video' %}">{% trans "Your browser does not support video playback." %}</video></div>
                     {% endif %}
 
                     {% if post.caption %}<p class="home-post-caption">{{ post.caption }}</p>{% endif %}

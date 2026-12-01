@@ -1,5 +1,6 @@
 
 import logging
+import mimetypes
 
 from django import forms
 from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
@@ -10,7 +11,7 @@ from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import Http404
+from django.http import Http404, FileResponse
 from django.urls import reverse
 from django.http import JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -931,6 +932,31 @@ def reels_view(request):
 # --------------------------------------------------
 # KULLANICI PROFİLİ
 # --------------------------------------------------
+
+def post_media(request, pk, kind):
+    """Stream a post's media only after checking the viewer's visibility rights."""
+    post = get_object_or_404(_visible_posts_for(request.user), pk=pk)
+    if kind == "image":
+        media = post.image
+    elif kind == "video":
+        media = post.video
+    else:
+        raise Http404
+
+    if not media:
+        raise Http404
+
+    try:
+        file_handle = media.open("rb")
+    except (FileNotFoundError, OSError):
+        raise Http404
+
+    content_type = mimetypes.guess_type(media.name)[0] or "application/octet-stream"
+    response = FileResponse(file_handle, content_type=content_type)
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
 
 def post_detail(request, pk):
     post = get_object_or_404(

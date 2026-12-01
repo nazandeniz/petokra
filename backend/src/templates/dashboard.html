@@ -145,7 +145,7 @@
                aria-label="{% trans 'Open post details' %}">
                 <img
                     class="post-photo"
-                    src="{{ post.image.url }}"
+                    src="{% url 'post_media' post.pk 'image' %}"
                     alt="{% trans 'Shared post photo' %}"
                     loading="lazy"
                     data-image-fallback
@@ -156,7 +156,7 @@
     {% elif post.video %}
         <div class="post-media-frame post-media-frame--video">
             <video class="post-video" controls playsinline preload="metadata">
-                <source src="{{ post.video.url }}">
+                <source src="{% url 'post_media' post.pk 'video' %}">
                 {% trans "Your browser does not support video playback." %}
             </video>
         </div>

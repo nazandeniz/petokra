@@ -3,6 +3,8 @@ from django.utils.translation import gettext as _
 from rest_framework import generics, serializers
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.authentication import SessionAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from django.db.models import Q
 from .models import Pet, Post, UserBlock
@@ -59,6 +61,7 @@ class PublicPetSerializer(serializers.ModelSerializer):
 class PublicPetListView(generics.ListAPIView):
     serializer_class = PublicPetSerializer
     permission_classes = [AllowAny]
+    authentication_classes = [SessionAuthentication, JWTAuthentication]
 
     def get_queryset(self):
         queryset = Pet.objects.filter(

@@ -464,10 +464,6 @@ def home(request):
                 messages.success(request, _("Your post has been shared."))
                 return redirect("home")
 
-        following_ids = Follow.objects.filter(
-            follower=request.user
-        ).values_list("following_id", flat=True)
-
         hidden_user_ids = _blocked_user_ids(request.user)
         posts = (
             _visible_posts_for(request.user, Post.objects.all())
@@ -601,10 +597,6 @@ def dashboard(request):
     pets = Pet.objects.filter(
         owner=request.user
     )
-
-    following_ids = Follow.objects.filter(
-    follower=request.user
-).values_list("following_id", flat=True)
 
     posts = (
         _visible_posts_for(request.user, Post.objects.all())
@@ -1071,7 +1063,6 @@ def pet_detail(request, pk):
     ):
         raise Http404
 
-    hidden_user_ids = _blocked_user_ids(request.user)
     posts = (
         _visible_posts_for(request.user, Post.objects.filter(pet=pet))
         .select_related("author", "author__profile", "pet")

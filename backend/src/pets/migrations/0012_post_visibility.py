@@ -1,4 +1,5 @@
 from django.db import migrations, models
+from django.utils.translation import gettext_lazy as _
 
 
 class Migration(migrations.Migration):
@@ -9,11 +10,11 @@ class Migration(migrations.Migration):
             model_name="post",
             name="visibility",
             field=models.CharField(
-                choices=[("public", "Public"), ("followers", "Followers only")],
+                choices=[("public", _("Public")), ("followers", _("Followers only"))],
                 db_index=True,
                 default="public",
                 max_length=12,
-                verbose_name="Post visibility",
+                verbose_name=_("Post visibility"),
             ),
         ),
     ]

@@ -472,7 +472,7 @@ class PetPhotosAndPostAssociationTests(TestCase):
         self.assertEqual(response.status_code, 201, response.data)
         post = Post.objects.get(author=self.owner, caption="A little video from Tarçın")
         self.assertTrue(post.video.name.endswith("tarcin.mp4"))
-        self.assertIn("/media/videos/", response.data["video_url"])
+        self.assertIn(reverse("post_media", args=[post.pk, "video"]), response.data["video_url"])
         self.assertIsNone(response.data["image_url"])
 
     def test_post_api_rejects_unsupported_video_extension(self):

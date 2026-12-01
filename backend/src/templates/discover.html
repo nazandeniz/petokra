@@ -7,6 +7,7 @@
     <meta name="description" content="{% trans 'Discover pets and connect with pet owners in your community on PetOkra.' %}">
     <title>PetOkra | {% trans "Discover pets" %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/discover-posts.css' %}">
 </head>
 <body>
 {% include "partials/site_header.html" %}
@@ -37,6 +38,15 @@
         <p id="discover-status" class="muted" role="status" aria-live="polite">{% trans "Loading the community..." %}</p>
     </div>
     <section id="pet-results" class="pet-grid" aria-label="{% trans 'Public pet profiles' %}"></section>
+    <section class="discover-posts-section">
+        <div class="discover-results-heading">
+            <h2>{% trans "Public posts" %}</h2>
+            <p class="muted">{% trans "Discover public posts from the PetOkra community." %}</p>
+        </div>
+        <section id="public-post-results" class="discover-post-grid" aria-label="{% trans 'Public posts' %}">
+            <p id="public-post-status" class="muted" role="status" aria-live="polite">{% trans "Loading the community..." %}</p>
+        </section>
+    </section>
 </main>
 <footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
 <script>
@@ -46,6 +56,8 @@
     const search = document.getElementById("pet-search");
     const species = document.getElementById("species-filter");
     const city = document.getElementById("city-filter");
+    const postResults = document.getElementById("public-post-results");
+    const postStatus = document.getElementById("public-post-status");
     const labels = {
         empty: "{% trans 'No public pets found yet. Try changing your filters.' %}",
         error: "{% trans 'We could not load the community. Please try again.' %}",
@@ -133,6 +145,61 @@
         }
     }
 
+    async function loadPublicPosts() {
+        try {
+            const response = await fetch("/api/pets/posts/discover/", {headers: {"Accept": "application/json"}});
+            if (!response.ok) throw new Error("Request failed");
+            const payload = await response.json();
+            const posts = Array.isArray(payload) ? payload : (payload.results || []);
+            postResults.replaceChildren();
+            if (!posts.length) {
+                postStatus.textContent = "{% trans 'No public posts yet. Be the first to share a moment.' %}";
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            posts.forEach(post => {
+                const card = document.createElement("article");
+                card.className = "discover-post-card";
+                const author = document.createElement("a");
+                author.className = "discover-post-author";
+                author.href = post.author_profile_url;
+                author.textContent = "@" + post.author;
+                const mediaLink = document.createElement("a");
+                mediaLink.className = "discover-post-media";
+                mediaLink.href = post.detail_url;
+                if (post.image_url) {
+                    const image = document.createElement("img");
+                    image.src = post.image_url;
+                    image.alt = "{% trans 'Shared post photo' %}";
+                    image.loading = "lazy";
+                    mediaLink.append(image);
+                } else if (post.video_url) {
+                    const video = document.createElement("video");
+                    video.src = post.video_url;
+                    video.muted = true;
+                    video.preload = "metadata";
+                    mediaLink.append(video);
+                } else {
+                    const placeholder = document.createElement("span");
+                    placeholder.textContent = "🐾";
+                    mediaLink.append(placeholder);
+                }
+                const caption = document.createElement("p");
+                caption.textContent = post.caption || "";
+                const open = document.createElement("a");
+                open.className = "discover-post-open";
+                open.href = post.detail_url;
+                open.textContent = "{% trans 'Open post' %} →";
+                card.append(author, mediaLink, caption, open);
+                fragment.append(card);
+            });
+            postResults.append(fragment);
+            postStatus.textContent = posts.length + " {% trans 'public posts' %}";
+        } catch (error) {
+            postStatus.textContent = labels.error;
+        }
+    }
+
     function scheduleLoad() {
         clearTimeout(debounce);
         debounce = setTimeout(loadPets, 250);
@@ -141,6 +208,7 @@
     city.addEventListener("input", scheduleLoad);
     species.addEventListener("change", loadPets);
     loadPets();
+    loadPublicPosts();
 })();
 </script>
 {% include "partials/media_lightbox.html" %}

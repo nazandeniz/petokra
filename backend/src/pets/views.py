@@ -9,7 +9,7 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .models import Pet, Post
-from .access import blocked_user_ids
+from .access import blocked_user_ids, visible_posts_for
 
 
 class PetSerializer(serializers.ModelSerializer):
@@ -141,6 +141,8 @@ class PostSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
     video = serializers.FileField(write_only=True, required=False, allow_null=True)
     video_url = serializers.SerializerMethodField()
+    detail_url = serializers.SerializerMethodField()
+    author_profile_url = serializers.SerializerMethodField()
     pet = serializers.PrimaryKeyRelatedField(
         queryset=Pet.objects.all(),
         required=False,
@@ -205,10 +207,19 @@ class PostSerializer(serializers.ModelSerializer):
             "image_url",
             "video",
             "video_url",
+            "detail_url",
+            "author_profile_url",
             "caption",
+            "visibility",
             "created_at",
         )
         read_only_fields = ("id", "author", "image_url", "created_at")
+
+    def get_detail_url(self, obj):
+        return reverse("post_detail", kwargs={"pk": obj.pk})
+
+    def get_author_profile_url(self, obj):
+        return reverse("user_profile", kwargs={"username": obj.author.username})
 
     def get_image_url(self, obj):
         request = self.context.get("request")
@@ -227,14 +238,28 @@ class PostSerializer(serializers.ModelSerializer):
         return request.build_absolute_uri(url) if request else url
 
 
+class PublicPostListView(generics.ListAPIView):
+    """Read-only discovery endpoint for public posts."""
+    serializer_class = PostSerializer
+    permission_classes = [AllowAny]
+    authentication_classes = [SessionAuthentication, JWTAuthentication]
+
+    def get_queryset(self):
+        return Post.objects.filter(
+            visibility=Post.VISIBILITY_PUBLIC
+        ).exclude(
+            author_id__in=blocked_user_ids(self.request.user)
+        ).select_related("author", "pet").order_by("-created_at")
+
+
 class PostListCreateView(generics.ListCreateAPIView):
     serializer_class = PostSerializer
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
-        return Post.objects.exclude(
-            author_id__in=blocked_user_ids(self.request.user)
+        return visible_posts_for(
+            self.request.user
         ).select_related("author", "pet").order_by("-created_at")
 
     def perform_create(self, serializer):

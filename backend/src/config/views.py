@@ -21,7 +21,11 @@ from django.db.models import Q, Prefetch
 from django.utils import timezone
 from pets.models import Pet, Post, Like, Comment, Follow, Notification, Report, UserBlock
 from accounts.models import UserProfile
-from pets.access import blocked_user_ids as _blocked_user_ids, users_block_each_other as _users_block_each_other
+from pets.access import (
+    blocked_user_ids as _blocked_user_ids,
+    users_block_each_other as _users_block_each_other,
+    visible_posts_for as _visible_posts_for,
+)
 
 
 User = get_user_model()
@@ -179,7 +183,7 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ["pet", "caption"]
+        fields = ["pet", "caption", "visibility"]
 
         labels = {
             "pet": _("Which pet is this about?"),
@@ -465,9 +469,7 @@ def home(request):
 
         hidden_user_ids = _blocked_user_ids(request.user)
         posts = (
-            Post.objects
-            .filter(Q(author=request.user) | Q(author_id__in=following_ids))
-            .exclude(author_id__in=hidden_user_ids)
+            _visible_posts_for(request.user, Post.objects.all())
             .select_related("author", "author__profile", "pet")
             .prefetch_related(
                 Prefetch(
@@ -604,12 +606,7 @@ def dashboard(request):
 ).values_list("following_id", flat=True)
 
     posts = (
-        Post.objects
-        .filter(
-            Q(author=request.user) |
-            Q(author_id__in=following_ids)
-        )
-        .exclude(author_id__in=_blocked_user_ids(request.user))
+        _visible_posts_for(request.user, Post.objects.all())
         .select_related("author", "author__profile", "pet")
         .prefetch_related(
             Prefetch(
@@ -700,7 +697,7 @@ def logout_view(request):
 @login_required
 @require_POST
 def toggle_like(request, pk):
-    post = get_object_or_404(Post, pk=pk)
+    post = get_object_or_404(_visible_posts_for(request.user), pk=pk)
     if _users_block_each_other(request.user, post.author):
         raise Http404
 
@@ -739,7 +736,7 @@ def toggle_like(request, pk):
 @login_required
 @require_POST
 def add_comment(request, pk):
-    post = get_object_or_404(Post, pk=pk)
+    post = get_object_or_404(_visible_posts_for(request.user), pk=pk)
     if _users_block_each_other(request.user, post.author):
         raise Http404
     comment_form = CommentForm(request.POST)
@@ -895,10 +892,10 @@ def delete_post(request, pk):
 @login_required
 def reels_view(request):
     reels = (
-        Post.objects
-        .filter(video__isnull=False)
-        .exclude(video="")
-        .exclude(author_id__in=_blocked_user_ids(request.user))
+        _visible_posts_for(
+            request.user,
+            Post.objects.filter(video__isnull=False).exclude(video=""),
+        )
         .select_related("author", "pet")
         .prefetch_related(
             Prefetch(
@@ -937,7 +934,7 @@ def reels_view(request):
 
 def post_detail(request, pk):
     post = get_object_or_404(
-        Post.objects
+        _visible_posts_for(request.user)
         .select_related("author", "author__profile", "pet")
         .prefetch_related("comments__author__profile", "likes"),
         pk=pk,
@@ -979,8 +976,7 @@ def user_profile(request, username):
     )
 
     posts = (
-        Post.objects
-        .filter(author=profile_user)
+        _visible_posts_for(request.user, Post.objects.filter(author=profile_user))
         .select_related("author", "pet")
         .order_by("-created_at")
     )
@@ -1051,8 +1047,7 @@ def pet_detail(request, pk):
 
     hidden_user_ids = _blocked_user_ids(request.user)
     posts = (
-        Post.objects.filter(pet=pet)
-        .exclude(author_id__in=hidden_user_ids)
+        _visible_posts_for(request.user, Post.objects.filter(pet=pet))
         .select_related("author", "author__profile", "pet")
         .order_by("-created_at")
     )
@@ -1517,7 +1512,7 @@ def report_user(request, username):
 @require_http_methods(["GET", "POST"])
 def report_post(request, pk):
     target_post = get_object_or_404(
-        Post.objects.select_related("author"),
+        _visible_posts_for(request.user).select_related("author"),
         pk=pk,
     )
     return _report_target(request, target_post=target_post)

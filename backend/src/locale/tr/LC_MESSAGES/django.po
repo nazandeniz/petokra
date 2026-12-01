@@ -1214,3 +1214,21 @@ msgstr "JPG, PNG veya WEBP · En fazla 5 MB"
 
 msgid "Maximum 300 characters"
 msgstr "En fazla 300 karakter"
+
+msgid "Followers only"
+msgstr "Yalnızca takipçilerim"
+
+msgid "Post visibility"
+msgstr "Gönderi görünürlüğü"
+
+msgid "Public posts"
+msgstr "Herkese açık gönderiler"
+
+msgid "No public posts yet. Be the first to share a moment."
+msgstr "Henüz herkese açık gönderi yok. İlk anı paylaşan sen ol."
+
+msgid "Discover public posts from the PetOkra community."
+msgstr "PetOkra topluluğundaki herkese açık gönderileri keşfet."
+
+msgid "public posts"
+msgstr "herkese açık gönderi"

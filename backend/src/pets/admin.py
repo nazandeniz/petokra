@@ -13,6 +13,14 @@ class PetAdmin(admin.ModelAdmin):
     list_select_related = ("owner",)
 
 
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display = ("id", "author", "visibility", "created_at")
+    list_filter = ("visibility", "created_at")
+    search_fields = ("author__username", "caption")
+    list_select_related = ("author",)
+
+
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
     list_display = (

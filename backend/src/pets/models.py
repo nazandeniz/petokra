@@ -85,6 +85,13 @@ class Pet(models.Model):
 
     
 class Post(models.Model):
+    VISIBILITY_PUBLIC = "public"
+    VISIBILITY_FOLLOWERS = "followers"
+    VISIBILITY_CHOICES = [
+        (VISIBILITY_PUBLIC, _("Public")),
+        (VISIBILITY_FOLLOWERS, _("Followers only")),
+    ]
+
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -119,6 +126,14 @@ class Post(models.Model):
         _("Caption"),
         max_length=2000,
         blank=True,
+    )
+
+    visibility = models.CharField(
+        _("Post visibility"),
+        max_length=12,
+        choices=VISIBILITY_CHOICES,
+        default=VISIBILITY_PUBLIC,
+        db_index=True,
     )
 
     created_at = models.DateTimeField(

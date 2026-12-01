@@ -1228,6 +1228,7 @@ class AccountSettingsTests(TestCase):
             reverse("settings"),
             {
                 "action": "update_email",
+                "username": "renameduser",
                 "email": "new@example.com",
                 "current_password": "wrong-password",
             },
@@ -1240,6 +1241,7 @@ class AccountSettingsTests(TestCase):
             reverse("settings"),
             {
                 "action": "update_email",
+                "username": "renameduser",
                 "email": "new@example.com",
                 "current_password": "Safe-test-password-123",
             },
@@ -1247,6 +1249,25 @@ class AccountSettingsTests(TestCase):
         self.assertRedirects(valid, reverse("settings"))
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "new@example.com")
+        self.assertEqual(self.user.username, "renameduser")
+        self.assertEqual(
+            self.client.get(reverse("user_profile", args=["renameduser"])).status_code,
+            200,
+        )
+
+    def test_duplicate_username_cannot_be_saved_from_settings(self):
+        response = self.client.post(
+            reverse("settings"),
+            {
+                "action": "update_email",
+                "username": self.other.username,
+                "email": self.user.email,
+                "current_password": "Safe-test-password-123",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "settingsuser")
 
     def test_profile_bio_can_be_updated_from_settings(self):
         response = self.client.post(

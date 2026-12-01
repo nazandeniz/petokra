@@ -351,7 +351,12 @@ class ProfileForm(forms.ModelForm):
             raise ValidationError(_("Profile photos must be 25 megapixels or smaller."))
         return avatar
 
-class AccountEmailForm(forms.Form):
+class AccountDetailsForm(forms.Form):
+    username = forms.CharField(
+        label=_("Username"),
+        max_length=150,
+        widget=forms.TextInput(attrs={"autocomplete": "username"}),
+    )
     email = forms.EmailField(
         label=_("Account email"),
         required=False,
@@ -365,6 +370,12 @@ class AccountEmailForm(forms.Form):
     def __init__(self, *args, user, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
+
+    def clean_username(self):
+        username = (self.cleaned_data.get("username") or "").strip()
+        if User.objects.filter(username__iexact=username).exclude(pk=self.user.pk).exists():
+            raise ValidationError(_("This username is already in use."))
+        return username
 
     def clean_current_password(self):
         password = self.cleaned_data.get("current_password")
@@ -1028,7 +1039,10 @@ def edit_profile(request):
 def account_settings(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
-    email_form = AccountEmailForm(user=request.user, initial={"email": request.user.email})
+    email_form = AccountDetailsForm(
+        user=request.user,
+        initial={"username": request.user.username, "email": request.user.email},
+    )
     profile_form = ProfileForm(instance=profile)
     password_form = PasswordChangeForm(request.user)
     delete_form = DeleteAccountForm(user=request.user)
@@ -1037,10 +1051,11 @@ def account_settings(request):
         action = request.POST.get("action")
 
         if action == "update_email":
-            email_form = AccountEmailForm(request.POST, user=request.user)
+            email_form = AccountDetailsForm(request.POST, user=request.user)
             if email_form.is_valid():
+                request.user.username = email_form.cleaned_data["username"]
                 request.user.email = email_form.cleaned_data["email"]
-                request.user.save(update_fields=["email"])
+                request.user.save(update_fields=["username", "email"])
                 messages.success(request, _("Your account email has been updated."))
                 return redirect("settings")
 

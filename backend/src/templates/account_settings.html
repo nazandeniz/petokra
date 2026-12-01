@@ -29,14 +29,13 @@
         <section class="settings-card" id="settings-account">
             <h2>{% trans "Account information" %}</h2>
             <p>{% trans "Your username identifies your account and is used in your profile address." %}</p>
-            <p><strong>{% trans "Username" %}:</strong> @{{ request.user.username }}</p>
             <form method="post">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="update_email">
                 {{ email_form.as_p }}
                 <button class="settings-primary" type="submit">{% trans "Save email" %}</button>
             </form>
-            <p class="settings-note">{% trans "Email changes are saved immediately. Make sure you enter an address you can access." %}</p>
+            <p class="settings-note">{% trans "Changing your username also changes your profile address. Email changes are saved immediately; enter an address you can access." %}</p>
         </section>
 
         <section class="settings-card" id="settings-profile">

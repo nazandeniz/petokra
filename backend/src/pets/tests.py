@@ -256,13 +256,23 @@ class DashboardPresentationTests(TestCase):
 
     def test_public_homepage_explains_core_product_features(self):
         self.client.logout()
-        response = self.client.get(reverse("home"))
+        response = self.client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="en")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "A social home for pets")
         self.assertContains(response, "Every pet has a story")
         self.assertContains(response, "Share the little moments")
         self.assertContains(response, "Find their next best friend")
+
+    def test_authenticated_navigation_renders_namespaced_chat_link(self):
+        user = User.objects.create_user(username="navchat", password="Safe-test-password-123")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("settings"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'href="/mesajlar/"')
+        self.assertContains(response, "Messages")
 
 
 

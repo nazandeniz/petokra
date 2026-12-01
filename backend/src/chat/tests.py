@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from pets.models import UserBlock
+from pets.models import Notification
 from .models import Conversation, Message
 
 User = get_user_model()
@@ -46,6 +47,36 @@ class DirectMessagingTests(TestCase):
         conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)
         response = self.client.get(reverse("chat:chat_conversation", args=[conversation.pk]))
         self.assertEqual(response.status_code, 404)
+
+    def test_sending_message_creates_notification_for_recipient(self):
+        conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)
+        self.client.force_login(self.alice)
+
+        response = self.client.post(
+            reverse("chat:chat_conversation", args=[conversation.pk]),
+            {"body": "Yeni mesaj bildirimi"},
+        )
+
+        self.assertRedirects(response, reverse("chat:chat_conversation", args=[conversation.pk]))
+        notification = Notification.objects.get(recipient=self.bob)
+        self.assertEqual(notification.actor, self.alice)
+        self.assertEqual(notification.notification_type, Notification.TYPE_MESSAGE)
+        self.assertIsNone(notification.read_at)
+
+    def test_message_notification_opens_the_conversation(self):
+        conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)
+        notification = Notification.objects.create(
+            recipient=self.bob,
+            actor=self.alice,
+            notification_type=Notification.TYPE_MESSAGE,
+        )
+        self.client.force_login(self.bob)
+
+        response = self.client.get(reverse("open_notification", args=[notification.pk]))
+
+        self.assertRedirects(response, reverse("chat:chat_conversation", args=[conversation.pk]))
+        notification.refresh_from_db()
+        self.assertIsNotNone(notification.read_at)
 
     def test_blank_message_is_not_saved(self):
         conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)

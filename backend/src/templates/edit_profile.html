@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% trans "Edit profile" %} | PetOkra</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/settings.css' %}">
 </head>
 <body>
 
@@ -27,7 +28,23 @@
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
 
-            {{ form.as_p }}
+            <div class="settings-field">
+                {{ form.avatar.label_tag }}
+                {{ form.avatar }}
+                {{ form.avatar.errors }}
+                <span class="settings-field-help">{% trans "JPG, PNG or WEBP · Maximum 5 MB" %}</span>
+            </div>
+            {% if profile.avatar %}
+                <label class="settings-clear-avatar">
+                    {{ form.clear_avatar }}
+                    <span>{% trans "Remove current profile photo" %}</span>
+                </label>
+            {% endif %}
+            <div class="settings-field">
+                {{ form.bio.label_tag }}
+                {{ form.bio }}
+                {{ form.bio.errors }}
+            </div>
 
             <button type="submit" class="primary-button">
                 {% trans "Save changes" %}

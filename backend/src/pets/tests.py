@@ -1389,6 +1389,48 @@ class AccountSettingsTests(TestCase):
         self.assertContains(response, 'href="#settings-privacy"')
         self.assertContains(response, 'class="settings-card settings-card--wide"')
         self.assertContains(response, 'css/settings.css')
+        self.assertContains(response, 'id="settings-top"')
+        self.assertContains(response, 'history.scrollRestoration = "manual"')
+        self.assertNotContains(response, 'autofocus')
+
+
+    def test_profile_photo_can_be_cleared_with_explicit_checkbox(self):
+        from io import BytesIO
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        image_buffer = BytesIO()
+        Image.new("RGB", (20, 20), color=(20, 120, 80)).save(image_buffer, format="PNG")
+        self.user.profile.avatar.save(
+            "settings-avatar.png",
+            SimpleUploadedFile(
+                "settings-avatar.png",
+                image_buffer.getvalue(),
+                content_type="image/png",
+            ),
+            save=True,
+        )
+
+        response = self.client.post(
+            reverse("settings"),
+            {
+                "action": "update_profile",
+                "clear_avatar": "on",
+                "bio": "A fresh bio",
+            },
+        )
+
+        self.assertRedirects(response, reverse("settings"))
+        self.user.profile.refresh_from_db()
+        self.assertFalse(bool(self.user.profile.avatar))
+
+    def test_settings_profile_photo_uses_custom_file_input_and_clear_control(self):
+        response = self.client.get(reverse("settings"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="settings-profile-form"')
+        self.assertContains(response, 'class="settings-clear-avatar"')
+        self.assertNotContains(response, "Currently:")
+        self.assertNotContains(response, 'name="avatar-clear"')
 
     def test_settings_requires_login(self):
         self.client.logout()

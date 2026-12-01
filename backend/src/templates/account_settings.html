@@ -11,7 +11,7 @@
 </head>
 <body>
 {% include "partials/site_header.html" %}
-<main class="settings-page">
+<main class="settings-page" id="settings-top">
     <a class="settings-back" href="{% url 'user_profile' request.user.username %}">← {% trans "Back to profile" %}</a>
     {% if messages %}
         <div class="settings-messages" role="status">
@@ -53,10 +53,27 @@
             {% if request.user.profile.avatar %}
                 <img class="edit-avatar-preview" src="{{ request.user.profile.avatar.url }}" alt="{% trans 'Current profile photo' %}">
             {% endif %}
-            <form method="post" enctype="multipart/form-data">
+            <form class="settings-profile-form" method="post" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="update_profile">
-                {{ profile_form.as_p }}
+                <div class="settings-field">
+                    {{ profile_form.avatar.label_tag }}
+                    {{ profile_form.avatar }}
+                    {{ profile_form.avatar.errors }}
+                    <span class="settings-field-help">{% trans "JPG, PNG or WEBP · Maximum 5 MB" %}</span>
+                </div>
+                {% if request.user.profile.avatar %}
+                    <label class="settings-clear-avatar">
+                        {{ profile_form.clear_avatar }}
+                        <span>{% trans "Remove current profile photo" %}</span>
+                    </label>
+                {% endif %}
+                <div class="settings-field">
+                    {{ profile_form.bio.label_tag }}
+                    {{ profile_form.bio }}
+                    {{ profile_form.bio.errors }}
+                    <span class="settings-field-help">{% trans "Maximum 300 characters" %}</span>
+                </div>
                 <button class="settings-primary" type="submit">{% trans "Save profile" %}</button>
             </form>
         </section>
@@ -117,7 +134,7 @@
         <section class="settings-card" id="settings-security">
             <h2>{% trans "Password and security" %}</h2>
             <p>{% trans "Use a strong password that you do not use on other sites." %}</p>
-            <form method="post">
+            <form method="post" autocomplete="off">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="change_password">
                 {{ password_form.as_p }}
@@ -137,6 +154,32 @@
         </section>
     </div>
 </main>
+<script>
+    if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+    }
+
+    (function () {
+        function positionSettingsPage() {
+            const hash = window.location.hash;
+            const target = hash ? document.getElementById(hash.slice(1)) : null;
+
+            if (target) {
+                target.scrollIntoView({ block: "start", behavior: "instant" });
+            } else {
+                window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            }
+
+            const active = document.activeElement;
+            if (active && active !== document.body && typeof active.blur === "function") {
+                active.blur();
+            }
+        }
+
+        window.addEventListener("pageshow", positionSettingsPage);
+    })();
+</script>
+
 <footer>PetOkra · {% trans "Made with love for every paw." %}</footer>
 </body>
 </html>

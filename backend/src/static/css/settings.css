@@ -269,3 +269,80 @@
   .settings-secondary { font-size: 11px; padding: 6px 8px; }
   .account-deleted-card { padding: 22px 18px; }
 }
+
+
+/* Deliberate profile image controls (avoid the browser-default clearable input UI). */
+.settings-profile-form { display: grid; gap: 14px; }
+.settings-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+}
+.settings-field > label {
+  color: #43584a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.settings-field > input[type="file"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 7px;
+  border: 1px solid #dfe7df;
+  border-radius: 11px;
+  background: #fbfcfa;
+  color: #405247;
+  font-size: 13px;
+}
+.settings-field > input[type="file"]::file-selector-button {
+  min-height: 30px;
+  margin-right: 10px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: #eaf3eb;
+  color: #315f45;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.settings-field-help {
+  color: #849087;
+  font-size: 11px;
+  font-weight: 400;
+}
+.settings-clear-avatar {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  margin: -3px 0 2px;
+  padding: 8px 11px;
+  border: 1px solid #f0dddd;
+  border-radius: 10px;
+  background: #fffafa;
+  color: #8f4c44;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.settings-clear-avatar input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #a84d43;
+}
+.profile-account-actions .profile-settings-button {
+  text-decoration: none !important;
+}
+.profile-account-actions .profile-settings-button:hover {
+  text-decoration: none !important;
+}
+@media (max-width: 760px) {
+  .settings-field > input[type="file"] { font-size: 12px; }
+  .settings-clear-avatar { min-height: 40px; }
+}

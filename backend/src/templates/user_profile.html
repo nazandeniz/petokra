@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@{{ profile_user.username }} | {% trans "Profile" %} | PetOkra</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261201-profile-actions-2">
 </head>
 <body>
 
@@ -68,7 +68,7 @@
                        href="{% url 'edit_profile' %}">
                         {% trans "Edit profile" %}
                     </a>
-                    <a class="profile-settings-button" href="{% url 'settings' %}">
+                    <a class="profile-settings-button" href="{% url 'settings' %}#settings-top">
                         <span aria-hidden="true">⚙</span> {% trans "Settings" %}
                     </a>
                 </div>

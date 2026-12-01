@@ -319,6 +319,11 @@ class ReportForm(forms.ModelForm):
 
 
 class ProfileForm(forms.ModelForm):
+    clear_avatar = forms.BooleanField(
+        required=False,
+        label=_("Remove current profile photo"),
+    )
+
     class Meta:
         model = UserProfile
         fields = ("avatar", "bio")
@@ -327,12 +332,23 @@ class ProfileForm(forms.ModelForm):
             "bio": _("About me"),
         }
         widgets = {
+            "avatar": forms.FileInput(attrs={
+                "accept": "image/jpeg,image/png,image/webp",
+            }),
             "bio": forms.Textarea(attrs={
                 "rows": 4,
                 "maxlength": 300,
                 "placeholder": _("Tell us about yourself and your pets..."),
             }),
         }
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        if self.cleaned_data.get("clear_avatar") and not self.cleaned_data.get("avatar"):
+            profile.avatar = None
+        if commit:
+            profile.save()
+        return profile
 
     def clean_avatar(self):
         avatar = self.cleaned_data.get("avatar")
@@ -1067,7 +1083,20 @@ def account_settings(request):
                 instance=profile,
             )
             if profile_form.is_valid():
-                profile_form.save()
+                previous_avatar = profile.avatar
+                updated_profile = profile_form.save()
+                if (
+                    previous_avatar
+                    and (
+                        not updated_profile.avatar
+                        or previous_avatar.name != updated_profile.avatar.name
+                    )
+                ):
+                    old_storage = previous_avatar.storage
+                    old_name = previous_avatar.name
+                    transaction.on_commit(
+                        lambda storage=old_storage, name=old_name: storage.delete(name)
+                    )
                 messages.success(request, _("Your profile has been updated."))
                 return redirect("settings")
 
@@ -1131,6 +1160,12 @@ def account_settings(request):
 
                 logout(request)
                 return render(request, "account_deleted.html")
+
+    # Never allow browser-restored focus to jump a fresh settings visit
+    # into the password section.
+    for current_form in (email_form, profile_form, password_form, delete_form):
+        for field in current_form.fields.values():
+            field.widget.attrs.pop("autofocus", None)
 
     blocked_users = (
         UserBlock.objects.filter(blocker=request.user)

@@ -1202,3 +1202,15 @@ msgstr "Hayvan görünürlüğü"
 
 msgid "Profile actions"
 msgstr "Profil işlemleri"
+
+
+msgid "Remove current profile photo"
+msgstr "Mevcut profil fotoğrafını kaldır"
+
+
+msgid "JPG, PNG or WEBP · Maximum 5 MB"
+msgstr "JPG, PNG veya WEBP · En fazla 5 MB"
+
+
+msgid "Maximum 300 characters"
+msgstr "En fazla 300 karakter"

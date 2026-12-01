@@ -27,7 +27,8 @@
             <div class="post-detail-media">
                 {% if post.image %}
                     <img src="{{ post.image.url }}"
-                         alt="{% trans 'Shared post photo' %}">
+                         alt="{% trans 'Shared post photo' %}" data-image-fallback>
+                    <span class="media-placeholder" data-image-placeholder hidden aria-hidden="true">🐾</span>
                 {% elif post.video %}
                     <video controls playsinline preload="metadata">
                         <source src="{{ post.video.url }}">

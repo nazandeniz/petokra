@@ -1,0 +1,314 @@
+/* PetOkra mobile refinement. Loaded after the legacy shared stylesheet. */
+.discover-avatar {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.discover-avatar img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.pet-card .pet-avatar {
+  position: relative;
+  overflow: hidden;
+}
+.pet-card .pet-avatar.has-photo { display: block; }
+.pet-card .pet-avatar.has-photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.pet-avatar-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #6d8e78;
+}
+.media-placeholder {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  color: #63816d;
+  background: linear-gradient(145deg, #edf5ed, #f6f4eb);
+  font-size: 42px;
+}
+.media-placeholder[hidden] { display: none !important; }
+.post-media-link { position: relative; overflow: hidden; }
+.post-media-link .media-placeholder { position: absolute; inset: 0; }
+.post-detail-media { position: relative; overflow: hidden; }
+.post-detail-media .media-placeholder { position: absolute; inset: 0; }
+
+@media (max-width: 760px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .site-header .navbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 4px 8px;
+    min-height: 0;
+    padding: max(8px, env(safe-area-inset-top)) 14px 6px;
+  }
+  .site-header .brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    gap: 7px;
+    font-size: 19px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 17px;
+  }
+  .nav-actions {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .nav-actions .language-form select {
+    min-width: 0;
+    max-width: 104px;
+    min-height: 36px;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .nav-logout, .nav-signup {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .site-header .nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 1px 0 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .site-header .nav-links::-webkit-scrollbar { display: none; }
+  .site-header .nav-links a {
+    flex: 0 0 auto;
+    min-height: 35px;
+    padding: 6px 9px;
+    font-size: 12px;
+    scroll-snap-align: start;
+  }
+
+  .pets-section { width: min(100% - 28px, var(--content)); }
+  .discover-page { padding-top: 22px; padding-bottom: 34px; }
+  .discover-hero .eyebrow { margin-bottom: 7px; font-size: 10px; letter-spacing: 1.7px; }
+  .discover-title {
+    margin: 7px 0 10px;
+    font-size: clamp(32px, 8.2vw, 43px);
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+  }
+  .discover-page .intro { margin: 0; font-size: 14px; line-height: 1.5; }
+  .discover-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 17px 0 23px;
+    padding: 10px;
+    border-radius: 15px;
+  }
+  .discover-toolbar #pet-search { grid-column: 1 / -1; }
+  .discover-toolbar input, .discover-toolbar select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .discover-results-heading {
+    align-items: flex-start;
+    gap: 4px;
+    margin: 20px 0 12px;
+  }
+  .discover-results-heading h2 { font-size: 22px; letter-spacing: -.5px; }
+  .discover-results-heading .muted { margin: 0; font-size: 12px; }
+  .discover-page .pet-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .discover-page .discover-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 13px;
+    border-radius: 17px;
+  }
+  .discover-page .discover-avatar {
+    display: block;
+    width: 100%;
+    height: clamp(180px, 52vw, 230px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 12px;
+    font-size: 48px;
+  }
+  .discover-page .discover-card h3 { margin: 11px 0 4px; font-size: 18px; }
+  .discover-page .discover-card > p { margin: 5px 0; font-size: 13px; line-height: 1.45; }
+  .discover-page .discover-card .owner-label { margin-top: 5px; padding-top: 6px; font-size: 12px; }
+
+  .dashboard-page {
+    width: min(calc(100% - 28px), 680px);
+    padding-top: 18px;
+    padding-bottom: 38px;
+  }
+  .dashboard-page .dashboard-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 22px;
+    padding: 16px;
+    border-radius: 19px;
+  }
+  .dashboard-page .dashboard-intro .eyebrow { margin: 0 0 7px; font-size: 10px; letter-spacing: 1.7px; }
+  .dashboard-page .dashboard-intro h1 {
+    margin: 0 0 8px;
+    font-size: clamp(25px, 6.6vw, 31px);
+    line-height: 1.12;
+    letter-spacing: -1px;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-page .dashboard-intro > div > p:not(.eyebrow) { margin: 0; font-size: 14px; line-height: 1.5; }
+  .dashboard-page .dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 15px;
+  }
+  .dashboard-page .dashboard-stats > div {
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 12px;
+  }
+  .dashboard-page .dashboard-stats strong { font-size: 22px; line-height: 1; }
+  .dashboard-page .dashboard-stats span { font-size: 11px; line-height: 1.25; }
+  .dashboard-page .dashboard-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: none;
+  }
+  .dashboard-page .dashboard-actions > * {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 7px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .dashboard-page .section-heading { align-items: flex-end; margin-bottom: 13px; }
+  .dashboard-page .section-heading h2 { margin: 0; font-size: 24px; }
+  .dashboard-page .section-heading .eyebrow { margin: 0 0 5px; font-size: 10px; letter-spacing: 1.6px; }
+  .dashboard-page .pet-grid { gap: 13px; }
+  .dashboard-page .pet-card { min-width: 0; padding: 13px; border-radius: 18px; }
+  .dashboard-page .pet-avatar {
+    width: 100%;
+    height: clamp(175px, 52vw, 230px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 13px;
+  }
+  .dashboard-page .pet-card h3 { margin: 12px 0 5px; font-size: 19px; }
+  .dashboard-page .pet-card > p { margin: 6px 0; font-size: 13px; line-height: 1.5; }
+  .dashboard-page .pet-card-actions { gap: 8px; }
+  .dashboard-page .pet-card-actions .primary-button,
+  .dashboard-page .pet-card-actions .danger-button {
+    min-height: 40px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .dashboard-page .dashboard-compose-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+  }
+  .dashboard-page .dashboard-compose-card:not([open]) { display: none; }
+  .dashboard-page .dashboard-compose-card[open] { display: block; margin: 10px 0 0; border-radius: 16px; }
+  .dashboard-page .dashboard-compose-card > summary { display: none; }
+  .dashboard-page .dashboard-compose-content { padding: 14px; }
+  .dashboard-page .dashboard-section + .dashboard-section { padding-top: 26px; }
+  .dashboard-page .post-feed { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .dashboard-page .post-card { padding: 12px; }
+
+  .profile-container { width: min(calc(100% - 28px), 1050px); padding: 24px 0 42px; }
+  .profile-header { align-items: flex-start; flex-direction: column; gap: 15px; padding: 8px 0 24px; }
+  .profile-avatar { width: 88px; height: 88px; flex-basis: 88px; font-size: 32px; }
+  .profile-information h1 { margin-bottom: 12px; font-size: 25px; }
+  .profile-stats { gap: 12px 20px; margin-bottom: 12px; }
+  .profile-stats strong { font-size: 18px; }
+  .profile-post-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .profile-pet { min-width: 0; width: 100%; }
+  .profile-pet-photo {
+    display: block;
+    width: 100%;
+    max-height: 190px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 11px;
+  }
+
+  .post-detail-page { width: min(calc(100% - 24px), 650px); padding: 18px 0 42px; }
+  .post-detail-card { grid-template-columns: minmax(0, 1fr); }
+  .post-detail-media { min-height: 0; aspect-ratio: 4 / 5; }
+  .post-detail-media img, .post-detail-media video { width: 100%; height: 100%; max-height: 70svh; object-fit: contain; }
+  .post-detail-content { padding: 15px; }
+  .notifications-page { width: min(calc(100% - 28px), 600px); margin: 22px auto 42px; }
+  .notifications-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .notification-row { gap: 10px; min-height: 70px; padding: 11px; }
+  .notification-avatar { width: 40px; height: 40px; flex-basis: 40px; }
+  .report-page { padding-top: 18px; }
+  .report-card { padding: 18px; }
+  .report-form-actions { align-items: stretch; flex-direction: column; }
+  .report-form-actions .primary-button { width: 100%; }
+  .report-form-actions .login-link { text-align: center; }
+  footer { padding: 22px 16px; font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .site-header .navbar { padding-left: 10px; padding-right: 10px; }
+  .site-header .brand { font-size: 18px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .nav-actions .language-form select { max-width: 94px; font-size: 10px; }
+  .nav-logout, .nav-signup { padding-inline: 6px; font-size: 10px; }
+  .site-header .nav-links { gap: 2px; }
+  .site-header .nav-links a { padding-inline: 7px; font-size: 11px; }
+  .dashboard-page .dashboard-intro { padding: 14px; }
+  .dashboard-page .dashboard-actions > * { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header .nav-links a, .home-feature-card, .pet-card { transition: none; }
+}

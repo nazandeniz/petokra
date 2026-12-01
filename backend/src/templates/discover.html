@@ -62,19 +62,26 @@
         const avatar = document.createElement("div");
         avatar.className = "discover-avatar";
         const photoUrl = pet.photo || pet.photo_url;
+        const placeholder = document.createElement("span");
+        placeholder.className = "media-placeholder";
+        placeholder.dataset.imagePlaceholder = "true";
+        placeholder.setAttribute("aria-hidden", "true");
+        placeholder.textContent = ({dog:"🐶", cat:"🐱", bird:"🐦", other:"🐾"})[pet.species] || "🐾";
         if (photoUrl) {
             const img = document.createElement("img");
             img.src = photoUrl;
             img.alt = pet.name;
             img.loading = "lazy";
             img.dataset.lightbox = "true";
+            img.dataset.imageFallback = "true";
             img.setAttribute("role", "button");
             img.tabIndex = 0;
             img.setAttribute("aria-label", labels.enlargePhoto);
             img.referrerPolicy = "no-referrer";
-            avatar.append(img);
+            placeholder.hidden = true;
+            avatar.append(img, placeholder);
         } else {
-            avatar.textContent = ({dog:"🐶", cat:"🐱", bird:"🐦", other:"🐾"})[pet.species] || "🐾";
+            avatar.append(placeholder);
         }
         const title = document.createElement("h3");
         title.textContent = pet.name;

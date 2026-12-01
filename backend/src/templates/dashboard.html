@@ -50,20 +50,15 @@
                 <div class="pet-grid">
                     {% for pet in pets %}
                         <article class="pet-card" id="pet-{{ pet.pk }}">
-                            <div class="pet-avatar">
+                            <div class="pet-avatar{% if pet.photo or pet.photo_url %} has-photo{% endif %}">
                                 {% if pet.photo %}
-                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
+                                    <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" data-image-fallback role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
                                 {% elif pet.photo_url %}
-                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
-                                {% elif pet.species == "cat" %}
-                                    🐱
-                                {% elif pet.species == "dog" %}
-                                    🐶
-                                {% elif pet.species == "bird" %}
-                                    🐦
-                                {% else %}
-                                    🐾
+                                    <img src="{{ pet.photo_url }}" alt="{{ pet.name }}" loading="lazy" data-lightbox="true" data-image-fallback role="button" tabindex="0" aria-label="{% trans 'Enlarge pet photo' %}">
                                 {% endif %}
+                                <span class="pet-avatar-placeholder media-placeholder" data-image-placeholder {% if pet.photo or pet.photo_url %}hidden{% endif %}>
+                                    {% if pet.species == "cat" %}🐱{% elif pet.species == "dog" %}🐶{% elif pet.species == "bird" %}🐦{% else %}🐾{% endif %}
+                                </span>
                             </div>
 
                             <h3>{{ pet.name }}</h3>
@@ -153,7 +148,9 @@
                     src="{{ post.image.url }}"
                     alt="{% trans 'Shared post photo' %}"
                     loading="lazy"
+                    data-image-fallback
                 >
+                <span class="media-placeholder" data-image-placeholder hidden aria-hidden="true">🐾</span>
             </a>
         </div>
     {% elif post.video %}

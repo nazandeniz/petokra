@@ -1422,6 +1422,16 @@ def open_notification(request, pk):
             read_at__isnull=True,
         ).update(read_at=timezone.now())
 
+    if notification.notification_type == Notification.TYPE_MESSAGE:
+        from chat.models import Conversation
+        conversation = Conversation.objects.filter(
+            Q(user_one=request.user, user_two=notification.actor)
+            | Q(user_two=request.user, user_one=notification.actor)
+        ).first()
+        if conversation:
+            return redirect("chat:chat_conversation", conversation_id=conversation.pk)
+        return redirect("chat:chat_inbox")
+
     if notification.notification_type == Notification.TYPE_FOLLOW:
         return redirect(
             "user_profile",

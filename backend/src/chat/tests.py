@@ -14,6 +14,22 @@ class DirectMessagingTests(TestCase):
         self.bob = User.objects.create_user(username="bob", password="StrongPass123!")
         self.eve = User.objects.create_user(username="eve", password="StrongPass123!")
 
+    def test_unread_message_count_is_shown_in_navigation(self):
+        conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)
+        Message.objects.create(conversation=conversation, sender=self.alice, body="Unread for Bob")
+        self.client.force_login(self.bob)
+        response = self.client.get(reverse("chat:unread_message_count"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["unread_count"], 1)
+
+    def test_read_message_is_not_counted_as_unread(self):
+        from django.utils import timezone
+        conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)
+        Message.objects.create(conversation=conversation, sender=self.alice, body="Already read", read_at=timezone.now())
+        self.client.force_login(self.bob)
+        response = self.client.get(reverse("chat:unread_message_count"))
+        self.assertEqual(response.json()["unread_count"], 0)
+
     def test_profile_message_link_creates_private_conversation(self):
         self.client.force_login(self.alice)
         response = self.client.get(reverse("chat:chat_start", args=[self.bob.username]))

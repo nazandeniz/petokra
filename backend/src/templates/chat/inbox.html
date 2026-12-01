@@ -8,9 +8,9 @@
 </head><body>{% include "partials/site_header.html" %}
 <main class="chat-page"><header class="chat-page-heading"><p class="eyebrow">PETOKRA</p><h1>✉ {% trans "Messages" %}</h1><p>{% trans "Talk to other members of the PetOkra community." %}</p></header>
 <section class="chat-inbox">
-{% for conversation in conversations %}{% with other=conversation.other_user %}
+{% for row in conversations %}{% with conversation=row.conversation other=row.other_user last=row.last_message %}
 <a class="chat-inbox-row" href="{% url 'chat:chat_conversation' conversation.id %}">
-<div class="chat-avatar">{{ other.username|first|upper }}</div><div class="chat-inbox-copy"><strong>@{{ other.username }}</strong><span>{% with last=conversation.messages.last %}{% if last %}{% if last.sender_id == request.user.id %}{% trans "You" %}: {% endif %}{{ last.body|truncatechars:65 }}{% else %}{% trans "Start the conversation" %}{% endif %}{% endwith %}</span></div>
-{% if conversation.unread_count %}<span class="chat-unread">{{ conversation.unread_count }}</span>{% endif %}</a>
+<div class="chat-avatar">{{ other.username|first|upper }}</div><div class="chat-inbox-copy"><strong>@{{ other.username }}</strong><span>{% if last %}{% if last.sender_id == request.user.id %}{% trans "You" %}: {% endif %}{{ last.body|truncatechars:65 }}{% else %}{% trans "Start the conversation" %}{% endif %}</span></div>
+{% if row.unread_count %}<span class="chat-unread">{{ row.unread_count }}</span>{% endif %}</a>
 {% endwith %}{% empty %}<div class="chat-empty"><span>🐾</span><h2>{% trans "Your inbox is waiting" %}</h2><p>{% trans "Visit a member's profile and send the first message." %}</p><a class="primary-button" href="{% url 'discover' %}">{% trans "Discover members" %}</a></div>{% endfor %}
 </section></main></body></html>

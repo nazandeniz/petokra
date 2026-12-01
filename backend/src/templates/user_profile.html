@@ -80,6 +80,12 @@
                 </a>
             {% endif %}
             {% if request.user.is_authenticated and request.user != profile_user %}
+                <form method="post" action="{% url 'toggle_block' profile_user.username %}" class="profile-block-form">
+                    {% csrf_token %}
+                    <button type="submit" class="report-content-link">
+                        {% if is_blocking %}{% trans "Unblock user" %}{% else %}{% trans "Block user" %}{% endif %}
+                    </button>
+                </form>
                 <a class="report-content-link" href="{% url 'report_user' profile_user.username %}">⚑ {% trans "Report user" %}</a>
             {% endif %}
 

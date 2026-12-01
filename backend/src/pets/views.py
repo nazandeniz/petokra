@@ -4,7 +4,8 @@ from rest_framework import generics, serializers
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
-from .models import Pet, Post
+from django.db.models import Q
+from .models import Pet, Post, UserBlock
 
 
 class PetSerializer(serializers.ModelSerializer):
@@ -63,6 +64,16 @@ class PublicPetListView(generics.ListAPIView):
         queryset = Pet.objects.filter(
             is_public=True
         ).select_related("owner")
+        if self.request.user.is_authenticated:
+            pairs = UserBlock.objects.filter(
+                Q(blocker=self.request.user) | Q(blocked=self.request.user)
+            ).values_list("blocker_id", "blocked_id")
+            hidden_ids = {
+                user_id for blocker_id, blocked_id in pairs
+                for user_id in (blocker_id, blocked_id)
+                if user_id != self.request.user.pk
+            }
+            queryset = queryset.exclude(owner_id__in=hidden_ids)
 
         species = self.request.query_params.get("species")
         city = self.request.query_params.get("city")
@@ -148,7 +159,17 @@ class PostListCreateView(generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
-        return Post.objects.select_related("author", "pet").order_by("-created_at")
+        pairs = UserBlock.objects.filter(
+            Q(blocker=self.request.user) | Q(blocked=self.request.user)
+        ).values_list("blocker_id", "blocked_id")
+        hidden_ids = {
+            user_id for blocker_id, blocked_id in pairs
+            for user_id in (blocker_id, blocked_id)
+            if user_id != self.request.user.pk
+        }
+        return Post.objects.exclude(author_id__in=hidden_ids).select_related(
+            "author", "pet"
+        ).order_by("-created_at")
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

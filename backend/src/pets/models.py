@@ -395,3 +395,35 @@ class Report(models.Model):
     def __str__(self):
         target = self.target_user or self.target_post or _("Deleted target")
         return f"{self.reporter} -> {target}: {self.get_reason_display()}"
+
+
+class UserBlock(models.Model):
+    """A one-way block; visibility checks apply in both directions."""
+
+    blocker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="blocks_created",
+    )
+    blocked = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="blocks_received",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["blocker", "blocked"], name="unique_user_block"),
+            models.CheckConstraint(
+                condition=~Q(blocker=F("blocked")),
+                name="prevent_self_block",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["blocker", "blocked"], name="pets_block_pair_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.blocker} blocked {self.blocked}"

@@ -8,6 +8,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import Http404
 from django.urls import reverse
 from django.http import JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -16,7 +17,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
-from pets.models import Pet, Post, Like, Comment, Follow, Notification, Report
+from pets.models import Pet, Post, Like, Comment, Follow, Notification, Report, UserBlock
 from accounts.models import UserProfile
 
 
@@ -406,6 +407,29 @@ def login_view(request):
     )
 
 
+
+
+def _blocked_user_ids(user):
+    if not user.is_authenticated:
+        return set()
+    relationships = UserBlock.objects.filter(
+        Q(blocker=user) | Q(blocked=user)
+    ).values_list("blocker_id", "blocked_id")
+    return {
+        user_id
+        for blocker_id, blocked_id in relationships
+        for user_id in (blocker_id, blocked_id)
+        if user_id != user.pk
+    }
+
+
+def _users_block_each_other(first_user, second_user):
+    return UserBlock.objects.filter(
+        Q(blocker=first_user, blocked=second_user)
+        | Q(blocker=second_user, blocked=first_user)
+    ).exists()
+
+
 # --------------------------------------------------
 # KULLANICI PANELİ
 # --------------------------------------------------
@@ -458,6 +482,7 @@ def dashboard(request):
             Q(author=request.user) |
             Q(author_id__in=following_ids)
         )
+        .exclude(author_id__in=_blocked_user_ids(request.user))
         .select_related("author", "author__profile", "pet")
         .prefetch_related("likes", "comments__author")
         .order_by("-created_at")
@@ -727,6 +752,7 @@ def reels_view(request):
         Post.objects
         .filter(video__isnull=False)
         .exclude(video="")
+        .exclude(author_id__in=_blocked_user_ids(request.user))
         .select_related("author", "pet")
         .prefetch_related("likes", "comments__author")
         .order_by("-created_at")
@@ -760,7 +786,12 @@ def post_detail(request, pk):
         pk=pk,
     )
 
-    comments = post.comments.all().select_related("author", "author__profile")
+    if request.user.is_authenticated and _users_block_each_other(request.user, post.author):
+        raise Http404
+
+    comments = post.comments.exclude(
+        author_id__in=_blocked_user_ids(request.user)
+    ).select_related("author", "author__profile")
     liked = (
         request.user.is_authenticated
         and Like.objects.filter(post=post, user=request.user).exists()
@@ -782,6 +813,9 @@ def user_profile(request, username):
         User,
         username=username,
     )
+
+    if request.user.is_authenticated and _users_block_each_other(request.user, profile_user):
+        raise Http404
 
     profile, _ = UserProfile.objects.get_or_create(
         user=profile_user,
@@ -826,6 +860,10 @@ def user_profile(request, username):
             "follower_count": follower_count,
             "following_count": following_count,
             "is_following": is_following,
+            "is_blocking": (
+                request.user.is_authenticated
+                and UserBlock.objects.filter(blocker=request.user, blocked=profile_user).exists()
+            ),
         },
     )
 
@@ -876,8 +914,8 @@ def toggle_follow(request, username):
         username=username,
     )
 
-    # Kullanıcı kendisini takip edemez.
-    if target_user == request.user:
+    # A blocked relationship cannot be followed in either direction.
+    if target_user == request.user or _users_block_each_other(request.user, target_user):
         return redirect(
             "user_profile",
             username=target_user.username,
@@ -909,6 +947,36 @@ def toggle_follow(request, username):
     )
 
 
+
+
+@login_required
+@require_POST
+def toggle_block(request, username):
+    target_user = get_object_or_404(User, username=username)
+    if target_user.pk == request.user.pk:
+        messages.error(request, _("You cannot block your own account."))
+        return redirect("user_profile", username=target_user.username)
+
+    block = UserBlock.objects.filter(blocker=request.user, blocked=target_user)
+    if block.exists():
+        block.delete()
+        messages.success(request, _("You have unblocked @%(username)s.") % {"username": target_user.username})
+    else:
+        with transaction.atomic():
+            UserBlock.objects.get_or_create(blocker=request.user, blocked=target_user)
+            Follow.objects.filter(
+                Q(follower=request.user, following=target_user)
+                | Q(follower=target_user, following=request.user)
+            ).delete()
+            Notification.objects.filter(
+                Q(actor=request.user, recipient=target_user)
+                | Q(actor=target_user, recipient=request.user)
+            ).delete()
+        messages.success(request, _("You have blocked @%(username)s.") % {"username": target_user.username})
+
+    return redirect("user_profile", username=target_user.username)
+
+
 # --------------------------------------------------
 # BİLDİRİMLER
 # --------------------------------------------------
@@ -928,6 +996,7 @@ def notifications_view(request):
     notifications = (
         Notification.objects
         .filter(recipient=request.user)
+        .exclude(actor_id__in=_blocked_user_ids(request.user))
         .select_related("actor", "actor__profile", "post", "comment")
         .order_by("-created_at")[:100]
     )
@@ -1093,6 +1162,7 @@ def user_followers(request, username):
     relationships = (
         Follow.objects
         .filter(following=profile_user)
+        .exclude(follower_id__in=_blocked_user_ids(request.user))
         .select_related("follower")
     )
 
@@ -1122,6 +1192,7 @@ def user_following(request, username):
     relationships = (
         Follow.objects
         .filter(follower=profile_user)
+        .exclude(following_id__in=_blocked_user_ids(request.user))
         .select_related("following")
     )
 

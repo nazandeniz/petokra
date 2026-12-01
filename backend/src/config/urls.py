@@ -85,6 +85,11 @@ urlpatterns = [
         name="toggle_follow",
     ),
     path(
+        "kullanici/<str:username>/engelle/",
+        views.toggle_block,
+        name="toggle_block",
+    ),
+    path(
         "kullanici/<str:username>/takipciler/",
         views.user_followers,
         name="user_followers",

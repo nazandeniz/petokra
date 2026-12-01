@@ -1216,6 +1216,81 @@ msgid "Maximum 300 characters"
 msgstr "En fazla 300 karakter"
 
 
+msgid "YOUR PROFILE"
+msgstr "PROFİLİN"
+
+
+msgid "Your profile"
+msgstr "Profilin"
+
+
+msgid "posts"
+msgstr "gönderi"
+
+
+msgid "followers"
+msgstr "takipçi"
+
+
+msgid "following"
+msgstr "takip edilen"
+
+
+msgid "Send message"
+msgstr "Mesaj gönder"
+
+
+msgid "Messages"
+msgstr "Mesajlar"
+
+
+msgid "Talk to other members of the PetOkra community."
+msgstr "PetOkra topluluğundaki diğer üyelerle sohbet et."
+
+
+msgid "You"
+msgstr "Sen"
+
+
+msgid "Start the conversation"
+msgstr "Sohbeti başlat"
+
+
+msgid "Your inbox is waiting"
+msgstr "Mesaj kutun seni bekliyor"
+
+
+msgid "Visit a member's profile and send the first message."
+msgstr "Bir üyenin profiline giderek ilk mesajını gönderebilirsin."
+
+
+msgid "Discover members"
+msgstr "Üyeleri keşfet"
+
+
+msgid "All messages"
+msgstr "Tüm mesajlar"
+
+
+msgid "Say hello! Your conversation starts here."
+msgstr "Merhaba de! Sohbetiniz burada başlıyor."
+
+
+msgid "Write a message"
+msgstr "Mesaj yaz"
+
+
+msgid "Write a message..."
+msgstr "Bir mesaj yaz..."
+
+
+msgid "Please write a message."
+msgstr "Lütfen bir mesaj yaz."
+
+
+msgid "Messages can contain up to 2000 characters."
+msgstr "Mesajlar en fazla 2000 karakter olabilir."
+
 msgid "Followers only"
 msgstr "Yalnızca takipçilerim"
 
@@ -1265,61 +1340,3 @@ msgstr "Herkese açık hayvan profillerini keşfet ve hayvan sahipleriyle tanı�
 msgid "Join the PetOkra community"
 msgstr "PetOkra topluluğuna katıl"
 
-msgid "YOUR PROFILE"
-msgstr "PROFİLİN"
-
-msgid "Your profile"
-msgstr "Profilin"
-
-msgid "posts"
-msgstr "gönderi"
-
-msgid "followers"
-msgstr "takipçi"
-
-msgid "following"
-msgstr "takip edilen"
-
-msgid "Send message"
-msgstr "Mesaj gönder"
-
-msgid "Messages"
-msgstr "Mesajlar"
-
-msgid "Talk to other members of the PetOkra community."
-msgstr "PetOkra topluluğundaki diğer üyelerle sohbet et."
-
-msgid "You"
-msgstr "Sen"
-
-msgid "Start the conversation"
-msgstr "Sohbeti başlat"
-
-msgid "Your inbox is waiting"
-msgstr "Mesaj kutun seni bekliyor"
-
-msgid "Visit a member's profile and send the first message."
-msgstr "Bir üyenin profiline giderek ilk mesajını gönderebilirsin."
-
-msgid "Discover members"
-msgstr "Üyeleri keşfet"
-
-msgid "All messages"
-msgstr "Tüm mesajlar"
-
-msgid "Say hello! Your conversation starts here."
-msgstr "Merhaba de! Sohbetiniz burada başlıyor."
-
-msgid "Write a message"
-msgstr "Mesaj yaz"
-
-msgid "Write a message..."
-msgstr "Bir mesaj yaz..."
-
-msgid "Please write a message."
-msgstr "Lütfen bir mesaj yaz."
-
-msgid "Messages can contain up to 2000 characters."
-msgstr "Mesajlar en fazla 2000 karakter olabilir."
-
->>>>>>> 2f00a7c3d22ebf57bcaf8efb96abcc3eda87930d

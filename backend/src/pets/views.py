@@ -1,5 +1,6 @@
 from django.utils.translation import gettext as _
 from django.core.files.images import get_image_dimensions
+from django.urls import reverse
 
 from rest_framework import generics, serializers
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -52,6 +53,10 @@ class PublicPetSerializer(serializers.ModelSerializer):
         source="owner.username",
         read_only=True,
     )
+    owner_profile_url = serializers.SerializerMethodField()
+
+    def get_owner_profile_url(self, obj):
+        return reverse("user_profile", kwargs={"username": obj.owner.username})
 
     class Meta:
         model = Pet
@@ -65,6 +70,7 @@ class PublicPetSerializer(serializers.ModelSerializer):
             "bio",
             "city",
             "owner_username",
+            "owner_profile_url",
             "created_at",
         )
         read_only_fields = fields

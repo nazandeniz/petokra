@@ -131,6 +131,10 @@ class PetManagementTests(TestCase):
         self.assertNotIn("notes", payload[0])
         self.assertNotIn("birth_date", payload[0])
         self.assertEqual(payload[0]["owner_username"], self.owner.username)
+        self.assertEqual(
+            payload[0]["owner_profile_url"],
+            reverse("user_profile", args=[self.owner.username]),
+        )
 
     def test_discovery_filters_species_city_and_name(self):
         target = Pet.objects.create(
@@ -1046,6 +1050,18 @@ class ReportWorkflowTests(TestCase):
         self.assertContains(response, "Şikâyetin gizlidir.")
 
 
+
+
+
+
+class DiscoverPetNavigationTests(TestCase):
+    def test_pet_name_in_discovery_card_is_rendered_as_a_profile_link(self):
+        response = self.client.get(reverse("discover"))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('className = "discover-pet-title-link"', html)
+        self.assertIn("titleLink.href = ownerProfileUrl", html)
+        self.assertIn('owner.href = ownerProfileUrl', html)
 
 class ReelsProfileNavigationTests(TestCase):
     def setUp(self):

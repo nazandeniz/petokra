@@ -30,7 +30,43 @@
     </section>
 
     <div class="home-feed-layout">
-        <section class="home-main-column" aria-label="{% trans 'Community feed' %}">
+        <aside class="home-side-column">
+            <section class="home-side-card">
+                <p class="eyebrow">{% trans "YOUR LITTLE CORNER" %}</p>
+                <div class="home-account-mini">
+                    <span class="home-account-avatar">
+                        {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">
+                        {% else %}{{ user.username|first|upper }}{% endif %}
+                    </span>
+                    <div><strong>@{{ user.username }}</strong><a href="{% url 'user_profile' user.username %}">{% trans "View profile" %}</a></div>
+                </div>
+                <div class="home-side-stats"><div><strong>{{ pets|length }}</strong><span>{% trans "My pets" %}</span></div><div><strong>{{ posts|length }}</strong><span>{% trans "Feed posts" %}</span></div></div>
+                <a class="home-side-link" href="{% url 'dashboard' %}">{% trans "Manage my pets" %} →</a>
+            </section>
+
+            <section class="home-side-card home-discover-card">
+                <p class="eyebrow">{% trans "MEET THE NEIGHBOURS" %}</p>
+                <h3>{% trans "Pets to discover" %}</h3>
+                {% for pet in suggested_pets %}
+                <a class="home-suggested-pet" href="{% url 'pet_detail' pet.pk %}">
+                    <span class="home-suggested-avatar">
+                        {% if pet.photo %}<img src="{{ pet.photo.url }}" alt="">
+                        {% elif pet.photo_url %}<img src="{{ pet.photo_url }}" alt="">
+                        {% elif pet.species == "cat" %}🐱{% elif pet.species == "dog" %}🐶{% elif pet.species == "bird" %}🐦{% else %}🐾{% endif %}
+                    </span>
+                    <span><strong>{{ pet.name }}</strong><small>@{{ pet.owner.username }}{% if pet.city %} · {{ pet.city }}{% endif %}</small></span>
+                    <span class="home-suggest-arrow">→</span>
+                </a>
+                {% empty %}
+                <p class="home-side-muted">{% trans "New friends are waiting to be discovered." %}</p>
+                {% endfor %}
+                <a class="home-side-link" href="{% url 'discover' %}">{% trans "Explore all pets" %} →</a>
+            </section>
+
+            <p class="home-side-note">🐾 {% trans "A kinder, happier corner of the internet for every paw." %}</p>
+        </aside>
+
+                <section class="home-main-column" aria-label="{% trans 'Community feed' %}">
             <section class="home-compose-card">
                 <div class="home-compose-heading">
                     <span class="home-compose-avatar">
@@ -114,44 +150,7 @@
                     <a class="primary-button" href="{% url 'discover' %}">{% trans "Find your community" %}</a>
                 </div>
             {% endif %}
-        </section>
-
-        <aside class="home-side-column">
-            <section class="home-side-card">
-                <p class="eyebrow">{% trans "YOUR LITTLE CORNER" %}</p>
-                <div class="home-account-mini">
-                    <span class="home-account-avatar">
-                        {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">
-                        {% else %}{{ user.username|first|upper }}{% endif %}
-                    </span>
-                    <div><strong>@{{ user.username }}</strong><a href="{% url 'user_profile' user.username %}">{% trans "View profile" %}</a></div>
-                </div>
-                <div class="home-side-stats"><div><strong>{{ pets|length }}</strong><span>{% trans "My pets" %}</span></div><div><strong>{{ posts|length }}</strong><span>{% trans "Feed posts" %}</span></div></div>
-                <a class="home-side-link" href="{% url 'dashboard' %}">{% trans "Manage my pets" %} →</a>
-            </section>
-
-            <section class="home-side-card home-discover-card">
-                <p class="eyebrow">{% trans "MEET THE NEIGHBOURS" %}</p>
-                <h3>{% trans "Pets to discover" %}</h3>
-                {% for pet in suggested_pets %}
-                <a class="home-suggested-pet" href="{% url 'pet_detail' pet.pk %}">
-                    <span class="home-suggested-avatar">
-                        {% if pet.photo %}<img src="{{ pet.photo.url }}" alt="">
-                        {% elif pet.photo_url %}<img src="{{ pet.photo_url }}" alt="">
-                        {% elif pet.species == "cat" %}🐱{% elif pet.species == "dog" %}🐶{% elif pet.species == "bird" %}🐦{% else %}🐾{% endif %}
-                    </span>
-                    <span><strong>{{ pet.name }}</strong><small>@{{ pet.owner.username }}{% if pet.city %} · {{ pet.city }}{% endif %}</small></span>
-                    <span class="home-suggest-arrow">→</span>
-                </a>
-                {% empty %}
-                <p class="home-side-muted">{% trans "New friends are waiting to be discovered." %}</p>
-                {% endfor %}
-                <a class="home-side-link" href="{% url 'discover' %}">{% trans "Explore all pets" %} →</a>
-            </section>
-
-            <p class="home-side-note">🐾 {% trans "A kinder, happier corner of the internet for every paw." %}</p>
-        </aside>
-    </div>
+        </section>    </div>
 </main>
 {% else %}
 <main class="home-public">

@@ -1,7 +1,7 @@
 
 {% load static i18n %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE|default:'tr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -73,8 +73,8 @@
                     </a>
                 </div>
             {% elif request.user.is_authenticated %}
-                <form method="post"
-                      action="{% url 'toggle_follow' profile_user.username %}">
+                <div class="profile-account-actions">
+                    <form method="post" action="{% url 'toggle_follow' profile_user.username %}">
                     {% csrf_token %}
                     <button class="primary-button" type="submit">
                         {% if is_following %}
@@ -83,7 +83,11 @@
                             {% trans "Follow" %}
                         {% endif %}
                     </button>
-                </form>
+                    </form>
+                    {% if not is_blocking %}
+                        <a class="secondary-button" href="{% url 'chat:chat_start' profile_user.username %}">✉ {% trans "Send message" %}</a>
+                    {% endif %}
+                </div>
             {% else %}
                 <a class="primary-button" href="{% url 'login' %}">
                     {% trans "Log in to follow" %}

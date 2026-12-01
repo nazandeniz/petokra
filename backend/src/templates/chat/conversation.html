@@ -1,0 +1,23 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'tr' }}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@{{ other_user.username }} | PetOkra</title><link rel="stylesheet" href="{% static 'css/style.css' %}"><link rel="stylesheet" href="{% static 'css/chat.css' %}"></head>
+<body>{% include "partials/site_header.html" %}<main class="chat-page chat-conversation-page">
+<a class="chat-back" href="{% url 'chat:chat_inbox' %}">← {% trans "All messages" %}</a>
+<header class="chat-person"><div class="chat-avatar">{{ other_user.username|first|upper }}</div><div><h1>@{{ other_user.username }}</h1><a href="{% url 'user_profile' other_user.username %}">{% trans "View profile" %}</a></div></header>
+<div class="chat-thread" id="chat-thread" data-poll-url="{% url 'chat:chat_new_messages' conversation.id %}" data-last-id="{{ last_message_id }}" data-own-user="{{ request.user.username }}">
+{% for message in chat_messages %}<article class="chat-bubble {% if message.sender_id == request.user.id %}is-mine{% else %}is-theirs{% endif %}" data-message-id="{{ message.id }}"><p>{{ message.body|linebreaksbr }}</p><time>{{ message.created_at|date:"H:i" }}</time></article>{% empty %}<p class="chat-first-message">{% trans "Say hello! Your conversation starts here." %} 🐾</p>{% endfor %}
+</div>
+{% if messages %}<div class="chat-flash">{% for message in messages %}{{ message }}{% endfor %}</div>{% endif %}
+<form class="chat-compose" method="post">{% csrf_token %}<label class="sr-only" for="chat-body">{% trans "Write a message" %}</label><textarea id="chat-body" name="body" rows="2" maxlength="2000" placeholder="{% trans 'Write a message...' %}" required></textarea><button class="primary-button" type="submit">{% trans "Send" %} ➤</button></form>
+</main>
+<script>
+(() => {
+ const thread=document.getElementById('chat-thread'); if(!thread)return;
+ let lastId=Number(thread.dataset.lastId)||0;
+ const addMessage=(m)=>{ if(document.querySelector('[data-message-id="'+m.id+'"]'))return; const bubble=document.createElement('article'); bubble.className='chat-bubble is-theirs'; bubble.dataset.messageId=m.id; const body=document.createElement('p'); body.textContent=m.body; const time=document.createElement('time'); time.textContent=m.created_at; bubble.append(body,time); thread.appendChild(bubble); lastId=Math.max(lastId,m.id); thread.scrollTop=thread.scrollHeight; };
+ thread.scrollTop=thread.scrollHeight;
+ const poll=async()=>{try{const response=await fetch(thread.dataset.pollUrl+'?after='+lastId,{headers:{'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin'});if(!response.ok)return;const data=await response.json();data.messages.forEach(addMessage);}catch(e){/* Retry on next poll. */}};
+ window.setInterval(poll,3000);
+})();
+</script></body></html>

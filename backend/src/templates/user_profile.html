@@ -24,7 +24,12 @@
 
         <div class="profile-avatar">
             {% if profile.avatar %}
-                <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}">
+                <img class="profile-avatar-image"
+                     src="{{ profile.avatar.url }}"
+                     alt="{{ profile_user.username }}"
+                     width="144"
+                     height="144"
+                     decoding="async">
             {% else %}
                 <span>{{ profile_user.username|first|upper }}</span>
             {% endif %}

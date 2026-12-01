@@ -25,6 +25,7 @@
                     <span aria-hidden="true">▻</span> {% trans "Reels" %}
                 </a>
                 <a class="notification-nav-link"
+                   aria-label="{% trans 'Notifications' %}"
                    href="{% url 'notifications' %}"
                    data-count-url="{% url 'notification_unread_count' %}"
                    data-unread-label="{% trans 'unread' %}"
@@ -67,7 +68,7 @@
 (() => {
     const mobileCss = document.createElement("link");
     mobileCss.rel = "stylesheet";
-    mobileCss.href = "{% static 'css/mobile.css' %}?v=20261201-07";
+    mobileCss.href = "{% static 'css/mobile.css' %}?v=20261201-08";
     mobileCss.dataset.petokraMobile = "true";
     document.head.appendChild(mobileCss);
 })();

@@ -108,7 +108,7 @@
             left: max(22px, calc((100% - 520px) / 2));
             right: 90px;
             bottom: 38px;
-            z-index: 3;
+            z-index: 6;
             max-width: 430px;
         }
 
@@ -116,6 +116,26 @@
             font-size: 17px;
             font-weight: 800;
             margin-bottom: 10px;
+        }
+
+        .reel-user-link {
+            position: relative;
+            z-index: 7;
+            display: inline-flex;
+            align-items: center;
+            min-height: 32px;
+            color: inherit;
+            text-decoration: none;
+            pointer-events: auto;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .reel-user-link:hover,
+        .reel-user-link:focus-visible {
+            color: #b9e3c8;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         .reel-caption {
@@ -372,7 +392,11 @@
         <div class="reel-info">
 
             <div class="reel-user">
-                @{{ post.author.username }}
+                <a class="reel-user-link"
+                   href="{% url 'user_profile' post.author.username %}"
+                   aria-label="{% trans 'View profile' %} @{{ post.author.username }}">
+                    @{{ post.author.username }}
+                </a>
             </div>
 
             {% if post.pet %}

@@ -981,3 +981,42 @@ class ReportWorkflowTests(TestCase):
         self.assertContains(response, "Spam veya yanıltıcı içerik")
         self.assertContains(response, "Şikâyetin gizlidir.")
 
+
+
+class ReelsProfileNavigationTests(TestCase):
+    def setUp(self):
+        self.creator = User.objects.create_user(
+            username="reelcreator",
+            password="Safe-test-password-123",
+        )
+        self.viewer = User.objects.create_user(
+            username="reelviewer",
+            password="Safe-test-password-123",
+        )
+        self.reel = Post.objects.create(
+            author=self.creator,
+            video=SimpleUploadedFile(
+                "petokra-reel.mp4",
+                b"test-video-content",
+                content_type="video/mp4",
+            ),
+            caption="A happy moment",
+        )
+        self.client.force_login(self.viewer)
+
+    def test_reel_author_username_links_to_the_author_profile(self):
+        response = self.client.get(reverse("reels"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'href="{reverse("user_profile", args=[self.creator.username])}"',
+        )
+        self.assertContains(response, 'class="reel-user-link"')
+        self.assertContains(response, f"@{self.creator.username}")
+
+    def test_profile_avatar_uses_a_dedicated_fillable_image_element(self):
+        response = self.client.get(
+            reverse("user_profile", args=[self.creator.username])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="profile-avatar-image"')

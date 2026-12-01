@@ -58,7 +58,6 @@
         </nav>
 
         <div class="nav-actions">
-            {% include "partials/language_selector.html" %}
             {% if request.user.is_authenticated %}
                 <form method="post" action="{% url 'logout' %}" class="logout-form">
                     {% csrf_token %}

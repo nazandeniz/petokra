@@ -563,6 +563,8 @@ def logout_view(request):
 @require_POST
 def toggle_like(request, pk):
     post = get_object_or_404(Post, pk=pk)
+    if _users_block_each_other(request.user, post.author):
+        raise Http404
 
     like = Like.objects.filter(
         post=post,
@@ -600,6 +602,8 @@ def toggle_like(request, pk):
 @require_POST
 def add_comment(request, pk):
     post = get_object_or_404(Post, pk=pk)
+    if _users_block_each_other(request.user, post.author):
+        raise Http404
     comment_form = CommentForm(request.POST)
     saved_comment = None
 
@@ -863,6 +867,11 @@ def user_profile(request, username):
             "is_blocking": (
                 request.user.is_authenticated
                 and UserBlock.objects.filter(blocker=request.user, blocked=profile_user).exists()
+            ),
+            "blocked_users": (
+                UserBlock.objects.filter(blocker=request.user).select_related("blocked")
+                if request.user.is_authenticated and request.user.pk == profile_user.pk
+                else []
             ),
         },
     )

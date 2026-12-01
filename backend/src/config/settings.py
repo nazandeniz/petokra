@@ -91,6 +91,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts.apps.AccountsConfig",
     "pets",
+    "chat",
 ]
 
 MIDDLEWARE = [

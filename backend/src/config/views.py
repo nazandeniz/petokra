@@ -947,7 +947,7 @@ def toggle_follow(request, username):
         follow.delete()
     else:
         with transaction.atomic():
-            _, created = Follow.objects.get_or_create(
+            follow, created = Follow.objects.get_or_create(
                 follower=request.user,
                 following=target_user,
             )

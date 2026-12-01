@@ -355,6 +355,7 @@ class AccountDetailsForm(forms.Form):
     username = forms.CharField(
         label=_("Username"),
         max_length=150,
+        validators=User._meta.get_field("username").validators,
         widget=forms.TextInput(attrs={"autocomplete": "username"}),
     )
     email = forms.EmailField(

@@ -1174,3 +1174,11 @@ msgstr "Hesabını, profilini, gizliliğini ve güvenliğini tek yerden yönet."
 
 msgid "YOUR PETOKRA ACCOUNT"
 msgstr "PETOKRA HESABIN"
+
+
+msgid "This username is already in use."
+msgstr "Bu kullanıcı adı zaten kullanılıyor."
+
+
+msgid "Changing your username also changes your profile address. Email changes are saved immediately; enter an address you can access."
+msgstr "Kullanıcı adını değiştirmek profil adresini de değiştirir. E-posta değişiklikleri hemen kaydedilir; erişebildiğin bir adres gir."

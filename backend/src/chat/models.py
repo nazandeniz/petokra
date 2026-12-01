@@ -23,7 +23,7 @@ class Conversation(models.Model):
             models.UniqueConstraint(fields=["user_one", "user_two"], name="unique_direct_conversation"),
             models.CheckConstraint(condition=Q(user_one__lt=F("user_two")), name="conversation_users_are_distinct_ordered"),
         ]
-        indexes = [models.Index(fields=["user_one", "-updated_at"]), models.Index(fields=["user_two", "-updated_at"])]
+        indexes = [models.Index(fields=["user_one", "-updated_at"], name="chat_conv_user1_updated_idx"), models.Index(fields=["user_two", "-updated_at"], name="chat_conv_user2_updated_idx")]
 
     def save(self, *args, **kwargs):
         if self.user_one_id and self.user_two_id and self.user_one_id > self.user_two_id:
@@ -46,7 +46,7 @@ class Message(models.Model):
 
     class Meta:
         ordering = ["created_at", "pk"]
-        indexes = [models.Index(fields=["conversation", "created_at"]), models.Index(fields=["conversation", "read_at"])]
+        indexes = [models.Index(fields=["conversation", "created_at"], name="chat_msg_conv_created_idx"), models.Index(fields=["conversation", "read_at"], name="chat_msg_conv_read_idx")]
 
     def __str__(self):
         return f"{self.sender}: {self.body[:40]}"

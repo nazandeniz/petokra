@@ -1393,6 +1393,7 @@ def notifications_view(request):
         Notification.objects
         .filter(recipient=request.user)
         .exclude(actor_id__in=_blocked_user_ids(request.user))
+        .exclude(notification_type=Notification.TYPE_MESSAGE)
         .select_related("actor", "actor__profile", "post", "comment")
         .order_by("-created_at")[:100]
     )

@@ -4,6 +4,10 @@
   isolation: isolate;
   overflow: hidden;
 }
+.discover-avatar > .media-placeholder {
+  position: absolute;
+  inset: 0;
+}
 .discover-avatar img {
   position: absolute;
   inset: 0;

@@ -37,6 +37,38 @@
             </div>
         </div>
 
+        <section class="dashboard-compose-section" aria-label="{% trans 'Quick actions' %}">
+            <details class="dashboard-compose-card" id="add-pet" {% if form.errors %}open{% endif %}>
+                <summary>
+                    <span class="compose-icon">🐾</span>
+                    <span class="compose-copy"><strong>{% trans "Add a new pet" %}</strong><small>{% trans "Create your pet's profile and choose who can see it." %}</small></span>
+                    <span class="compose-action">{% trans "Open form" %} <span aria-hidden="true">＋</span></span>
+                </summary>
+                <div class="dashboard-compose-content">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button class="primary-button" type="submit" name="add_pet">{% trans "Save pet" %}</button>
+                    </form>
+                </div>
+            </details>
+
+            <details class="dashboard-compose-card" id="create-post" {% if post_form.errors %}open{% endif %}>
+                <summary>
+                    <span class="compose-icon">📸</span>
+                    <span class="compose-copy"><strong>{% trans "Share a photo or video" %}</strong><small>{% trans "Share a new moment with the PetOkra community." %}</small></span>
+                    <span class="compose-action">{% trans "Open form" %} <span aria-hidden="true">＋</span></span>
+                </summary>
+                <div class="dashboard-compose-content">
+                    <form method="post" enctype="multipart/form-data" class="post-form">
+                        {% csrf_token %}
+                        {{ post_form.as_p }}
+                        <button class="primary-button" type="submit" name="add_post">{% trans "Share" %}</button>
+                    </form>
+                </div>
+            </details>
+        </section>
+
         <section class="dashboard-section dashboard-pets-section">
             <div class="section-heading">
                 <div>
@@ -94,38 +126,6 @@
                     {% trans 'Use the “Add a pet” button above to create your first pet profile.' %}
                 </div>
             {% endif %}
-        </section>
-
-        <section class="dashboard-compose-section" aria-label="{% trans 'Quick actions' %}">
-            <details class="dashboard-compose-card" id="add-pet" {% if form.errors %}open{% endif %}>
-                <summary>
-                    <span class="compose-icon">🐾</span>
-                    <span class="compose-copy"><strong>{% trans "Add a new pet" %}</strong><small>{% trans "Create your pet's profile and choose who can see it." %}</small></span>
-                    <span class="compose-action">{% trans "Open form" %} <span aria-hidden="true">＋</span></span>
-                </summary>
-                <div class="dashboard-compose-content">
-                    <form method="post" enctype="multipart/form-data">
-                        {% csrf_token %}
-                        {{ form.as_p }}
-                        <button class="primary-button" type="submit" name="add_pet">{% trans "Save pet" %}</button>
-                    </form>
-                </div>
-            </details>
-
-            <details class="dashboard-compose-card" id="create-post" {% if post_form.errors %}open{% endif %}>
-                <summary>
-                    <span class="compose-icon">📸</span>
-                    <span class="compose-copy"><strong>{% trans "Share a photo or video" %}</strong><small>{% trans "Share a new moment with the PetOkra community." %}</small></span>
-                    <span class="compose-action">{% trans "Open form" %} <span aria-hidden="true">＋</span></span>
-                </summary>
-                <div class="dashboard-compose-content">
-                    <form method="post" enctype="multipart/form-data" class="post-form">
-                        {% csrf_token %}
-                        {{ post_form.as_p }}
-                        <button class="primary-button" type="submit" name="add_post">{% trans "Share" %}</button>
-                    </form>
-                </div>
-            </details>
         </section>
 
         <section class="dashboard-section">

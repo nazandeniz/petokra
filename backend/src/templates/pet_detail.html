@@ -56,9 +56,9 @@
                     <article class="pet-detail-post">
                         <a href="{% url 'post_detail' post.pk %}">
                             {% if post.image %}
-                                <img src="{{ post.image.url }}" alt="{{ pet.name }}" loading="lazy">
+                                <img src="{% url 'post_media' post.pk 'image' %}" alt="{{ pet.name }}" loading="lazy">
                             {% elif post.video %}
-                                <video src="{{ post.video.url }}" muted preload="metadata"></video>
+                                <video src="{% url 'post_media' post.pk 'video' %}" muted preload="metadata"></video>
                             {% endif %}
                             {% if post.caption %}<p>{{ post.caption|truncatechars:90 }}</p>{% endif %}
                         </a>

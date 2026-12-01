@@ -159,6 +159,7 @@ urlpatterns = [
     ),
 
     # Gönderi işlemleri
+    path("gonderi/<int:pk>/medya/<str:kind>/", views.post_media, name="post_media"),
     path(
         "gonderi/<int:pk>/",
         views.post_detail,
@@ -190,7 +191,7 @@ urlpatterns = [
     path("api/pets/", include("pets.urls")),
 
     # Özel mesajlaşma
-    path("mesajlar/", include("chat.urls")),
+    path("mesajlar/", include("chat.urls", namespace="chat")),
 
     # Dil değiştirme
     path("i18n/", include("django.conf.urls.i18n")),

@@ -26,12 +26,12 @@
         <article class="post-detail-card" id="post-{{ post.pk }}">
             <div class="post-detail-media">
                 {% if post.image %}
-                    <img src="{{ post.image.url }}"
+                    <img src="{% url 'post_media' post.pk 'image' %}"
                          alt="{% trans 'Shared post photo' %}" data-image-fallback>
                     <span class="media-placeholder" data-image-placeholder hidden aria-hidden="true">🐾</span>
                 {% elif post.video %}
                     <video controls playsinline preload="metadata">
-                        <source src="{{ post.video.url }}">
+                        <source src="{% url 'post_media' post.pk 'video' %}">
                         {% trans "Your browser does not support video playback." %}
                     </video>
                 {% else %}

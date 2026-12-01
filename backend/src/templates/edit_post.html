@@ -14,7 +14,7 @@
             <h2>✏️ {% trans "Edit post" %}</h2>
 
             {% if post.image %}
-                <img src="{{ post.image.url }}"
+                <img src="{% url 'post_media' post.pk 'image' %}"
                      alt="{% trans 'Current post photo' %}"
                      style="max-width:100%; max-height:400px; object-fit:contain;">
             {% endif %}

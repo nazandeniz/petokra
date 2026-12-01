@@ -255,13 +255,15 @@ class DashboardPresentationTests(TestCase):
         self.assertContains(response, 'id="add-pet" open')
 
     def test_public_homepage_explains_core_product_features(self):
+        self.client.logout()
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "A SOCIAL HOME FOR PETS")
-        self.assertContains(response, "Create their profile")
-        self.assertContains(response, "Share little moments")
-        self.assertContains(response, "Find new friends")
+        self.assertContains(response, "Their world")
+        self.assertContains(response, "A social home for pets and the people who love them.")
+        self.assertContains(response, "Every pet has a story")
+        self.assertContains(response, "Share the little moments")
+        self.assertContains(response, "Find their next best friend")
 
 
 
@@ -472,7 +474,7 @@ class PetPhotosAndPostAssociationTests(TestCase):
         self.assertEqual(response.status_code, 201, response.data)
         post = Post.objects.get(author=self.owner, caption="A little video from Tarçın")
         self.assertTrue(post.video.name.endswith("tarcin.mp4"))
-        self.assertIn("/media/videos/", response.data["video_url"])
+        self.assertIn(reverse("post_media", args=[post.pk, "video"]), response.data["video_url"])
         self.assertIsNone(response.data["image_url"])
 
     def test_post_api_rejects_unsupported_video_extension(self):
@@ -571,12 +573,12 @@ class TurkishHomepageTranslationTests(TestCase):
         self.assertEqual(response.wsgi_request.LANGUAGE_CODE, "tr")
         self.assertContains(response, "Ana sayfa")
         self.assertContains(response, "Keşfet")
-        self.assertContains(response, "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA")
-        self.assertContains(response, "Her gün biraz daha birlikte.")
+        self.assertContains(response, "PATİLİ DOSTLARIMIZ İÇİN")
+        self.assertContains(response, "Onların dünyası")
         self.assertContains(response, "Küçük anları paylaş")
         self.assertContains(response, "Yeni dostlar edin")
-        self.assertNotContains(response, "A little more together, every day.")
-        self.assertNotContains(response, "Share little moments")
+        self.assertNotContains(response, "Their world")
+        self.assertNotContains(response, "Share the little moments")
 
 
 class InAppNotificationTests(TestCase):
@@ -812,7 +814,7 @@ class LanguageConsistencyTests(TestCase):
         self._switch_language("en")
 
         pages = [
-            (reverse("home"), "A SOCIAL HOME FOR PETS"),
+            (reverse("home"), "YOUR PETOKRA COMMUNITY"),
             (reverse("dashboard"), "PetOkra feed"),
             (reverse("discover"), "Meet your new"),
             (reverse("user_profile", args=[self.user.username]), "Followers"),
@@ -836,7 +838,7 @@ class LanguageConsistencyTests(TestCase):
         self._switch_language("tr")
 
         pages = [
-            (reverse("home"), "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA"),
+            (reverse("home"), "PETOKRA TOPLULUĞUN"),
             (reverse("dashboard"), "PetOkra Akışı"),
             (reverse("discover"), "Keşfet"),
             (reverse("user_profile", args=[self.user.username]), "Takipçiler"),
@@ -1454,4 +1456,96 @@ class AccountSettingsTests(TestCase):
         response = self.client.get(reverse("settings"))
         self.assertEqual(response.status_code, 302)
         self.assertIn("/login/", response.url)
+
+
+
+class PostVisibilityTests(TestCase):
+    def setUp(self):
+        self.author = User.objects.create_user(username="postauthor", password="Safe-test-password-123")
+        self.follower = User.objects.create_user(username="postfollower", password="Safe-test-password-123")
+        self.stranger = User.objects.create_user(username="poststranger", password="Safe-test-password-123")
+        self.public_post = Post.objects.create(author=self.author, caption="Everyone can see this")
+        self.followers_post = Post.objects.create(author=self.author, caption="Only followers can see this", visibility=Post.VISIBILITY_FOLLOWERS)
+
+    def test_public_posts_are_visible_on_home_without_following(self):
+        self.client.force_login(self.stranger)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Everyone can see this")
+        self.assertNotContains(response, "Only followers can see this")
+
+    def test_followers_only_posts_appear_after_following(self):
+        Follow.objects.create(follower=self.follower, following=self.author)
+        self.client.force_login(self.follower)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Everyone can see this")
+        self.assertContains(response, "Only followers can see this")
+
+    def test_public_post_detail_is_visible_to_anonymous_visitors(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("post_detail", args=[self.public_post.pk])).status_code, 200)
+
+    def test_followers_only_post_detail_is_hidden_from_non_followers(self):
+        self.client.force_login(self.stranger)
+        self.assertEqual(self.client.get(reverse("post_detail", args=[self.followers_post.pk])).status_code, 404)
+
+    def test_followers_only_post_detail_is_visible_to_followers(self):
+        Follow.objects.create(follower=self.follower, following=self.author)
+        self.client.force_login(self.follower)
+        self.assertEqual(self.client.get(reverse("post_detail", args=[self.followers_post.pk])).status_code, 200)
+
+    def test_discover_api_returns_public_posts_to_anonymous_users(self):
+        self.client.logout()
+        response = self.client.get(reverse("post-discover"), HTTP_ACCEPT="application/json")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual([item["id"] for item in payload], [self.public_post.pk])
+        self.assertEqual(payload[0]["visibility"], Post.VISIBILITY_PUBLIC)
+        self.assertEqual(payload[0]["detail_url"], reverse("post_detail", args=[self.public_post.pk]))
+
+    def test_authenticated_post_api_only_returns_posts_visible_to_viewer(self):
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.stranger)
+        response = api_client.get(reverse("post-list-create"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.json()], [self.public_post.pk])
+
+    def test_new_post_form_defaults_to_public(self):
+        self.assertEqual(PostForm(user=self.author)["visibility"].value(), Post.VISIBILITY_PUBLIC)
+
+    def test_blocked_relationship_hides_public_post_from_home_and_detail(self):
+        UserBlock.objects.create(blocker=self.stranger, blocked=self.author)
+        self.client.force_login(self.stranger)
+        self.assertNotContains(self.client.get(reverse("home")), "Everyone can see this")
+        self.assertEqual(self.client.get(reverse("post_detail", args=[self.public_post.pk])).status_code, 404)
+
+
+
+    def test_followers_only_media_is_not_directly_accessible_to_non_followers(self):
+        self.followers_post.image.save("followers-only.png", make_test_image(), save=True)
+        self.client.force_login(self.stranger)
+        url = reverse("post_media", args=[self.followers_post.pk, "image"])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_followers_only_media_is_accessible_to_followers(self):
+        self.followers_post.image.save("followers-only.png", make_test_image(), save=True)
+        Follow.objects.create(follower=self.follower, following=self.author)
+        self.client.force_login(self.follower)
+        url = reverse("post_media", args=[self.followers_post.pk, "image"])
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_profile_only_shows_public_and_followed_posts(self):
+        self.client.force_login(self.stranger)
+        response = self.client.get(reverse("user_profile", args=[self.author.username]))
+        self.assertContains(response, "Everyone can see this")
+        self.assertNotContains(response, "Only followers can see this")
+
+    def test_followers_only_post_is_hidden_from_reels_for_non_followers(self):
+        self.followers_post.video.save(
+            "followers-only.mp4",
+            SimpleUploadedFile("followers-only.mp4", b"video", content_type="video/mp4"),
+            save=True,
+        )
+        self.client.force_login(self.stranger)
+        response = self.client.get(reverse("reels"))
+        self.assertNotContains(response, "Only followers can see this")
 

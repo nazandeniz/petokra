@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 
-from .models import Notification, Pet, Report
+from .models import Notification, Pet, Post, Report
 
 
 @admin.register(Pet)
@@ -11,6 +11,14 @@ class PetAdmin(admin.ModelAdmin):
     list_filter = ("species", "created_at")
     search_fields = ("name", "breed", "owner__username")
     list_select_related = ("owner",)
+
+
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display = ("id", "author", "visibility", "created_at")
+    list_filter = ("visibility", "created_at")
+    search_fields = ("author__username", "caption")
+    list_select_related = ("author",)
 
 
 @admin.register(Notification)

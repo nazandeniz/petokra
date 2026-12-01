@@ -5,7 +5,7 @@ either participant stops seeing the other participant's social content.
 """
 from django.db.models import Q
 
-from .models import UserBlock
+from .models import Follow, Post, UserBlock
 
 
 def blocked_user_ids(user):
@@ -35,3 +35,20 @@ def users_block_each_other(first_user, second_user):
         Q(blocker=first_user, blocked=second_user)
         | Q(blocker=second_user, blocked=first_user)
     ).exists()
+
+
+
+def visible_posts_for(user, queryset=None):
+    """Posts visible to a viewer, always respecting mutual blocks."""
+    queryset = Post.objects.all() if queryset is None else queryset
+    queryset = queryset.exclude(author_id__in=blocked_user_ids(user))
+    if not getattr(user, "is_authenticated", False):
+        return queryset.filter(visibility=Post.VISIBILITY_PUBLIC)
+    following_ids = Follow.objects.filter(
+        follower=user
+    ).values_list("following_id", flat=True)
+    return queryset.filter(
+        Q(visibility=Post.VISIBILITY_PUBLIC)
+        | Q(author=user)
+        | Q(visibility=Post.VISIBILITY_FOLLOWERS, author_id__in=following_ids)
+    )

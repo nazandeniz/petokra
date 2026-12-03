@@ -1,7 +1,7 @@
 {% load static i18n %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'tr' }}">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@{{ other_user.username }} | PetOkra</title><link rel="stylesheet" href="{% static 'css/style.css' %}"><link rel="stylesheet" href="{% static 'css/chat.css' %}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@{{ other_user.username }} | PetOkra</title><link rel="stylesheet" href="{% static 'css/style.css' %}"><link rel="stylesheet" href="{% static 'css/chat.css' %}"><link rel="stylesheet" href="{% static 'css/mobile.css' %}?v=20261203-chat-mobile-1"></head>
 <body>{% include "partials/site_header.html" %}<main class="chat-page chat-conversation-page">
 <a class="chat-back" href="{% url 'chat:chat_inbox' %}">← {% trans "All messages" %}</a>
 <header class="chat-person"><div class="chat-avatar">{{ other_user.username|first|upper }}</div><div><h1>@{{ other_user.username }}</h1><a href="{% url 'user_profile' other_user.username %}">{% trans "View profile" %}</a></div></header>

@@ -2,6 +2,8 @@ from django.urls import path
 from . import views
 
 app_name = "chat"
+
+# Backward-compatible names for older templates and test callers.
 urlpatterns = [
     path("", views.inbox, name="chat_inbox"),
     path("yeni/<str:username>/", views.start_conversation, name="chat_start"),

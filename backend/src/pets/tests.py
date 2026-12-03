@@ -1455,7 +1455,7 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="settings-profile-form"')
         self.assertContains(response, 'class="settings-clear-avatar"')
-        self.assertContains(response, "settings-clear-avatar")
+        self.assertContains(response, "Remove current profile photo")
         self.assertNotContains(response, "Currently:")
         self.assertNotContains(response, 'name="avatar-clear"')
 

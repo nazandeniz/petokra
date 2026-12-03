@@ -86,7 +86,7 @@ class UserBlockingTests(TestCase):
     def test_unblocking_removes_account_from_own_profile_list(self):
         UserBlock.objects.create(blocker=self.alice, blocked=self.bob)
         response = self.client.get(reverse("user_profile", args=[self.alice.username]))
-        self.assertContains(response, "Blocked accounts")
+        self.assertContains(response, "Engellenen hesaplar")
         self.assertContains(response, "@bob")
 
         response = self.client.post(reverse("toggle_block", args=[self.bob.username]))

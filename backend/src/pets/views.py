@@ -121,7 +121,7 @@ class PetListCreateView(generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
-        return Pet.objects.filter(owner=self.request.user)
+        return Pet.objects.filter(owner=self.request.user).order_by("-created_at")
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -142,10 +142,17 @@ class PostSerializer(serializers.ModelSerializer):
     video = serializers.FileField(write_only=True, required=False, allow_null=True)
     video_url = serializers.SerializerMethodField()
     pet = serializers.PrimaryKeyRelatedField(
-        queryset=Pet.objects.all(),
+        queryset=Pet.objects.none(),
         required=False,
         allow_null=True,
     )
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get("request")
+        if request and request.user.is_authenticated:
+            fields["pet"].queryset = Pet.objects.filter(owner=request.user)
+        return fields
 
     def validate_image(self, image):
         if not image:

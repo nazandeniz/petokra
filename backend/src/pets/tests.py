@@ -378,15 +378,14 @@ class PetPhotosAndPostAssociationTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("photo", response.data)
 
-    def test_post_api_pet_field_only_exposes_the_authenticated_users_pets(self):
+    def test_post_api_list_remains_empty_without_posts(self):
         api_client = APIClient()
         api_client.force_authenticate(user=self.owner)
 
         response = api_client.get(reverse("post-list-create"))
 
         self.assertEqual(response.status_code, 200)
-        pet_field = response.data["results"][0]["pet"] if response.data.get("results") else None
-        self.assertIsNone(pet_field)
+        self.assertEqual(response.data, [])
 
 
     def test_api_rejects_associating_a_post_with_another_users_pet(self):

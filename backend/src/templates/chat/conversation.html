@@ -17,7 +17,24 @@
  let lastId=Number(thread.dataset.lastId)||0;
  const addMessage=(m)=>{ if(document.querySelector('[data-message-id="'+m.id+'"]'))return; const bubble=document.createElement('article'); bubble.className='chat-bubble is-theirs'; bubble.dataset.messageId=m.id; const body=document.createElement('p'); body.textContent=m.body; const time=document.createElement('time'); time.textContent=m.created_at; bubble.append(body,time); thread.appendChild(bubble); lastId=Math.max(lastId,m.id); thread.scrollTop=thread.scrollHeight; };
  thread.scrollTop=thread.scrollHeight;
- const poll=async()=>{try{const response=await fetch(thread.dataset.pollUrl+'?after='+lastId,{headers:{'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin'});if(!response.ok)return;const data=await response.json();data.messages.forEach(addMessage);}catch(e){/* Retry on next poll. */}};
- window.setInterval(poll,3000);
+ let pollTimer=null;
+ let polling=false;
+ const stopPolling=()=>{if(pollTimer!==null){window.clearInterval(pollTimer);pollTimer=null;}};
+ const poll=async()=>{
+  if(polling || document.hidden)return;
+  polling=true;
+  try{
+   const response=await fetch(thread.dataset.pollUrl+'?after='+lastId,{headers:{'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin',cache:'no-store'});
+   if(response.status===401 || response.status===403 || response.status===404){stopPolling();return;}
+   if(!response.ok)return;
+   const data=await response.json();
+   if(Array.isArray(data.messages))data.messages.forEach(addMessage);
+  }catch(e){/* Retry on the next visible polling cycle. */}
+  finally{polling=false;}
+ };
+ const startPolling=()=>{if(pollTimer===null && !document.hidden){poll();pollTimer=window.setInterval(poll,5000);}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPolling();else startPolling();});
+ window.addEventListener('pagehide',stopPolling,{once:true});
+ startPolling();
 })();
 </script></body></html>

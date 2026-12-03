@@ -96,7 +96,7 @@ def new_messages(request, conversation_id):
         after_id = max(0, int(request.GET.get("after", "0")))
     except (TypeError, ValueError):
         after_id = 0
-    incoming = list(conversation.messages.filter(pk__gt=after_id).exclude(sender=request.user).select_related("sender").order_by("created_at", "pk")[:100])
+    incoming = list(conversation.messages.filter(pk__gt=after_id).exclude(sender=request.user).select_related("sender").order_by("pk")[:100])
     if incoming:
         Message.objects.filter(pk__in=[m.pk for m in incoming], read_at__isnull=True).update(read_at=timezone.now())
     return JsonResponse({"messages": [{

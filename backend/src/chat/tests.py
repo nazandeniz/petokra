@@ -47,6 +47,21 @@ class DirectMessagingTests(TestCase):
         response = self.client.get(reverse("chat:chat_conversation", args=[conversation.pk]))
         self.assertEqual(response.status_code, 404)
 
+    def test_conversation_page_uses_visibility_aware_polling(self):
+        conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)
+        self.client.force_login(self.alice)
+
+        response = self.client.get(
+            reverse("chat:chat_conversation", args=[conversation.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "document.visibilityState")
+        self.assertContains(response, "window.setInterval(poll,5000)")
+        self.assertContains(response, "document.addEventListener('visibilitychange'")
+        self.assertContains(response, "window.clearInterval(pollTimer)")
+
+
     def test_blank_message_is_not_saved(self):
         conversation = Conversation.objects.create(user_one=self.alice, user_two=self.bob)
         self.client.force_login(self.alice)

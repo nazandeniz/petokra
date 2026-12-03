@@ -697,3 +697,24 @@
   .pet-detail-posts { margin-top: 26px; }
   .pet-detail-post-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 }
+
+/* Consistent mobile navigation across every page, including templates that do not load mobile.css directly. */
+@media (max-width: 760px) {
+  .chat-page { width: min(calc(100% - 24px), 760px); margin: 20px auto 40px; }
+  .chat-conversation-page { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .chat-thread { height: min(58svh, 560px); min-height: 250px; }
+  .chat-compose { position: sticky; bottom: 0; z-index: 5; padding: 8px; border: 1px solid var(--border); border-radius: 15px; background: rgba(250,248,242,.96); backdrop-filter: blur(12px); }
+  .chat-compose textarea { font-size: 16px; }
+  .chat-compose .primary-button { flex: 0 0 auto; white-space: nowrap; }
+  .chat-inbox-row { gap: 11px; padding: 14px 12px; }
+  .chat-inbox-copy span { max-width: 100%; }
+  .pet-detail-page, .profile-container { width: min(calc(100% - 28px), 760px); }
+  .profile-header, .pet-detail-card { min-width: 0; }
+  .profile-header img, .profile-avatar-image { max-width: 100%; }
+  .profile-pet-grid, .pet-detail-post-grid { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

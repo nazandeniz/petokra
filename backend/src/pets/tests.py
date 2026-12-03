@@ -1009,7 +1009,7 @@ class ReportWorkflowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Report.objects.exists())
-        self.assertContains(response, "Geçerli bir seçim yapın")
+        self.assertContains(response, "Geçerli bir seçenek seçin")
 
     def test_moderator_admin_action_records_resolution(self):
         report = Report.objects.create(
@@ -1455,7 +1455,7 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="settings-profile-form"')
         self.assertContains(response, 'class="settings-clear-avatar"')
-        self.assertContains(response, "Remove current profile photo")
+        self.assertContains(response, "Mevcut profil fotoğrafını kaldır")
         self.assertNotContains(response, "Currently:")
         self.assertNotContains(response, 'name="avatar-clear"')
 

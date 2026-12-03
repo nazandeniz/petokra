@@ -56,7 +56,7 @@ class DirectMessagingTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "document.visibilityState")
+        self.assertContains(response, "document.hidden")
         self.assertContains(response, "window.setInterval(poll,5000)")
         self.assertContains(response, "document.addEventListener('visibilitychange'")
         self.assertContains(response, "window.clearInterval(pollTimer)")

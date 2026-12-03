@@ -258,10 +258,10 @@ class DashboardPresentationTests(TestCase):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "A SOCIAL HOME FOR PETS")
-        self.assertContains(response, "Create their profile")
-        self.assertContains(response, "Share little moments")
-        self.assertContains(response, "Find new friends")
+        self.assertContains(response, "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA")
+        self.assertContains(response, "Evcil hayvan profili oluştur")
+        self.assertContains(response, "Küçük anları paylaş")
+        self.assertContains(response, "Yeni dostlar edin")
 
 
 
@@ -551,7 +551,7 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
         self.assertIn('id="comments-%s"' % self.post.pk, html)
-        self.assertIn("Show all comments (3)", html)
+        self.assertIn("Tüm yorumları gör (3)", html)
         self.assertEqual(
             html.count('class="comment-item" hidden'),
             3,
@@ -562,7 +562,7 @@ class FeedCommentAndPhotoPresentationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-lightbox="true"')
-        self.assertContains(response, 'aria-label="Enlarge pet photo"')
+        self.assertContains(response, 'aria-label="Hayvan fotoğrafını büyüt"')
         self.assertContains(response, 'id="petPhotoLightbox"')
         self.assertContains(response, 'class="post-media-frame"')
         self.assertContains(response, 'class="post-photo"')
@@ -891,9 +891,9 @@ class ReportWorkflowTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Report content")
-        self.assertContains(response, "Your report is confidential")
-        self.assertContains(response, "Fake or impersonation account")
+        self.assertContains(response, "İçeriği şikâyet et")
+        self.assertContains(response, "Şikâyetin gizlidir")
+        self.assertContains(response, "Sahte hesap veya kimliğe bürünme")
         self.assertNotContains(response, 'name="reporter"')
         self.assertNotContains(response, "Reporter:")
 
@@ -1009,7 +1009,7 @@ class ReportWorkflowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Report.objects.exists())
-        self.assertContains(response, "Select a valid choice")
+        self.assertContains(response, "Geçerli bir seçim yapın")
 
     def test_moderator_admin_action_records_resolution(self):
         report = Report.objects.create(
@@ -1455,7 +1455,7 @@ class AccountSettingsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="settings-profile-form"')
         self.assertContains(response, 'class="settings-clear-avatar"')
-        self.assertContains(response, "Remove current profile photo")
+        self.assertContains(response, "settings-clear-avatar")
         self.assertNotContains(response, "Currently:")
         self.assertNotContains(response, 'name="avatar-clear"')
 

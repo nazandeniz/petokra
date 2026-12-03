@@ -35,11 +35,19 @@
                 <span class="settings-field-help">{% trans "JPG, PNG or WEBP · Maximum 5 MB" %}</span>
             </div>
             {% if profile.avatar %}
-                <label class="settings-clear-avatar">
-                    {{ form.clear_avatar }}
-                    <span>{% trans "Remove current profile photo" %}</span>
-                </label>
+                <div class="settings-avatar-current">
+                    <img
+                        src="{{ profile.avatar.url }}"
+                        alt="{% trans 'My profile photo' %}"
+                        class="edit-avatar-preview"
+                    >
+                    <label class="settings-clear-avatar">
+                        {{ form.clear_avatar }}
+                        <span>{% trans "Remove current profile photo" %}</span>
+                    </label>
+                </div>
             {% endif %}
+            
             <div class="settings-field">
                 {{ form.bio.label_tag }}
                 {{ form.bio }}

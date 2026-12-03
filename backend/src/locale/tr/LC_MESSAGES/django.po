@@ -262,7 +262,7 @@ msgid "Give your pet a profile, share your favorite moments and meet nearby memb
 msgstr "Evcil dostuna bir profil oluştur, en sevdiğin anları paylaş ve PetOkra topluluğundaki yakınındaki hayvanseverlerle tanış."
 
 msgid "Create their profile"
-msgstr "Profillerini oluştur"
+msgstr "Evcil hayvan profili oluştur"
 
 msgid "Keep a personal profile for every pet and decide what the community can see."
 msgstr "Her evcil dostun için kişisel bir profil oluştur ve topluluğun neleri görebileceğine sen karar ver."

@@ -70,15 +70,17 @@
 <script>
 (() => {
     const stylesheetHref = "{% static 'css/mobile.css' %}?v=20261203-mobile-shared-2";
-    const existing = document.querySelector('link[data-petokra-mobile="true"]');
-    if (!existing) {
+    if (!document.querySelector('link[data-petokra-mobile="true"]')) {
         const mobileCss = document.createElement("link");
         mobileCss.rel = "stylesheet";
         mobileCss.href = stylesheetHref;
         mobileCss.dataset.petokraMobile = "true";
         document.head.appendChild(mobileCss);
     }
-    document.addEventListener("error", (event) => {document.addEventListener("error", (event) => {
+})();
+
+(() => {
+    document.addEventListener("error", (event) => {
         const image = event.target;
         if (!(image instanceof HTMLImageElement) || !image.hasAttribute("data-image-fallback")) return;
         image.hidden = true;
@@ -114,5 +116,4 @@
 
     window.setInterval(refreshUnreadCount, 30000);
 })();
-
-
+</script>

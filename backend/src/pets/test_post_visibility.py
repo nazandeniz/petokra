@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from rest_framework.test import APIClient
 
 from .models import Comment, Follow, Like, Post
 
@@ -120,9 +121,10 @@ class PostVisibilityTests(TestCase):
         self.assertNotContains(response, "PRIVATE REEL MOMENT")
 
     def test_posts_api_returns_only_visible_posts(self):
-        self.client.force_login(self.viewer)
+        api_client = APIClient()
+        api_client.force_authenticate(user=self.viewer)
 
-        response = self.client.get(reverse("post-list-create"))
+        response = api_client.get(reverse("post-list-create"))
 
         self.assertEqual(response.status_code, 200)
         post_ids = {item["id"] for item in response.json()}

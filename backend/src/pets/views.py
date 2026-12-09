@@ -138,7 +138,7 @@ class PetDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class PostSerializer(serializers.ModelSerializer):
     author = serializers.ReadOnlyField(source="author.username")
-    image = serializers.ImageField(write_only=True, required=False, allow_null=True)
+    image = serializers.ImageField(required=False, allow_null=True)
     image_url = serializers.SerializerMethodField()
     video = serializers.FileField(write_only=True, required=False, allow_null=True)
     video_url = serializers.SerializerMethodField()
@@ -147,6 +147,12 @@ class PostSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Keep the existing API field while never exposing storage URLs directly.
+        data["image"] = data.get("image_url")
+        return data
 
     def get_fields(self):
         fields = super().get_fields()

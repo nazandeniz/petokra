@@ -211,6 +211,20 @@ class PostForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["pet"].required = False
+        self.fields["visibility"].required = False
+        self.fields["visibility"].initial = (
+            self.instance.visibility
+            if self.instance and self.instance.pk
+            else Post.VISIBILITY_PUBLIC
+        )
+
+    def clean_visibility(self):
+        return (
+            self.cleaned_data.get("visibility")
+            or (self.instance.visibility if self.instance and self.instance.pk else None)
+            or Post.VISIBILITY_PUBLIC
+        )
+
         self.fields["pet"].empty_label = _("No specific pet")
         if user is not None and getattr(user, "is_authenticated", False):
             self.fields["pet"].queryset = Pet.objects.filter(owner=user)

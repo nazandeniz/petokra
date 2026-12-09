@@ -912,6 +912,17 @@ def post_media(request, pk, field):
     return response
 
 
+def legacy_post_media(request, media_path):
+    """Protect older /media/posts and /media/videos URLs from bypassing ACLs."""
+    post = get_object_or_404(
+        visible_posts_for(request.user).filter(
+            Q(image=media_path) | Q(video=media_path)
+        )
+    )
+    field = "image" if post.image.name == media_path else "video"
+    return post_media(request, post.pk, field)
+
+
 def post_detail(request, pk):
     post = get_object_or_404(
         visible_posts_for(

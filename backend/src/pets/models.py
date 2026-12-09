@@ -121,6 +121,23 @@ class Post(models.Model):
         blank=True,
     )
 
+    VISIBILITY_PUBLIC = "public"
+    VISIBILITY_FRIENDS = "friends"
+    VISIBILITY_PRIVATE = "private"
+    VISIBILITY_CHOICES = [
+        (VISIBILITY_PUBLIC, _("Public")),
+        (VISIBILITY_FRIENDS, _("Friends only")),
+        (VISIBILITY_PRIVATE, _("Only me")),
+    ]
+
+    visibility = models.CharField(
+        _("Post visibility"),
+        max_length=16,
+        choices=VISIBILITY_CHOICES,
+        default=VISIBILITY_PUBLIC,
+        db_index=True,
+    )
+
     created_at = models.DateTimeField(
         _("Created at"),
         auto_now_add=True,

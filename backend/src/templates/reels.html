@@ -380,7 +380,7 @@
 
         <video
             class="reel-video"
-            src="{{ post.video.url }}"
+            src="{% url 'post_media' post.pk 'video' %}"
             muted
             loop
             playsinline

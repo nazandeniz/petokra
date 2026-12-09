@@ -1,6 +1,6 @@
 
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
@@ -21,6 +21,13 @@ def discover(request):
 
 
 urlpatterns = [
+    # Intercept legacy post-media paths so /media/ cannot bypass post privacy.
+    re_path(
+        r"^media/(?P<media_path>(?:posts|videos)/.+)$",
+        views.legacy_post_media,
+        name="legacy_post_media",
+    ),
+    path("gonderi/<int:pk>/medya/<str:field>/", views.post_media, name="post_media"),
     path("kesfet/", discover, name="discover"),
     # Ana sayfa
     path("", home, name="home"),

@@ -9,7 +9,7 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .models import Pet, Post
-from .access import blocked_user_ids
+from .access import blocked_user_ids, visible_posts_for
 
 
 class PetSerializer(serializers.ModelSerializer):
@@ -138,6 +138,7 @@ class PetDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class PostSerializer(serializers.ModelSerializer):
     author = serializers.ReadOnlyField(source="author.username")
+    image = serializers.ImageField(required=False, allow_null=True)
     image_url = serializers.SerializerMethodField()
     video = serializers.FileField(write_only=True, required=False, allow_null=True)
     video_url = serializers.SerializerMethodField()
@@ -146,6 +147,12 @@ class PostSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Keep the existing API field while never exposing storage URLs directly.
+        data["image"] = data.get("image_url")
+        return data
 
     def get_fields(self):
         fields = super().get_fields()
@@ -213,6 +220,7 @@ class PostSerializer(serializers.ModelSerializer):
             "video",
             "video_url",
             "caption",
+            "visibility",
             "created_at",
         )
         read_only_fields = ("id", "author", "image_url", "created_at")
@@ -222,6 +230,8 @@ class PostSerializer(serializers.ModelSerializer):
         if not obj.image:
             return None
 
+        # Preserve the existing API URL contract. Legacy /media/posts URLs
+        # are routed through the same visibility check in config.urls.
         url = obj.image.url
         return request.build_absolute_uri(url) if request else url
 
@@ -230,6 +240,8 @@ class PostSerializer(serializers.ModelSerializer):
         if not obj.video:
             return None
 
+        # Preserve the existing API URL contract. Legacy /media/videos URLs
+        # are routed through the same visibility check in config.urls.
         url = obj.video.url
         return request.build_absolute_uri(url) if request else url
 
@@ -240,9 +252,11 @@ class PostListCreateView(generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def get_queryset(self):
-        return Post.objects.exclude(
-            author_id__in=blocked_user_ids(self.request.user)
-        ).select_related("author", "pet").order_by("-created_at")
+        return (
+            visible_posts_for(self.request.user)
+            .select_related("author", "pet")
+            .order_by("-created_at")
+        )
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

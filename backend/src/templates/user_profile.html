@@ -163,11 +163,11 @@
                 <article class="profile-post">
                     {% if post.image %}
                         <a href="{% url 'post_detail' post.pk %}" aria-label="{% trans 'Open post details' %}">
-                            <img src="{{ post.image.url }}" alt="{% trans 'Post' %}">
+                            <img src="{% url 'post_media' post.pk 'image' %}" alt="{% trans 'Post' %}">
                         </a>
                     {% elif post.video %}
                         <a href="{% url 'post_detail' post.pk %}" aria-label="{% trans 'Open post details' %}">
-                            <video src="{{ post.video.url }}"
+                            <video src="{% url 'post_media' post.pk 'video' %}"
                                    muted
                                    preload="metadata"></video>
                         </a>

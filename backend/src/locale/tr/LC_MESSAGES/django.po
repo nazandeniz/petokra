@@ -1340,3 +1340,11 @@ msgstr "Herkese açık hayvan profillerini keşfet ve hayvan sahipleriyle tanı�
 msgid "Join the PetOkra community"
 msgstr "PetOkra topluluğuna katıl"
 
+msgid "Friends only"
+msgstr "Sadece arkadaşlar"
+
+msgid "Only me"
+msgstr "Sadece ben"
+
+msgid "Friends are people you follow who also follow you."
+msgstr "Arkadaşlar, senin takip ettiğin ve seni de takip eden kişilerdir."

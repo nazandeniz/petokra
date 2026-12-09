@@ -230,7 +230,9 @@ class PostSerializer(serializers.ModelSerializer):
         if not obj.image:
             return None
 
-        url = reverse("post_media", kwargs={"pk": obj.pk, "field": "image"})
+        # Preserve the existing API URL contract. Legacy /media/posts URLs
+        # are routed through the same visibility check in config.urls.
+        url = obj.image.url
         return request.build_absolute_uri(url) if request else url
 
     def get_video_url(self, obj):
@@ -238,7 +240,9 @@ class PostSerializer(serializers.ModelSerializer):
         if not obj.video:
             return None
 
-        url = reverse("post_media", kwargs={"pk": obj.pk, "field": "video"})
+        # Preserve the existing API URL contract. Legacy /media/videos URLs
+        # are routed through the same visibility check in config.urls.
+        url = obj.video.url
         return request.build_absolute_uri(url) if request else url
 
 

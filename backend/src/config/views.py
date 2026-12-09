@@ -1,5 +1,6 @@
 
 import logging
+import mimetypes
 
 from django import forms
 from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
@@ -10,7 +11,7 @@ from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.core.files.images import get_image_dimensions
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.urls import reverse
 from django.http import JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -21,7 +22,11 @@ from django.db.models import Q, Prefetch
 from django.utils import timezone
 from pets.models import Pet, Post, Like, Comment, Follow, Notification, Report, UserBlock
 from accounts.models import UserProfile
-from pets.access import blocked_user_ids as _blocked_user_ids, users_block_each_other as _users_block_each_other
+from pets.access import (
+    blocked_user_ids as _blocked_user_ids,
+    users_block_each_other as _users_block_each_other,
+    visible_posts_for,
+)
 
 
 User = get_user_model()
@@ -179,11 +184,16 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ["pet", "caption"]
+        fields = ["pet", "caption", "visibility"]
 
         labels = {
             "pet": _("Which pet is this about?"),
             "caption": _("Caption"),
+            "visibility": _("Post visibility"),
+        }
+
+        help_texts = {
+            "visibility": _("Friends are people you follow who also follow you."),
         }
 
         widgets = {
@@ -545,17 +555,8 @@ def dashboard(request):
         owner=request.user
     )
 
-    following_ids = Follow.objects.filter(
-    follower=request.user
-).values_list("following_id", flat=True)
-
     posts = (
-        Post.objects
-        .filter(
-            Q(author=request.user) |
-            Q(author_id__in=following_ids)
-        )
-        .exclude(author_id__in=_blocked_user_ids(request.user))
+        visible_posts_for(request.user)
         .select_related("author", "author__profile", "pet")
         .prefetch_related(
             Prefetch(
@@ -646,7 +647,7 @@ def logout_view(request):
 @login_required
 @require_POST
 def toggle_like(request, pk):
-    post = get_object_or_404(Post, pk=pk)
+    post = get_object_or_404(visible_posts_for(request.user), pk=pk)
     if _users_block_each_other(request.user, post.author):
         raise Http404
 
@@ -685,7 +686,7 @@ def toggle_like(request, pk):
 @login_required
 @require_POST
 def add_comment(request, pk):
-    post = get_object_or_404(Post, pk=pk)
+    post = get_object_or_404(visible_posts_for(request.user), pk=pk)
     if _users_block_each_other(request.user, post.author):
         raise Http404
     comment_form = CommentForm(request.POST)
@@ -732,6 +733,8 @@ def edit_comment(request, comment_pk):
     )
     if _users_block_each_other(request.user, comment.post.author):
         raise Http404
+    if not visible_posts_for(request.user).filter(pk=comment.post_id).exists():
+        raise Http404
 
     return_to_reels = (
         request.POST.get("next") == "reels"
@@ -772,6 +775,8 @@ def delete_comment(request, comment_pk):
         author=request.user,
     )
     if _users_block_each_other(request.user, comment.post.author):
+        raise Http404
+    if not visible_posts_for(request.user).filter(pk=comment.post_id).exists():
         raise Http404
 
     post_id = comment.post_id
@@ -841,10 +846,10 @@ def delete_post(request, pk):
 @login_required
 def reels_view(request):
     reels = (
-        Post.objects
-        .filter(video__isnull=False)
-        .exclude(video="")
-        .exclude(author_id__in=_blocked_user_ids(request.user))
+        visible_posts_for(
+            request.user,
+            Post.objects.filter(video__isnull=False).exclude(video=""),
+        )
         .select_related("author", "pet")
         .prefetch_related(
             Prefetch(
@@ -881,11 +886,40 @@ def reels_view(request):
 # KULLANICI PROFİLİ
 # --------------------------------------------------
 
+
+def post_media(request, pk, field):
+    """Serve post media only after applying the post's visibility rules."""
+    if field not in {"image", "video"}:
+        raise Http404
+
+    post = get_object_or_404(visible_posts_for(request.user), pk=pk)
+    media = getattr(post, field)
+    if not media:
+        raise Http404
+
+    try:
+        file_handle = media.open("rb")
+    except (FileNotFoundError, OSError, ValueError):
+        raise Http404
+
+    content_type, _ = mimetypes.guess_type(media.name)
+    response = FileResponse(
+        file_handle,
+        content_type=content_type or "application/octet-stream",
+    )
+    response["Cache-Control"] = "private, no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 def post_detail(request, pk):
     post = get_object_or_404(
-        Post.objects
-        .select_related("author", "author__profile", "pet")
-        .prefetch_related("comments__author__profile", "likes"),
+        visible_posts_for(
+            request.user,
+            Post.objects
+            .select_related("author", "author__profile", "pet")
+            .prefetch_related("comments__author__profile", "likes"),
+        ),
         pk=pk,
     )
 
@@ -925,8 +959,7 @@ def user_profile(request, username):
     )
 
     posts = (
-        Post.objects
-        .filter(author=profile_user)
+        visible_posts_for(request.user, Post.objects.filter(author=profile_user))
         .select_related("author", "pet")
         .order_by("-created_at")
     )
@@ -995,10 +1028,8 @@ def pet_detail(request, pk):
     ):
         raise Http404
 
-    hidden_user_ids = _blocked_user_ids(request.user)
     posts = (
-        Post.objects.filter(pet=pet)
-        .exclude(author_id__in=hidden_user_ids)
+        visible_posts_for(request.user, Post.objects.filter(pet=pet))
         .select_related("author", "author__profile", "pet")
         .order_by("-created_at")
     )
@@ -1463,7 +1494,7 @@ def report_user(request, username):
 @require_http_methods(["GET", "POST"])
 def report_post(request, pk):
     target_post = get_object_or_404(
-        Post.objects.select_related("author"),
+        visible_posts_for(request.user, Post.objects.select_related("author")),
         pk=pk,
     )
     return _report_target(request, target_post=target_post)

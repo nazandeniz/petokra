@@ -34,7 +34,7 @@ Staff review reports in Django admin at `/admin/pets/report/`. Moderators can ma
 
 Requirements: Docker Desktop with the Linux container engine enabled.
 
-1. Copy `.env.example` to `.env` in the repository root. The supplied values are for local development only.
+1. Copy `.env.example` to `.env` in the repository root. The supplied values are for local development only. In PowerShell, run `Copy-Item .env.example .env`. The real `.env` file is ignored by Git and must stay on your computer.
 2. Build and start the services:
 
    ```powershell
@@ -58,18 +58,26 @@ Requirements: Docker Desktop with the Linux container engine enabled.
 
 ### Test the web app on an iPhone or another device on your Wi-Fi
 
-1. Find the computer's current IPv4 address with `ipconfig` (for example, `192.168.1.7`).
-2. For local development, keep `DJANGO_ALLOWED_HOSTS=*`. Add the computer's HTTP origin to `DJANGO_CSRF_TRUSTED_ORIGINS` so forms work from the phone:
+1. Connect the phone and computer to the same non-guest Wi-Fi network.
+2. Find the computer's current Wi-Fi IPv4 address with `ipconfig`. In this setup the current address is `192.168.1.103`; it can change when the router renews the DHCP lease.
+3. In the repository-root `.env` file, keep `DJANGO_ALLOWED_HOSTS=*` for local development and include the computer's current HTTP origin in `DJANGO_CSRF_TRUSTED_ORIGINS`:
 
    ```dotenv
    DJANGO_ALLOWED_HOSTS=*
-   DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://192.168.1.7:8000
+   DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://192.168.1.103:8000
    ```
 
-3. Recreate the backend so it reads the updated environment: `docker compose up -d --force-recreate backend`.
-4. Open `http://192.168.1.7:8000` in Safari, replacing the sample address with the computer's current IPv4 address.
+   Replace `192.168.1.103` with the current Wi-Fi IPv4 address if it changes. Do not add spaces between comma-separated origins.
+4. Recreate the backend so it reads the environment: `docker compose up -d --force-recreate backend`.
+5. Open `http://192.168.1.103:8000/` in the phone browser.
 
-The phone and computer must be on the same non-guest Wi-Fi network, and the router must allow devices to communicate with one another. Windows Firewall should allow inbound TCP 8000 from the local subnet. The wildcard host setting is for local development only: the Django settings deliberately reject it when `DEBUG=False`, so production must use an explicit host list. If the test server on port 8765 is also unreachable, investigate local-network isolation before changing Django.
+If the phone cannot connect, run PowerShell as Administrator once and add a private-network-only firewall rule for devices on the local subnet:
+
+```powershell
+New-NetFirewallRule -DisplayName "PetOkra local Wi-Fi test" -Direction Inbound -Protocol TCP -LocalPort 8000 -RemoteAddress LocalSubnet -Profile Private -Action Allow
+```
+
+The phone and computer must be on the same non-guest Wi-Fi network, and the router must allow devices to communicate with one another (client/AP isolation must be off). The wildcard host setting is for local development only: the Django settings deliberately reject it when `DEBUG=False`, so production must use an explicit host list.
 
 The PostgreSQL port is bound to the computer's loopback interface only. Redis is available to the Docker network and is not published to the LAN.
 

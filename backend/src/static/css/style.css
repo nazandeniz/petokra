@@ -2397,3 +2397,71 @@ body.has-open-lightbox { overflow: hidden; }
     font-size: 13px;
   }
 }
+
+/* Accessible password visibility control */
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+}
+
+.password-input-wrap > input[type="password"],
+.password-input-wrap > input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  padding-right: 136px !important;
+}
+
+.password-visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 8px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--green, #285b48);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.password-visibility-toggle:hover {
+  background: rgba(40, 91, 72, .08);
+}
+
+.password-visibility-toggle:focus-visible {
+  outline: 3px solid rgba(40, 91, 72, .22);
+  outline-offset: 2px;
+}
+
+.password-visibility-toggle svg {
+  flex: 0 0 auto;
+  display: block;
+}
+
+@media (max-width: 420px) {
+  .password-input-wrap > input[type="password"],
+  .password-input-wrap > input[type="text"] {
+    padding-right: 128px !important;
+  }
+
+  .password-visibility-toggle {
+    right: 6px;
+    gap: 5px;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+}

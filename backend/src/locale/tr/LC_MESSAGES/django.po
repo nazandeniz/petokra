@@ -17,7 +17,7 @@ msgid "Password"
 msgstr "Şifre"
 
 msgid "Confirm password"
-msgstr "Şifreyi tekrar gir"
+msgstr "Şifreyi onayla"
 
 msgid "Username"
 msgstr "Kullanıcı adı"
@@ -222,7 +222,6 @@ msgstr "Kullanıcı adı veya şifre hatalı."
 msgid "Don't have an account yet?"
 msgstr "Henüz hesabın yok mu?"
 
-
 #: src/templates/partials/site_header.html
 msgid "PetOkra home"
 msgstr "PetOkra ana sayfa"
@@ -250,7 +249,7 @@ msgid "Your pet's world"
 msgstr "Evcil dostunun dünyası"
 
 msgid "Discover pets"
-msgstr "Dostları keşfet"
+msgstr "Hayvanları keşfet"
 
 msgid "A SOCIAL HOME FOR PETS"
 msgstr "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA"
@@ -291,7 +290,6 @@ msgstr "Herkese açık hayvan profillerini keşfet ve onların sahipleriyle tan�
 msgid "Explore the community"
 msgstr "Topluluğu keşfet"
 
-
 #: src/templates/notifications.html
 msgid "Notifications"
 msgstr "Bildirimler"
@@ -326,10 +324,8 @@ msgstr "gönderini beğendi"
 msgid "commented on your post"
 msgstr "gönderine yorum yaptı"
 
-
 msgid "unread"
 msgstr "okunmamış"
-
 
 # Complete Turkish coverage for the interactive application.
 msgid "THE PETOKRA COMMUNITY"
@@ -339,13 +335,13 @@ msgid "Hello, %(username)s! 👋"
 msgstr "Merhaba, %(username)s! 👋"
 
 msgid "Welcome to your pets' world. What will you share today?"
-msgstr "Patili dostlarının dünyasına hoş geldin. Bugün neler paylaşacaksınız?"
+msgstr "Patili dostlarının dünyasına hoş geldin. Bugün neler paylaşacaksın?"
 
 msgid "Pet profiles"
-msgstr "Pet profili"
+msgstr "Evcil hayvan profilleri"
 
 msgid "Feed posts"
-msgstr "Akış gönderisi"
+msgstr "Akış gönderileri"
 
 msgid "Share a post"
 msgstr "Gönderi paylaş"
@@ -366,16 +362,16 @@ msgid "Edit pet"
 msgstr "Peti düzenle"
 
 msgid "Are you sure you want to delete this pet profile and its related information?"
-msgstr "Bu pet profilini ve ilişkili bilgilerini silmek istediğine emin misin?"
+msgstr "Bu evcil hayvan profilini ve ilişkili bilgilerini silmek istediğine emin misin?"
 
 msgid "Delete pet"
-msgstr "Peti sil"
+msgstr "Evcil hayvanı sil"
 
 msgid "Your pet family will grow here 🐾"
 msgstr "Patili ailen burada büyüyecek 🐾"
 
 msgid "Use the “Add a pet” button above to create your first pet profile."
-msgstr "İlk pet profilini oluşturmak için yukarıdaki “Pet ekle” düğmesini kullan."
+msgstr "İlk evcil hayvan profilini oluşturmak için yukarıdaki “Evcil hayvan ekle” düğmesini kullan."
 
 msgid "Create your pet's profile and choose who can see it."
 msgstr "Patili dostunun profilini oluştur ve görünürlüğünü ayarla."
@@ -396,7 +392,7 @@ msgid "LATEST FROM THE COMMUNITY"
 msgstr "TOPLULUKTAN SON PAYLAŞIMLAR"
 
 msgid "PetOkra feed"
-msgstr "PetOkra Akışı"
+msgstr "PetOkra akışı"
 
 msgid "Open post details"
 msgstr "Gönderi ayrıntılarını aç"
@@ -405,7 +401,7 @@ msgid "Shared post photo"
 msgstr "Paylaşılan gönderi fotoğrafı"
 
 msgid "Your browser does not support video playback."
-msgstr "Tarayıcınız video oynatmayı desteklemiyor."
+msgstr "Tarayıcın video oynatmayı desteklemiyor."
 
 msgid "View post and comments"
 msgstr "Gönderiyi ve yorumları gör"
@@ -435,7 +431,7 @@ msgid "Comments"
 msgstr "Yorumlar"
 
 msgid "View comments"
-msgstr "Görüntüle"
+msgstr "Yorumları görüntüle"
 
 msgid "Write the first comment"
 msgstr "İlk yorumu yaz"
@@ -447,7 +443,7 @@ msgid "Show all comments"
 msgstr "Tüm yorumları gör"
 
 msgid "Hide comments"
-msgstr "Yorumları daralt"
+msgstr "Yorumları gizle"
 
 msgid "No comments yet. Be the first to comment."
 msgstr "Henüz yorum yok. İlk yorumu sen yap."
@@ -555,7 +551,7 @@ msgid "My profile photo"
 msgstr "Profil fotoğrafım"
 
 msgid "Reset your password"
-msgstr "Şifremi Unuttum"
+msgstr "Şifre sıfırlama"
 
 msgid "ACCOUNT SECURITY"
 msgstr "HESAP GÜVENLİĞİ"
@@ -785,16 +781,14 @@ msgstr "Profil fotoğrafı"
 msgid "Text"
 msgstr "Metin"
 
-
 msgid "Edit pet profile"
 msgstr "Hayvan profilini düzenle"
 
 msgid "Please upload a valid image."
-msgstr "Lütfen geçerli bir görsel yükleyin."
+msgstr "Lütfen geçerli bir görsel yükle."
 
 msgid "You can only tag one of your own pets."
 msgstr "Yalnızca sana ait evcil hayvanlardan birini etiketleyebilirsin."
-
 
 # Remaining navigation, discovery and form translations.
 msgid "Account overview"
@@ -827,7 +821,6 @@ msgstr "İptal"
 msgid "Public profiles show basic details only. Private notes and birth date are never included in the public discovery API."
 msgstr "Herkese açık profiller yalnızca temel bilgileri gösterir. Özel notlar ve doğum tarihi herkese açık keşif API'sine hiçbir zaman dahil edilmez."
 
-
 # Model and form feedback translations.
 msgid "Upload a pet photo"
 msgstr "Bir hayvan fotoğrafı yükle"
@@ -850,7 +843,6 @@ msgstr "Hayvan fotoğrafı"
 msgid "Notification type"
 msgstr "Bildirim türü"
 
-
 # User and post reporting.
 msgid "Spam or misleading content"
 msgstr "Spam veya yanıltıcı içerik"
@@ -862,7 +854,7 @@ msgid "Inappropriate content"
 msgstr "Uygunsuz içerik"
 
 msgid "Fake or impersonation account"
-msgstr "Sahte hesap veya kimliğe bürünme"
+msgstr "Sahte hesap veya başkasının kimliğine bürünme"
 
 msgid "Animal safety or welfare concern"
 msgstr "Hayvan güvenliği veya refahıyla ilgili endişe"
@@ -975,318 +967,239 @@ msgstr "Seçili şikâyetleri işlem yapıldı olarak işaretle"
 msgid "Dismiss selected reports"
 msgstr "Seçili şikâyetleri reddet"
 
-
 msgid "Blocked accounts"
 msgstr "Engellenen hesaplar"
-
 
 msgid "Unblock user"
 msgstr "Engeli kaldır"
 
-
 msgid "Block user"
 msgstr "Kullanıcıyı engelle"
-
 
 msgid "You have blocked @%(username)s."
 msgstr "@%(username)s kullanıcısını engelledin."
 
-
 msgid "You have unblocked @%(username)s."
 msgstr "@%(username)s kullanıcısının engelini kaldırdın."
-
 
 msgid "You cannot block your own account."
 msgstr "Kendi hesabını engelleyemezsin."
 
-
 msgid "Open pet profile"
 msgstr "Hayvan profilini aç"
-
 
 msgid "View pet"
 msgstr "Hayvanı görüntüle"
 
-
 msgid "PET PROFILE"
 msgstr "HAYVAN PROFİLİ"
-
 
 msgid "Back to owner profile"
 msgstr "Hayvan sahibinin profiline dön"
 
-
 msgid "Posts featuring"
 msgstr "Bu hayvanın yer aldığı gönderiler"
-
 
 msgid "Profile visibility"
 msgstr "Profil görünürlüğü"
 
-
 msgid "Private"
 msgstr "Gizli"
-
 
 msgid "Settings"
 msgstr "Ayarlar"
 
-
 msgid "Account information"
 msgstr "Hesap bilgileri"
-
 
 msgid "Your username identifies your account and is used in your profile address."
 msgstr "Kullanıcı adın hesabını tanımlar ve profil bağlantında kullanılır."
 
-
 msgid "Account email"
 msgstr "Hesap e-postası"
-
 
 msgid "Current password"
 msgstr "Mevcut şifre"
 
-
 msgid "Type your username to confirm"
 msgstr "Onaylamak için kullanıcı adını yaz"
-
 
 msgid "Your current password is incorrect."
 msgstr "Mevcut şifren yanlış."
 
-
 msgid "This email address is already in use."
 msgstr "Bu e-posta adresi zaten kullanılıyor."
-
 
 msgid "The username does not match your account."
 msgstr "Kullanıcı adı hesabınla eşleşmiyor."
 
-
 msgid "Your account email has been updated."
 msgstr "Hesap e-posta adresin güncellendi."
-
 
 msgid "Your profile has been updated."
 msgstr "Profilin güncellendi."
 
-
 msgid "Your password has been changed."
 msgstr "Şifren değiştirildi."
-
 
 msgid "The visibility of %(pet)s has been updated."
 msgstr "%(pet)s adlı hayvanın görünürlüğü güncellendi."
 
-
 msgid "Profile details"
 msgstr "Profil bilgileri"
-
 
 msgid "Update your profile photo and the short introduction shown to other members."
 msgstr "Profil fotoğrafını ve diğer üyelere gösterilen kısa tanıtımını güncelle."
 
-
 msgid "Save email"
 msgstr "E-postayı kaydet"
-
 
 msgid "Save profile"
 msgstr "Profili kaydet"
 
-
 msgid "Email changes are saved immediately. Make sure you enter an address you can access."
 msgstr "E-posta değişiklikleri hemen kaydedilir. Erişebildiğin bir adres girdiğinden emin ol."
-
 
 msgid "Privacy and visibility"
 msgstr "Gizlilik ve görünürlük"
 
-
 msgid "Choose which of your pets can appear in public discovery. Private pets are visible only to you."
 msgstr "Hayvanlarından hangilerinin herkese açık keşfette görüneceğini seç. Gizli hayvanları yalnızca sen görebilirsin."
-
 
 msgid "Make private"
 msgstr "Gizli yap"
 
-
 msgid "Make public"
 msgstr "Herkese aç"
-
 
 msgid "You have not added a pet yet."
 msgstr "Henüz hayvan eklemedin."
 
-
 msgid "Accounts you have blocked cannot see your profile or interact with you."
 msgstr "Engellediğin hesaplar profilini göremez ve seninle etkileşim kuramaz."
-
 
 msgid "Blocked account"
 msgstr "Engellenen hesap"
 
-
 msgid "You have not blocked anyone."
 msgstr "Henüz kimseyi engellemedin."
-
 
 msgid "Password and security"
 msgstr "Şifre ve güvenlik"
 
-
 msgid "Use a strong password that you do not use on other sites."
 msgstr "Başka sitelerde kullanmadığın güçlü bir şifre seç."
-
 
 msgid "Delete account"
 msgstr "Hesabı sil"
 
-
 msgid "This permanently deletes your account, pets, posts, comments, likes and profile information. This action cannot be undone."
 msgstr "Bu işlem hesabını, hayvanlarını, gönderilerini, yorumlarını, beğenilerini ve profil bilgilerini kalıcı olarak siler. Bu işlem geri alınamaz."
-
 
 msgid "Permanently delete my account"
 msgstr "Hesabımı kalıcı olarak sil"
 
-
 msgid "Account deleted"
 msgstr "Hesap silindi"
-
 
 msgid "Your account has been deleted"
 msgstr "Hesabın silindi"
 
-
 msgid "Your PetOkra account and associated content have been removed."
 msgstr "PetOkra hesabın ve ilişkili içeriklerin kaldırıldı."
 
-
 msgid "Back to profile"
-msgstr "Profile dön"
-
+msgstr "Profiline dön"
 
 msgid "Manage your account, profile, privacy and security in one place."
 msgstr "Hesabını, profilini, gizliliğini ve güvenliğini tek yerden yönet."
 
-
 msgid "YOUR PETOKRA ACCOUNT"
 msgstr "PETOKRA HESABIN"
-
 
 msgid "This username is already in use."
 msgstr "Bu kullanıcı adı zaten kullanılıyor."
 
-
 msgid "Changing your username also changes your profile address. Email changes are saved immediately; enter an address you can access."
 msgstr "Kullanıcı adını değiştirmek profil adresini de değiştirir. E-posta değişiklikleri hemen kaydedilir; erişebildiğin bir adres gir."
-
 
 msgid "Save account information"
 msgstr "Hesap bilgilerini kaydet"
 
-
 msgid "Choose which pet profiles appear in public discovery. Private pet detail pages can only be viewed by you."
 msgstr "Herkese açık keşfette hangi hayvan profillerinin görüneceğini seç. Gizli hayvan detay sayfalarını yalnızca sen görüntüleyebilirsin."
-
 
 msgid "Settings sections"
 msgstr "Ayarlar bölümleri"
 
-
 msgid "Pet visibility"
 msgstr "Hayvan görünürlüğü"
-
 
 msgid "Profile actions"
 msgstr "Profil işlemleri"
 
-
 msgid "Remove current profile photo"
 msgstr "Mevcut profil fotoğrafını kaldır"
-
 
 msgid "JPG, PNG or WEBP · Maximum 5 MB"
 msgstr "JPG, PNG veya WEBP · En fazla 5 MB"
 
-
 msgid "Maximum 300 characters"
 msgstr "En fazla 300 karakter"
-
 
 msgid "YOUR PROFILE"
 msgstr "PROFİLİN"
 
-
 msgid "Your profile"
 msgstr "Profilin"
-
 
 msgid "posts"
 msgstr "gönderi"
 
-
 msgid "followers"
 msgstr "takipçi"
-
 
 msgid "following"
 msgstr "takip edilen"
 
-
 msgid "Send message"
 msgstr "Mesaj gönder"
-
 
 msgid "Messages"
 msgstr "Mesajlar"
 
-
 msgid "Talk to other members of the PetOkra community."
 msgstr "PetOkra topluluğundaki diğer üyelerle sohbet et."
-
 
 msgid "You"
 msgstr "Sen"
 
-
 msgid "Start the conversation"
 msgstr "Sohbeti başlat"
-
 
 msgid "Your inbox is waiting"
 msgstr "Mesaj kutun seni bekliyor"
 
-
 msgid "Visit a member's profile and send the first message."
 msgstr "Bir üyenin profiline giderek ilk mesajını gönderebilirsin."
-
 
 msgid "Discover members"
 msgstr "Üyeleri keşfet"
 
-
 msgid "All messages"
 msgstr "Tüm mesajlar"
 
-
 msgid "Say hello! Your conversation starts here."
-msgstr "Merhaba de! Sohbetiniz burada başlıyor."
-
+msgstr "Merhaba de! Sohbetin burada başlıyor."
 
 msgid "Write a message"
 msgstr "Mesaj yaz"
 
-
 msgid "Write a message..."
 msgstr "Bir mesaj yaz..."
 
-
 msgid "Please write a message."
 msgstr "Lütfen bir mesaj yaz."
-
 
 msgid "Messages can contain up to 2000 characters."
 msgstr "Mesajlar en fazla 2000 karakter olabilir."
@@ -1341,10 +1254,50 @@ msgid "Join the PetOkra community"
 msgstr "PetOkra topluluğuna katıl"
 
 msgid "Friends only"
-msgstr "Sadece arkadaşlar"
+msgstr "Yalnızca arkadaşlar"
 
 msgid "Only me"
 msgstr "Sadece ben"
 
 msgid "Friends are people you follow who also follow you."
 msgstr "Arkadaşlar, senin takip ettiğin ve seni de takip eden kişilerdir."
+
+
+msgid "Current profile photo"
+msgstr "Mevcut profil fotoğrafı"
+
+msgid "Expanded pet photo"
+msgstr "Büyütülmüş evcil hayvan fotoğrafı"
+
+msgid "Close image"
+msgstr "Görseli kapat"
+
+msgid "Show password"
+msgstr "Şifreyi göster"
+
+msgid "Hide password"
+msgstr "Şifreyi gizle"
+
+msgid "Pet photos must be 25 megapixels or smaller."
+msgstr "Evcil hayvan fotoğrafları en fazla 25 megapiksel olmalıdır."
+
+msgid "Photos must be 25 megapixels or smaller."
+msgstr "Fotoğraflar en fazla 25 megapiksel olmalıdır."
+
+msgid "This account is unavailable because of a block."
+msgstr "Bu hesaba engelleme nedeniyle erişilemiyor."
+
+msgid "Photo and video posts must be 50 MB or smaller."
+msgstr "Fotoğraf veya video içeren gönderiler en fazla 50 MB olabilir."
+
+msgid "Videos must be MP4 or WEBM files."
+msgstr "Videolar MP4 veya WEBM biçiminde olmalıdır."
+
+msgid "Please upload a valid MP4 or WEBM video."
+msgstr "Lütfen geçerli bir MP4 veya WEBM video dosyası yükle."
+
+msgid "A post can contain a photo or a video, not both."
+msgstr "Bir gönderide fotoğraf veya video bulunabilir; ikisi birden bulunamaz."
+
+msgid "Message"
+msgstr "Mesaj"

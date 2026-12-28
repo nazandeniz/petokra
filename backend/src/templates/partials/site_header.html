@@ -116,4 +116,77 @@
 
     window.setInterval(refreshUnreadCount, 30000);
 })();
+
+(() => {
+    const showLabel = "{% trans 'Show password' %}";
+    const hideLabel = "{% trans 'Hide password' %}";
+    const svgNamespace = "http://www.w3.org/2000/svg";
+
+    function createEyeIcon() {
+        const icon = document.createElementNS(svgNamespace, "svg");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("width", "18");
+        icon.setAttribute("height", "18");
+        icon.setAttribute("fill", "none");
+        icon.setAttribute("stroke", "currentColor");
+        icon.setAttribute("stroke-width", "1.8");
+        icon.setAttribute("stroke-linecap", "round");
+        icon.setAttribute("stroke-linejoin", "round");
+        icon.setAttribute("aria-hidden", "true");
+
+        const eye = document.createElementNS(svgNamespace, "path");
+        eye.setAttribute("d", "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z");
+        const pupil = document.createElementNS(svgNamespace, "circle");
+        pupil.setAttribute("cx", "12");
+        pupil.setAttribute("cy", "12");
+        pupil.setAttribute("r", "3");
+
+        icon.append(eye, pupil);
+        return icon;
+    }
+
+    function initialisePasswordToggles() {
+        document.querySelectorAll('input[type="password"]').forEach((input, index) => {
+            if (input.dataset.passwordToggleReady === "true") return;
+            input.dataset.passwordToggleReady = "true";
+
+            if (!input.id) input.id = "petokra-password-" + (index + 1);
+
+            const wrapper = document.createElement("span");
+            wrapper.className = "password-input-wrap";
+            wrapper.dataset.passwordInputWrap = "true";
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+
+            const toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "password-visibility-toggle";
+            toggle.setAttribute("aria-controls", input.id);
+            toggle.setAttribute("aria-pressed", "false");
+            toggle.setAttribute("aria-label", showLabel);
+
+            const label = document.createElement("span");
+            label.textContent = showLabel;
+            toggle.append(createEyeIcon(), label);
+
+            toggle.addEventListener("click", () => {
+                const willShow = input.type === "password";
+                input.type = willShow ? "text" : "password";
+                const nextLabel = willShow ? hideLabel : showLabel;
+                label.textContent = nextLabel;
+                toggle.setAttribute("aria-label", nextLabel);
+                toggle.setAttribute("aria-pressed", String(willShow));
+            });
+
+            wrapper.appendChild(toggle);
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initialisePasswordToggles, { once: true });
+    } else {
+        initialisePasswordToggles();
+    }
+})();
+
 </script>

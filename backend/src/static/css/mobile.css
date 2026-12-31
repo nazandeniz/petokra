@@ -937,10 +937,10 @@
   }
   .hero-photo-single > img {
     width: 100%;
-    aspect-ratio: 4 / 5;
-    max-height: 440px;
+    height: min(360px, 88vw);
+    max-height: 360px;
     border-radius: 16px;
-    object-position: center 42%;
+    object-position: center 33%;
   }
   .hero-photo-single figcaption {
     margin: 9px 4px 2px;

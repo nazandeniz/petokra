@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>PetOkra — {% trans "Your pet's world" %}</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20270101-single-okra-photo-1">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20270101-single-okra-photo-2">
 </head>
 <body>
 
@@ -18,13 +18,19 @@
         <p class="eyebrow">{% trans "FOR OUR FURRY FRIENDS" %}</p>
 
         <h1>
-            {% blocktrans %}
-                Their world,<br>made brighter by your love.
-            {% endblocktrans %}
+            {% if LANGUAGE_CODE == "tr" %}
+                Onların dünyası, sevginle daha güzel.
+            {% else %}
+                Their world, made brighter by your love.
+            {% endif %}
         </h1>
 
         <p class="intro">
-            {% trans "Keep your pets' profiles in one place. Organize their details and give them better care." %}
+            {% if LANGUAGE_CODE == "tr" %}
+                Evcil dostların için profiller oluştur, anılarını paylaş ve diğer hayvanseverlerle tanış.
+            {% else %}
+                Create profiles for your pets, share their moments and meet other pet lovers.
+            {% endif %}
         </p>
 
         <div class="hero-actions">

@@ -1,5 +1,5 @@
 {% load i18n static %}
-<header class="site-header">
+<header class="site-header{% if not request.user.is_authenticated %} guest-header{% endif %}">
     <div class="navbar">
         <a class="brand" href="{% url 'home' %}" aria-label="{% trans 'PetOkra home' %}">
             <span class="brand-mark" aria-hidden="true">🐾</span>
@@ -95,7 +95,7 @@
 </header>
 <script>
 (() => {
-    const stylesheetHref = "{% static 'css/mobile.css' %}?v=20261231-mobile-home-polish-1";
+    const stylesheetHref = "{% static 'css/mobile.css' %}?v=20261231-mobile-home-polish-2";
     if (!document.querySelector('link[data-petokra-mobile="true"]')) {
         const mobileCss = document.createElement("link");
         mobileCss.rel = "stylesheet";

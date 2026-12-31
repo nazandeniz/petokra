@@ -794,3 +794,32 @@
   .pets-section .section-heading h2 { font-size: 26px; }
   .pets-section .login-card { padding: 20px; border-radius: 18px; }
 }
+
+
+/* Guest mobile navigation: keep the three essential destinations fully visible. */
+@media (max-width: 760px) {
+  .site-header.guest-header .nav-links {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+    min-height: 42px;
+    overflow: visible;
+    overflow-x: visible;
+    overflow-y: visible;
+    scroll-snap-type: none;
+  }
+  .site-header.guest-header .nav-links > a {
+    display: inline-flex;
+    flex: initial;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    padding: 7px 4px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .site-header.guest-header .nav-links > .nav-signup {
+    display: none;
+  }
+}

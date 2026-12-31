@@ -43,10 +43,11 @@
         </div>
         <figure class="hero-photo">
             <img
-                src="https://images.unsplash.com/photo-1768676758480-44e11e5c164a?auto=format&fit=crop&w=1400&q=82"
-                alt="{% trans 'A golden retriever enjoying the outdoors' %}"
-                width="1400"
-                height="1400"
+                class="hero-photo-main"
+                src="{% static 'images/okra-beyi.webp' %}"
+                alt="{% trans 'Okra Bey, a fluffy gray tabby cat with green eyes' %}"
+                width="360"
+                height="480"
                 fetchpriority="high"
                 data-image-fallback>
             <div class="hero-photo-placeholder media-placeholder" data-image-placeholder hidden aria-hidden="true">
@@ -55,9 +56,16 @@
                     <path d="M5.5 15.5c0-2.3 2.5-4.5 6.5-4.5s6.5 2.2 6.5 4.5c0 2.4-2 4.2-4.3 3.5-1.5-.5-2.9-.5-4.4 0-2.3.7-4.3-1.1-4.3-3.5Z"/>
                 </svg>
             </div>
+            <div class="hero-photo-inset">
+                <img
+                    src="{% static 'images/okra-beyi-full.webp' %}"
+                    alt="{% trans 'Okra Bey sitting proudly for a portrait' %}"
+                    width="360"
+                    height="550"
+                    loading="lazy">
+            </div>
             <figcaption>
-                {% if LANGUAGE_CODE == "tr" %}Fotoğraf{% else %}Photo{% endif %}:
-                <a href="https://unsplash.com/photos/golden-retriever-dog-in-golden-hour-sunlight-G54TbElK5rc" target="_blank" rel="noopener noreferrer">Regard Vrai / Unsplash</a>
+                {% if LANGUAGE_CODE == "tr" %}Karşınızda Okra Bey · PetOkra'nın patili konuğu{% else %}Meet Okra Bey · PetOkra's furry guest{% endif %}
             </figcaption>
         </figure>
     </section>

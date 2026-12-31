@@ -258,8 +258,8 @@ msgstr "PATİLİ DOSTLAR İÇİN SOSYAL BİR YUVA"
 msgid "A little more together, every day."
 msgstr "Her gün biraz daha birlikte."
 
-msgid "Give your pet a profile, share your favorite moments and meet nearby members of the PetOkra community."
-msgstr "Evcil dostuna bir profil oluştur, en sevdiğin anları paylaş ve PetOkra topluluğundaki yakınındaki hayvanseverlerle tanış."
+msgid "Give your pet a profile, share your favorite moments and meet other pet lovers in the PetOkra community."
+msgstr "Evcil dostuna profil oluştur, sevdiğin anları paylaş ve PetOkra topluluğundaki diğer hayvanseverlerle tanış."
 
 msgid "Create their profile"
 msgstr "Evcil hayvan profili oluştur"

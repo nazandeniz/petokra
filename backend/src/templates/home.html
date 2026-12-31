@@ -45,7 +45,7 @@
         <div class="home-features-heading">
             <p class="eyebrow">{% trans "A SOCIAL HOME FOR PETS" %}</p>
             <h2>{% trans "A little more together, every day." %}</h2>
-            <p class="muted">{% trans "Give your pet a profile, share your favorite moments and meet nearby members of the PetOkra community." %}</p>
+            <p class="muted">{% trans "Give your pet a profile, share your favorite moments and meet other pet lovers in the PetOkra community." %}</p>
         </div>
         <div class="home-feature-grid">
             <article class="home-feature-card">
@@ -67,12 +67,7 @@
     </section>
 
     <section class="pets-section" id="pets">
-        <div class="home-community-intro">
-            <p class="eyebrow">{% trans "A COMMUNITY FOR EVERY PAW" %}</p>
-            <h2>{% trans "Find their next best friend." %}</h2>
-            <p class="muted">{% trans "Explore public pet profiles and meet the people behind them." %}</p>
-            <a class="secondary-button" href="{% url 'discover' %}">{% trans "Explore the community" %} →</a>
-        </div>
+        {% if user.is_authenticated %}
         <div class="section-heading">
             <div>
                 <p class="eyebrow">
@@ -91,6 +86,8 @@
                 </span>
             {% endif %}
         </div>
+        </div>
+        {% endif %}
 
         {% if user.is_authenticated %}
             {% if pets %}

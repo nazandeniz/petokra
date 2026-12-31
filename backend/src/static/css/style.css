@@ -2411,11 +2411,15 @@ body.has-open-lightbox { overflow: hidden; }
 .hero-copy { min-width: 0; }
 .hero-copy > * { max-width: 730px; }
 .hero h1 { font-size: clamp(36px, 4.8vw, 60px); }
+.hero h1,
+.home-features-heading h2 {
+  text-wrap: balance;
+}
 
 .hero-photo-single {
   position: relative;
   width: 100%;
-  max-width: 500px;
+  max-width: 420px;
   margin: 0;
   justify-self: end;
   padding: 11px;
@@ -2427,11 +2431,11 @@ body.has-open-lightbox { overflow: hidden; }
 .hero-photo-single > img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  max-height: 590px;
+  height: 360px;
+  max-height: 360px;
   border-radius: 21px;
   object-fit: cover;
-  object-position: center 44%;
+  object-position: center 35%;
 }
 .hero-photo-single figcaption {
   margin: 11px 5px 2px;

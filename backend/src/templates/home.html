@@ -76,15 +76,13 @@
                 <h2>{% trans "My pets" %}</h2>
             </div>
 
-            {% if user.is_authenticated %}
-                <span class="pet-count">
-                    {% blocktrans count count=pets|length %}
-                        {{ count }} profile
-                    {% plural %}
-                        {{ count }} profiles
-                    {% endblocktrans %}
-                </span>
-            {% endif %}
+            <span class="pet-count">
+                {% blocktrans count count=pets|length %}
+                    {{ count }} profile
+                {% plural %}
+                    {{ count }} profiles
+                {% endblocktrans %}
+            </span>
         </div>
         {% endif %}
 

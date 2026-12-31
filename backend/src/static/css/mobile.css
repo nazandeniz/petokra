@@ -921,53 +921,33 @@
   }
 }
 
-/* Photo-free homepage hero illustration: one balanced, responsive visual. */
+/* Single-photo homepage hero: balanced on phones without overlapping imagery. */
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: 25px;
+    gap: 24px;
   }
-  .hero-visual {
+  .hero-photo-single {
     width: 100%;
     max-width: 460px;
-    min-height: 0;
     margin: 0 auto;
-    aspect-ratio: 1.12 / 1;
-    border-radius: 24px;
+    padding: 8px;
+    border-radius: 23px;
   }
-  .hero-visual::after { inset: 12px; border-radius: 17px; }
-  .hero-visual-ring-one { width: 58%; height: auto; aspect-ratio: 1; }
-  .hero-visual-ring-two { width: 80%; height: auto; aspect-ratio: 1; }
-  .hero-visual-paw {
-    width: clamp(82px, 25vw, 104px);
-    height: clamp(82px, 25vw, 104px);
-    padding: 15px;
-    border-radius: 27px;
+  .hero-photo-single > img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 440px;
+    border-radius: 16px;
+    object-position: center 42%;
   }
-  .hero-visual-center { gap: 10px; }
-  .hero-visual-kicker { font-size: 9px; letter-spacing: 1.6px; }
-  .hero-visual-wordmark { font-size: 27px; }
-  .hero-visual-node {
-    width: 46px;
-    height: 46px;
-    border-radius: 15px;
-  }
-  .hero-visual-node svg { width: 21px; height: 21px; }
-  .hero-visual-node-profile { top: 13%; left: 10%; }
-  .hero-visual-node-heart { top: 15%; right: 10%; }
-  .hero-visual-node-camera { right: 11%; bottom: 16%; }
-  .hero-visual-signature {
-    bottom: 6%;
-    left: 6%;
-    gap: 6px;
-    max-width: 70%;
-    padding: 8px 10px;
-    font-size: 9px;
+  .hero-photo-single figcaption {
+    margin: 9px 4px 2px;
+    font-size: 11px;
   }
 }
 @media (max-width: 380px) {
-  .hero-visual { aspect-ratio: 1.04 / 1; }
-  .hero-visual-node { width: 42px; height: 42px; }
-  .hero-visual-signature { font-size: 8px; }
+  .hero-photo-single { padding: 7px; border-radius: 20px; }
+  .hero-photo-single > img { border-radius: 14px; }
 }

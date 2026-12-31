@@ -911,3 +911,12 @@
   .site-header.guest-header .nav-links { left: 10px; right: 10px; }
   .site-header.guest-header .nav-links > a { font-size: 9px; }
 }
+
+
+/* Keep the fixed dock viewport-relative instead of binding it to the blurred header. */
+@media (max-width: 760px) {
+  .site-header.guest-header .navbar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

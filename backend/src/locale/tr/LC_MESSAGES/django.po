@@ -1351,3 +1351,9 @@ msgstr "Arkadaşlar, senin takip ettiğin ve seni de takip eden kişilerdir."
 
 msgid "A golden retriever enjoying the outdoors"
 msgstr "Açık havada keyifle vakit geçiren golden retriever"
+
+msgid "Okra Bey, a fluffy gray tabby cat with green eyes"
+msgstr "Yeşil gözlü, tüylü gri tekir Okra Bey"
+
+msgid "Okra Bey sitting proudly for a portrait"
+msgstr "Gururla oturmuş poz veren Okra Bey"

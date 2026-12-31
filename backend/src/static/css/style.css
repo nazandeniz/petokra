@@ -2399,7 +2399,7 @@ body.has-open-lightbox { overflow: hidden; }
 }
 
 
-/* Homepage hero: a real pet photo gives the product an immediate emotional anchor. */
+/* Homepage hero: a single, photo-free PetOkra brand illustration. */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
@@ -2411,63 +2411,124 @@ body.has-open-lightbox { overflow: hidden; }
 .hero-copy { min-width: 0; }
 .hero-copy > * { max-width: 730px; }
 .hero h1 { font-size: clamp(36px, 4.8vw, 60px); }
-.hero-photo {
+
+.hero-visual {
   position: relative;
-  width: 100%;
-  max-width: 510px;
-  margin: 0;
-  justify-self: end;
-}
-.hero-photo > .hero-photo-main {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  max-height: 590px;
-  border-radius: 26px;
-  object-fit: cover;
-  object-position: center 44%;
-  box-shadow: 0 18px 46px rgba(30, 48, 40, .13);
-}
-.hero-photo-inset {
-  position: absolute;
-  z-index: 2;
-  left: -26px;
-  bottom: 38px;
-  width: 32%;
-  padding: 5px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 12px 30px rgba(30, 48, 40, .2);
-  transform: rotate(-4deg);
-}
-.hero-photo-inset img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 360 / 550;
-  border-radius: 13px;
-  object-fit: cover;
-  object-position: center 45%;
-}
-.hero-photo figcaption {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 11px;
-  text-align: right;
-}
-.hero-photo figcaption a { color: var(--green-deep); font-weight: 750; }
-.hero-photo-placeholder {
-  position: absolute;
-  inset: 0 0 24px;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  border-radius: 26px;
-  background: var(--mint);
-  color: var(--green);
+  width: 100%;
+  max-width: 510px;
+  min-height: 420px;
+  aspect-ratio: 1.08 / 1;
+  justify-self: end;
+  overflow: hidden;
+  border: 1px solid rgba(74, 117, 86, .14);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255,255,255,.94) 0 17%, transparent 17.5%),
+    radial-gradient(circle at 18% 18%, rgba(255,255,255,.62), transparent 30%),
+    radial-gradient(circle at 88% 84%, rgba(194,220,196,.42), transparent 34%),
+    linear-gradient(145deg, #e7f1e7 0%, #f7f5ed 58%, #e5efe5 100%);
+  box-shadow: 0 22px 55px rgba(35, 67, 47, .10);
 }
-.hero-photo-placeholder[hidden] { display: none !important; }
-.hero-photo-placeholder svg { width: 48px; height: 48px; }
+.hero-visual::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(58, 103, 72, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 103, 72, .035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  content: "";
+  mask-image: linear-gradient(135deg, #000 0%, transparent 78%);
+}
+.hero-visual::after {
+  position: absolute;
+  inset: 20px;
+  z-index: -1;
+  border: 1px solid rgba(69, 112, 80, .09);
+  border-radius: 22px;
+  content: "";
+}
+.hero-visual-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(66, 111, 77, .13);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.hero-visual-ring-one { width: 290px; height: 290px; }
+.hero-visual-ring-two { width: 390px; height: 390px; border-style: dashed; opacity: .7; }
+.hero-visual-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  color: #2e6848;
+  text-align: center;
+}
+.hero-visual-kicker {
+  color: #64816d;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 2.2px;
+}
+.hero-visual-paw {
+  display: block;
+  width: 112px;
+  height: 112px;
+  padding: 20px;
+  border: 1px solid rgba(67, 111, 78, .12);
+  border-radius: 34px;
+  background: rgba(255,255,255,.78);
+  box-shadow: 0 14px 34px rgba(45, 89, 59, .13);
+  color: #39734f;
+}
+.hero-visual-wordmark {
+  color: #244b34;
+  font-size: 32px;
+  font-weight: 850;
+  letter-spacing: -1.4px;
+}
+.hero-visual-node {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(65, 107, 76, .12);
+  border-radius: 19px;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 10px 26px rgba(40, 72, 49, .11);
+  color: #4d805c;
+}
+.hero-visual-node svg { display: block; width: 24px; height: 24px; }
+.hero-visual-node-profile { top: 15%; left: 13%; }
+.hero-visual-node-heart { top: 20%; right: 13%; color: #bb806d; }
+.hero-visual-node-camera { right: 14%; bottom: 17%; }
+.hero-visual-signature {
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 72%;
+  padding: 10px 13px;
+  border: 1px solid rgba(65, 107, 76, .10);
+  border-radius: 999px;
+  background: rgba(255,255,255,.78);
+  color: #587261;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(40, 72, 49, .06);
+}
+.hero-visual-spark { color: #c18b65; font-size: 15px; }
 .home-feature-icon svg {
   width: 23px;
   height: 23px;

@@ -4,7 +4,7 @@
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>PetOkra — {% trans "Your pet's world" %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
@@ -14,6 +14,7 @@
 
 <main>
     <section class="hero">
+        <div class="hero-copy">
         <p class="eyebrow">{% trans "FOR OUR FURRY FRIENDS" %}</p>
 
         <h1>
@@ -39,6 +40,26 @@
             <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% endif %}
         </div>
+        </div>
+        <figure class="hero-photo">
+            <img
+                src="https://images.unsplash.com/photo-1768676758480-44e11e5c164a?auto=format&fit=crop&w=1400&q=82"
+                alt="{% trans 'A golden retriever enjoying the outdoors' %}"
+                width="1400"
+                height="1400"
+                fetchpriority="high"
+                data-image-fallback>
+            <div class="hero-photo-placeholder media-placeholder" data-image-placeholder hidden aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="7" cy="7" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="17" cy="7" r="1.5"/>
+                    <path d="M5.5 15.5c0-2.3 2.5-4.5 6.5-4.5s6.5 2.2 6.5 4.5c0 2.4-2 4.2-4.3 3.5-1.5-.5-2.9-.5-4.4 0-2.3.7-4.3-1.1-4.3-3.5Z"/>
+                </svg>
+            </div>
+            <figcaption>
+                {% if LANGUAGE_CODE == "tr" %}Fotoğraf{% else %}Photo{% endif %}:
+                <a href="https://unsplash.com/photos/golden-retriever-dog-in-golden-hour-sunlight-G54TbElK5rc" target="_blank" rel="noopener noreferrer">Regard Vrai / Unsplash</a>
+            </figcaption>
+        </figure>
     </section>
 
     <section class="home-features">
@@ -49,17 +70,30 @@
         </div>
         <div class="home-feature-grid">
             <article class="home-feature-card">
-                <span class="home-feature-icon">🐾</span>
+                <span class="home-feature-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/><path d="M19 8v5m-2.5-2.5h5"/>
+      </svg>
+  </span>
                 <h3>{% trans "Create their profile" %}</h3>
                 <p>{% trans "Keep a personal profile for every pet and decide what the community can see." %}</p>
             </article>
             <article class="home-feature-card">
-                <span class="home-feature-icon">📸</span>
+                <span class="home-feature-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+          <circle cx="12" cy="13" r="3.2"/>
+      </svg>
+  </span>
                 <h3>{% trans "Share little moments" %}</h3>
                 <p>{% trans "Post photos and videos, leave comments and keep up with the people you follow." %}</p>
             </article>
             <article class="home-feature-card">
-                <span class="home-feature-icon">🌍</span>
+                <span class="home-feature-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/>
+      </svg>
+  </span>
                 <h3>{% trans "Find new friends" %}</h3>
                 <p>{% trans "Discover public pet profiles and connect with other pet parents." %}</p>
             </article>
@@ -127,23 +161,11 @@
                 </div>
             {% endif %}
         {% else %}
-            <div class="login-card">
-                <span class="login-icon">🐾</span>
-
-                <h3>{% trans "Bring your furry family together" %}</h3>
-
-                <p>
-                    {% trans "Create your free account and keep your pets' profiles in one place." %}
-                </p>
-
+            <div class="login-card guest-signup-card">
+                <h3>{% trans "Join the PetOkra community" %}</h3>
                 <a class="primary-button" href="/register/">
                     {% trans "Sign up for free" %}
                 </a>
-
-                <p>
-                    {% trans "Already have an account?" %}
-                    <a href="/login/">{% trans "Log in" %}</a>
-                </p>
             </div>
         {% endif %}
     </section>

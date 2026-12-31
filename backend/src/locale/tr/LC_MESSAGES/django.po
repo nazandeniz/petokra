@@ -1348,3 +1348,6 @@ msgstr "Sadece ben"
 
 msgid "Friends are people you follow who also follow you."
 msgstr "Arkadaşlar, senin takip ettiğin ve seni de takip eden kişilerdir."
+
+msgid "A golden retriever enjoying the outdoors"
+msgstr "Açık havada keyifle vakit geçiren golden retriever"

@@ -2,7 +2,12 @@
 <header class="site-header{% if not request.user.is_authenticated %} guest-header{% endif %}">
     <div class="navbar">
         <a class="brand" href="{% url 'home' %}" aria-label="{% trans 'PetOkra home' %}">
-            <span class="brand-mark" aria-hidden="true">🐾</span>
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="5.5" cy="8" r="1.5"/><circle cx="9.5" cy="5" r="1.5"/><circle cx="14.5" cy="5" r="1.5"/><circle cx="18.5" cy="8" r="1.5"/>
+                    <path d="M5.5 16c0-2.5 2.6-4.5 6.5-4.5s6.5 2 6.5 4.5c0 2.4-2 4.2-4.4 3.5-1.4-.4-2.8-.4-4.2 0C7.5 20.2 5.5 18.4 5.5 16Z"/>
+                </svg>
+            </span>
             <span>PetOkra</span>
         </a>
 
@@ -95,7 +100,7 @@
 </header>
 <script>
 (() => {
-    const stylesheetHref = "{% static 'css/mobile.css' %}?v=20261231-mobile-home-polish-2";
+    const stylesheetHref = "{% static 'css/mobile.css' %}?v=20270101-mobile-app-shell-1";
     if (!document.querySelector('link[data-petokra-mobile="true"]')) {
         const mobileCss = document.createElement("link");
         mobileCss.rel = "stylesheet";

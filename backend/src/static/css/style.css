@@ -662,7 +662,7 @@ footer { padding: 28px max(24px, calc((100vw - var(--content)) / 2)); color: var
   --mint: #eaf4ec;
   --cream: #f7f8f4;
   --orange: #e9a36c;
-  --muted: #6d7b72;
+  --muted: #56675e;
   --border: #e3e9e2;
   --white: #ffffff;
   --surface: #fffefa;
@@ -2396,4 +2396,86 @@ body.has-open-lightbox { overflow: hidden; }
     padding: 9px 12px;
     font-size: 13px;
   }
+}
+
+
+/* Homepage hero: a real pet photo gives the product an immediate emotional anchor. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 68px);
+  padding: clamp(54px, 7vw, 92px) max(24px, calc((100vw - var(--content)) / 2));
+}
+.hero > * { max-width: none; }
+.hero-copy { min-width: 0; }
+.hero-copy > * { max-width: 730px; }
+.hero h1 { font-size: clamp(36px, 4.8vw, 60px); }
+.hero-photo {
+  position: relative;
+  width: 100%;
+  max-width: 510px;
+  margin: 0;
+  justify-self: end;
+}
+.hero-photo > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 520px;
+  border-radius: 26px;
+  object-fit: cover;
+  object-position: center 48%;
+  box-shadow: 0 18px 46px rgba(30, 48, 40, .13);
+}
+.hero-photo figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+.hero-photo figcaption a { color: var(--green-deep); font-weight: 750; }
+.hero-photo-placeholder {
+  position: absolute;
+  inset: 0 0 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  background: var(--mint);
+  color: var(--green);
+}
+.hero-photo-placeholder[hidden] { display: none !important; }
+.hero-photo-placeholder svg { width: 48px; height: 48px; }
+.home-feature-icon svg {
+  width: 23px;
+  height: 23px;
+  display: block;
+}
+.guest-signup-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.guest-signup-card h3 { margin: 0; }
+.guest-signup-card .primary-button { flex: 0 0 auto; margin: 0; }
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .hero h1 { font-size: clamp(34px, 8.7vw, 42px); }
+  .hero-photo { max-width: none; }
+  .hero-photo > img {
+    aspect-ratio: 16 / 10;
+    max-height: 260px;
+    border-radius: 20px;
+  }
+  .hero-photo-placeholder { inset: 0 0 23px; border-radius: 20px; }
+  .guest-signup-card {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .guest-signup-card .primary-button { width: 100%; margin: 0; }
 }

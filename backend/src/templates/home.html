@@ -41,7 +41,7 @@
             <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% else %}
             <a class="primary-button" href="{% url 'register' %}">
-                {% trans "Create your pet family" %}
+                {% trans "Create a profile" %}
             </a>
             <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% endif %}
@@ -56,7 +56,7 @@
                 fetchpriority="high"
                 data-image-fallback>
             <figcaption>
-                {% if LANGUAGE_CODE == "tr" %}Okra Bey · PetOkra'nın patili konuğu{% else %}Okra Bey · PetOkra's furry guest{% endif %}
+                {% if LANGUAGE_CODE == "tr" %}Okra Bey · PetOkra'nın sevimli yüzü{% else %}Okra Bey · PetOkra's friendly face{% endif %}
             </figcaption>
         </figure>
 
@@ -64,9 +64,8 @@
 
     <section class="home-features">
         <div class="home-features-heading">
-            <p class="eyebrow">{% trans "A SOCIAL HOME FOR PETS" %}</p>
-            <h2>{% trans "A little more together, every day." %}</h2>
-            <p class="muted">{% trans "Give your pet a profile, share your favorite moments and meet other pet lovers in the PetOkra community." %}</p>
+            <p class="eyebrow">{% trans "WHAT CAN YOU DO?" %}</p>
+            <h2>{% trans "There is so much to share with your friend." %}</h2>
         </div>
         <div class="home-feature-grid">
             <article class="home-feature-card">
@@ -75,7 +74,7 @@
           <circle cx="12" cy="8" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/><path d="M19 8v5m-2.5-2.5h5"/>
       </svg>
   </span>
-                <h3>{% trans "Create their profile" %}</h3>
+                <h3>{% trans "Create a profile" %}</h3>
                 <p>{% trans "Keep a personal profile for every pet and decide what the community can see." %}</p>
             </article>
             <article class="home-feature-card">
@@ -85,7 +84,7 @@
           <circle cx="12" cy="13" r="3.2"/>
       </svg>
   </span>
-                <h3>{% trans "Share little moments" %}</h3>
+                <h3>{% trans "Share our memories" %}</h3>
                 <p>{% trans "Post photos and videos, leave comments and keep up with the people you follow." %}</p>
             </article>
             <article class="home-feature-card">
@@ -95,7 +94,7 @@
       </svg>
   </span>
                 <h3>{% trans "Find new friends" %}</h3>
-                <p>{% trans "Discover public pet profiles and connect with other pet parents." %}</p>
+                <p>{% trans "Discover other friends’ profiles and meet their people." %}</p>
             </article>
         </div>
     </section>

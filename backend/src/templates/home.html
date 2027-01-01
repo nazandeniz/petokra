@@ -4,9 +4,9 @@
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>PetOkra — {% trans "Your pet's world" %}</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20270101-single-okra-photo-2">
 </head>
 <body>
 
@@ -14,16 +14,23 @@
 
 <main>
     <section class="hero">
+        <div class="hero-copy">
         <p class="eyebrow">{% trans "FOR OUR FURRY FRIENDS" %}</p>
 
         <h1>
-            {% blocktrans %}
-                Their world,<br>made brighter by your love.
-            {% endblocktrans %}
+            {% if LANGUAGE_CODE == "tr" %}
+                Onların dünyası, sevginle daha güzel.
+            {% else %}
+                Their world, made brighter by your love.
+            {% endif %}
         </h1>
 
         <p class="intro">
-            {% trans "Keep your pets' profiles in one place. Organize their details and give them better care." %}
+            {% if LANGUAGE_CODE == "tr" %}
+                Evcil dostların için profiller oluştur, anılarını paylaş ve diğer hayvanseverlerle tanış.
+            {% else %}
+                Create profiles for your pets, share their moments and meet other pet lovers.
+            {% endif %}
         </p>
 
         <div class="hero-actions">
@@ -34,45 +41,66 @@
             <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% else %}
             <a class="primary-button" href="{% url 'register' %}">
-                {% trans "Create your pet family" %}
+                {% trans "Create a profile" %}
             </a>
             <a class="secondary-button" href="{% url 'discover' %}">{% trans "Discover pets" %}</a>
         {% endif %}
         </div>
+        </div>
+        <figure class="hero-photo hero-photo-single">
+            <img
+                src="{% static 'images/okra-beyi.webp' %}"
+                alt="{% trans 'Okra Bey, a fluffy gray tabby cat with green eyes' %}"
+                width="360"
+                height="480"
+                fetchpriority="high"
+                data-image-fallback>
+            <figcaption>
+                {% if LANGUAGE_CODE == "tr" %}Okra Bey · PetOkra'nın sevimli yüzü{% else %}Okra Bey · PetOkra's friendly face{% endif %}
+            </figcaption>
+        </figure>
+
     </section>
 
     <section class="home-features">
         <div class="home-features-heading">
-            <p class="eyebrow">{% trans "A SOCIAL HOME FOR PETS" %}</p>
-            <h2>{% trans "A little more together, every day." %}</h2>
-            <p class="muted">{% trans "Give your pet a profile, share your favorite moments and meet nearby members of the PetOkra community." %}</p>
+            <p class="eyebrow">{% trans "WHAT CAN YOU DO?" %}</p>
+            <h2>{% trans "There is so much to share with your friend." %}</h2>
         </div>
         <div class="home-feature-grid">
             <article class="home-feature-card">
-                <span class="home-feature-icon">🐾</span>
+                <span class="home-feature-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/><path d="M19 8v5m-2.5-2.5h5"/>
+      </svg>
+  </span>
                 <h3>{% trans "Create their profile" %}</h3>
                 <p>{% trans "Keep a personal profile for every pet and decide what the community can see." %}</p>
             </article>
             <article class="home-feature-card">
-                <span class="home-feature-icon">📸</span>
-                <h3>{% trans "Share little moments" %}</h3>
+                <span class="home-feature-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+          <circle cx="12" cy="13" r="3.2"/>
+      </svg>
+  </span>
+                <h3>{% trans "Share our memories" %}</h3>
                 <p>{% trans "Post photos and videos, leave comments and keep up with the people you follow." %}</p>
             </article>
             <article class="home-feature-card">
-                <span class="home-feature-icon">🌍</span>
+                <span class="home-feature-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/>
+      </svg>
+  </span>
                 <h3>{% trans "Find new friends" %}</h3>
-                <p>{% trans "Discover public pet profiles and connect with other pet parents." %}</p>
+                <p>{% trans "Discover other pets’ profiles and meet their owners." %}</p>
             </article>
         </div>
     </section>
 
     <section class="pets-section" id="pets">
-        <div class="home-community-intro">
-            <p class="eyebrow">{% trans "A COMMUNITY FOR EVERY PAW" %}</p>
-            <h2>{% trans "Find their next best friend." %}</h2>
-            <p class="muted">{% trans "Explore public pet profiles and meet the people behind them." %}</p>
-            <a class="secondary-button" href="{% url 'discover' %}">{% trans "Explore the community" %} →</a>
-        </div>
+        {% if user.is_authenticated %}
         <div class="section-heading">
             <div>
                 <p class="eyebrow">
@@ -81,16 +109,15 @@
                 <h2>{% trans "My pets" %}</h2>
             </div>
 
-            {% if user.is_authenticated %}
-                <span class="pet-count">
-                    {% blocktrans count count=pets|length %}
-                        {{ count }} profile
-                    {% plural %}
-                        {{ count }} profiles
-                    {% endblocktrans %}
-                </span>
-            {% endif %}
+            <span class="pet-count">
+                {% blocktrans count count=pets|length %}
+                    {{ count }} profile
+                {% plural %}
+                    {{ count }} profiles
+                {% endblocktrans %}
+            </span>
         </div>
+        {% endif %}
 
         {% if user.is_authenticated %}
             {% if pets %}
@@ -133,23 +160,11 @@
                 </div>
             {% endif %}
         {% else %}
-            <div class="login-card">
-                <span class="login-icon">🐾</span>
-
-                <h3>{% trans "Bring your furry family together" %}</h3>
-
-                <p>
-                    {% trans "Create your free account and keep your pets' profiles in one place." %}
-                </p>
-
+            <div class="login-card guest-signup-card">
+                <h3>{% trans "Join the PetOkra community" %}</h3>
                 <a class="primary-button" href="/register/">
                     {% trans "Sign up for free" %}
                 </a>
-
-                <p>
-                    {% trans "Already have an account?" %}
-                    <a href="/login/">{% trans "Log in" %}</a>
-                </p>
             </div>
         {% endif %}
     </section>

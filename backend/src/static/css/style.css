@@ -662,7 +662,7 @@ footer { padding: 28px max(24px, calc((100vw - var(--content)) / 2)); color: var
   --mint: #eaf4ec;
   --cream: #f7f8f4;
   --orange: #e9a36c;
-  --muted: #6d7b72;
+  --muted: #56675e;
   --border: #e3e9e2;
   --white: #ffffff;
   --surface: #fffefa;
@@ -2396,4 +2396,106 @@ body.has-open-lightbox { overflow: hidden; }
     padding: 9px 12px;
     font-size: 13px;
   }
+}
+
+
+/* Homepage hero: one clear Okra portrait in a refined, single-photo frame. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 68px);
+  padding: clamp(54px, 7vw, 92px) max(24px, calc((100vw - var(--content)) / 2));
+}
+.hero > * { max-width: none; }
+.hero-copy { min-width: 0; }
+.hero-copy > * { max-width: 730px; }
+.hero h1 { font-size: clamp(36px, 4.8vw, 60px); }
+.hero h1,
+.home-features-heading h2 {
+  text-wrap: balance;
+}
+
+.hero-photo-single {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0;
+  justify-self: end;
+  padding: 11px;
+  border: 1px solid rgba(74, 117, 86, .14);
+  border-radius: 30px;
+  background: linear-gradient(145deg, #ffffff 0%, #f1f6ef 100%);
+  box-shadow: 0 22px 55px rgba(35, 67, 47, .13);
+}
+.hero-photo-single > img {
+  display: block;
+  width: 100%;
+  height: 360px;
+  max-height: 360px;
+  border-radius: 21px;
+  object-fit: cover;
+  object-position: center 35%;
+}
+.hero-photo-single figcaption {
+  margin: 11px 5px 2px;
+  color: #587261;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .15px;
+  text-align: center;
+}
+.hero-photo-single::before {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border: 3px solid rgba(255,255,255,.9);
+  border-radius: 50%;
+  background: #76a77f;
+  box-shadow: 0 2px 8px rgba(20, 40, 24, .18);
+  content: "";
+}
+.home-feature-icon svg {
+  width: 23px;
+  height: 23px;
+  display: block;
+}
+.guest-signup-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.guest-signup-card h3 { margin: 0; }
+.guest-signup-card .primary-button { flex: 0 0 auto; margin: 0; }
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .hero h1 { font-size: clamp(34px, 8.7vw, 42px); }
+  .hero-photo { max-width: none; }
+  .hero-photo > .hero-photo-main {
+    aspect-ratio: 3 / 4;
+    max-height: 440px;
+    border-radius: 20px;
+  }
+  .hero-photo-inset {
+    left: 10px;
+    bottom: 38px;
+    width: 26%;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .hero-photo-inset img { border-radius: 10px; }
+  .hero-photo-placeholder { inset: 0 0 23px; border-radius: 20px; }
+  .guest-signup-card {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .guest-signup-card .primary-button { width: 100%; margin: 0; }
 }

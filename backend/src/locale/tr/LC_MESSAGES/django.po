@@ -261,7 +261,7 @@ msgstr "Dostunla paylaşacak çok şeyin var."
 msgid "Give your pet a profile, share your favorite moments and meet other pet lovers in the PetOkra community."
 msgstr "Evcil dostuna profil oluştur, sevdiğin anları paylaş ve PetOkra topluluğundaki diğer hayvanseverlerle tanış."
 
-msgid "Create a profile"
+msgid "Create their profile"
 msgstr "Profil oluştur"
 
 msgid "Keep a personal profile for every pet and decide what the community can see."
@@ -276,7 +276,7 @@ msgstr "Fotoğraf ve videolar paylaş, yorum yap ve takip ettiğin kişilerin pa
 msgid "Find new friends"
 msgstr "Yeni dostlar edin"
 
-msgid "Discover other friends’ profiles and meet their people."
+msgid "Discover other pets’ profiles and meet their owners."
 msgstr "Diğer dostların profillerini keşfet, sahipleriyle tanış."
 
 msgid "A COMMUNITY FOR EVERY PAW"

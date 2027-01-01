@@ -1036,3 +1036,103 @@
   .site-header.guest-header .nav-links { gap: 4px; }
   .site-header.guest-header .nav-links > a { gap: 4px; font-size: 10px; }
 }
+
+/* Guest bottom dock: preserve the app-like navigation without hiding the hero photo. */
+@media (max-width: 760px) {
+  .site-header.guest-header .navbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 0 10px;
+    padding: max(8px, env(safe-area-inset-top)) 16px 8px;
+  }
+  .site-header.guest-header .brand {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 20px;
+  }
+  .site-header.guest-header .nav-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .site-header.guest-header .nav-links {
+    position: fixed;
+    z-index: 100;
+    left: 14px;
+    right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 4px;
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 7px;
+    overflow: visible;
+    border: 1px solid rgba(214, 225, 216, .95);
+    border-radius: 19px;
+    background: rgba(255, 255, 252, .94);
+    box-shadow: 0 8px 30px rgba(30, 48, 40, .15);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    scroll-snap-type: none;
+  }
+  .site-header.guest-header .nav-links > a {
+    display: flex;
+    flex: initial;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    min-height: 53px;
+    padding: 5px 3px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    color: #526158;
+    font-size: 10px;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .site-header.guest-header .nav-links > a[aria-current="page"] {
+    background: #eaf4ec;
+    color: #24553b;
+  }
+  .site-header.guest-header .nav-links > a svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+  }
+  .site-header.guest-header .nav-links > .nav-signup {
+    display: none;
+  }
+  body:has(.site-header.guest-header) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+
+  /* Keep the hero photo fully above the dock on the first screen. */
+  .hero-photo-single {
+    width: 100%;
+    max-width: 310px;
+    margin: 0 auto;
+    padding: 8px;
+  }
+  .hero-photo-single > img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    max-height: none;
+    object-position: center 34%;
+  }
+}
+@media (max-width: 380px) {
+  .site-header.guest-header .nav-links { left: 10px; right: 10px; }
+  .site-header.guest-header .nav-links > a { font-size: 9px; }
+  .hero-photo-single { max-width: 290px; }
+}

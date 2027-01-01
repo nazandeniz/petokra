@@ -268,7 +268,7 @@ msgid "Keep a personal profile for every pet and decide what the community can s
 msgstr "Her evcil dostun için kişisel bir profil oluştur ve topluluğun neleri görebileceğine sen karar ver."
 
 msgid "Share our memories"
-msgstr "Anılarımızı paylaş"
+msgstr "Anılarınızı paylaş"
 
 msgid "Post photos and videos, leave comments and keep up with the people you follow."
 msgstr "Fotoğraf ve videolar paylaş, yorum yap ve takip ettiğin kişilerin paylaşımlarını kaçırma."
